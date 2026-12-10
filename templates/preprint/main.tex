@@ -1,0 +1,159 @@
+%! TeX program = pdflatex
+% Modern preprint (arXiv / working paper): Cochineal serif text, Source Sans headings, author–year citations.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\PaperTitle}{A Clear and Specific Title That Says\\What the Paper Shows}
+\newcommand{\ShortTitle}{A Clear and Specific Title}
+\newcommand{\PaperDate}{\today}
+
+% ── Typography ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{cochineal}
+\usepackage[cochineal,vvarbb]{newtxmath}
+\usepackage[scale=0.92,semibold]{sourcesans}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.8cm,bottom=2.8cm,left=3cm,right=3cm,headheight=14pt]{geometry}
+\linespread{1.08}
+
+% ── Colour, headings, header/footer ─────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{B5402E}
+\definecolor{ink}{HTML}{1E2328}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.7em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{ink}}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{3ex plus 1ex minus .2ex}{1.2ex plus .2ex}
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{gray}\ShortTitle}
+\fancyhead[R]{\sffamily\small\color{gray}Preprint}
+\fancyfoot[C]{\sffamily\small\color{gray}\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\sffamily\small\color{gray}\thepage\ of \pageref{LastPage}}}
+
+% ── Figures, tables, theorems ───────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[font=small,labelfont={sf,bf,color=accent}]{caption}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+% ── Bibliography & links ────────────────────────────────────────────────
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=authoryear-comp,maxcitenames=2,uniquelist=false]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\begin{document}
+\thispagestyle{first}
+
+% ── Title block ─────────────────────────────────────────────────────────
+\begin{flushleft}
+  {\sffamily\small\bfseries\color{accent}PREPRINT\quad\textcolor{gray}{\mdseries\PaperDate}}\par
+  \vspace{0.9em}
+  {\sffamily\fontsize{22}{27}\selectfont\bfseries\color{ink}\PaperTitle\par}
+  \vspace{1.2em}
+  {\sffamily\large @AUTHOR@\textsuperscript{\,1}\quad Second Author\textsuperscript{\,2}\par}
+  \vspace{0.4em}
+  {\small\textsuperscript{1}Department of Something, Institution\quad
+    \textsuperscript{2}Another Institution\par}
+  \vspace{0.2em}
+  {\small\ttfamily you@example.com\par}
+\end{flushleft}
+\vspace{0.6em}
+\noindent{\color{accent}\rule{\linewidth}{1.2pt}}
+\vspace{0.4em}
+
+\noindent{\sffamily\bfseries\color{ink}Abstract}\quad
+Summarise the question, the approach, the main result and why it matters, in one paragraph of
+about 150 words. This template gives a clean, modern look for preprints and working papers:
+Cochineal text, Source Sans headings, author--year citations and a numbered theorem style.
+
+\medskip
+\noindent{\sffamily\bfseries\color{ink}Keywords}\quad first keyword · second keyword · third keyword
+
+\vspace{0.4em}
+\noindent{\color{gray!50}\rule{\linewidth}{0.4pt}}
+\vspace{0.6em}
+
+% ── Body ────────────────────────────────────────────────────────────────
+\section{Introduction}
+Lead with the question, then the answer. Information theory began with a single
+paper \parencite{shannon1948}, and good typesetting with another \parencite{knuth1984}. Say what
+you contribute and point to where each piece appears: definitions are in \cref{sec:setup}, the
+main result is \cref{thm:main}, and the experiments are in \cref{sec:experiments}.
+
+\section{Setup}\label{sec:setup}
+\begin{definition}
+  A sequence $(a_n)$ is \emph{summable} if the partial sums $S_N = \sum_{n=1}^{N} a_n$ converge.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+  If $\lvert a_n \rvert \le C r^n$ for some $C > 0$ and $0 < r < 1$, then $(a_n)$ is summable and
+  \[
+    \Bigl\lvert \sum_{n=1}^{\infty} a_n \Bigr\rvert \le \frac{C r}{1 - r}.
+  \]
+\end{theorem}
+
+\begin{proof}
+  Compare with the geometric series $\sum_n C r^n$, which converges for $0 < r < 1$.
+\end{proof}
+
+\section{Experiments}\label{sec:experiments}
+\paragraph{Data} Describe the data and how you split it.
+\paragraph{Results} \Cref{tab:results} and \cref{fig:scaling} summarise the main numbers.
+
+\begin{table}[ht]
+  \centering
+  \caption{Error on held-out data (illustrative numbers).}\label{tab:results}
+  \begin{tabular}{l S[table-format=1.3] S[table-format=1.3] S[table-format=3.0]}
+    \toprule
+    Model & {MAE} & {RMSE} & {Params (M)} \\
+    \midrule
+    Linear      & 0.412 & 0.583 & 1 \\
+    Tree ensemble & 0.297 & 0.441 & 12 \\
+    \textbf{Ours} & \bfseries 0.218 & \bfseries 0.336 & 40 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.78\linewidth, height=5.2cm,
+        xmode=log, log basis x=10,
+        xlabel={Training examples}, ylabel={Error},
+        axis lines=left, grid=major, grid style={gray!20},
+        tick label style={font=\small}, label style={font=\small},
+        legend style={draw=none, font=\small, at={(0.97,0.95)}, anchor=north east},
+        every axis plot/.append style={thick, mark size=1.8pt}]
+      \addplot[color=accent, mark=*] coordinates
+        {(100,0.62) (300,0.48) (1000,0.37) (3000,0.29) (10000,0.24) (30000,0.22)};
+      \addplot[color=gray, mark=square*] coordinates
+        {(100,0.66) (300,0.57) (1000,0.49) (3000,0.44) (10000,0.42) (30000,0.41)};
+      \legend{Ours, Linear}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Error falls steadily as the training set grows.}\label{fig:scaling}
+\end{figure}
+
+\section{Discussion}
+State the limitations honestly and what would change your conclusions.
+
+\printbibliography
+
+\end{document}

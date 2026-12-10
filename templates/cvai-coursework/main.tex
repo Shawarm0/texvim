@@ -1,0 +1,277 @@
+%! TeX program = pdflatex
+% CSC3831 Computer Vision & AI coursework report (CIFAR-10), laid out to the 2026 brief:
+%   Part A: 1 page · Part B: 1 page · Part C: 2 pages · References: 1 page · 5 pages in total.
+%
+% How this template helps:
+%   * \Part starts every part on a new page and warns you (in the problems list, <Space>xx)
+%     when a part goes over its page budget or the report goes over 5 pages.
+%   * Every figure needs a caption *and* a one-line takeaway: end each caption with \takeaway{...}.
+%   * The random seed is worked out from your student ID (sum of its digits) and printed at the top.
+%   * Grey [guide] notes repeat what the brief asks for in each section. Delete them as you go,
+%     or hide them all at once with \guidefalse below before you submit.
+%   * The reflections must be your own writing (the brief allows no AI help with them).
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Name}{@AUTHOR@}
+\newcommand{\StudentID}{123456789}
+\newcommand{\Seed}{\DigitSum{\StudentID}} % the brief: seed = sum of your student ID number
+\newcommand{\Framework}{PyTorch}
+\newif\ifguide \guidetrue % \guidefalse hides every [guide] note
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{libertinus}
+\usepackage[scale=0.86]{sourcecodepro}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage[a4paper, top=2cm, bottom=2cm, left=2cm, right=2cm, headheight=14pt, headsep=10pt]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+% ── Colour, headings, header & footer ───────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F5F8B}
+\definecolor{muted}{HTML}{6B7785}
+\definecolor{soft}{HTML}{EDF3F8}
+\definecolor{guide}{HTML}{8A6D1F}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{0.6em}
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}CSC3831 · CVAI Coursework 2026}
+\fancyhead[R]{\small\color{muted}\Name\ · \StudentID}
+\fancyfoot[L]{\small\color{muted}\CurrentPart}
+\fancyfoot[R]{\small\color{muted}Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{muted!40}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}
+
+% ── Figures, tables, references ─────────────────────────────────────────
+\usepackage{graphicx}
+\graphicspath{{figs/}{../figs/}{../../figs/}} % put your figure PDFs/PNGs in one of these
+\usepackage{subcaption}
+\usepackage[font=small, labelfont={bf,color=accent}, skip=4pt]{caption}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage[style=numeric-comp, sorting=none, maxbibnames=3, backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks, allcolors=accent]{hyperref}
+\usepackage[capitalize, noabbrev]{cleveref}
+
+% ── Building blocks ─────────────────────────────────────────────────────
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\DigitSum}{m}{ \int_eval:n { 0 \tl_map_function:eN {#1} \cvai_plus:n } }
+\cs_new:Npn \cvai_plus:n #1 { + #1 }
+\cs_generate_variant:Nn \tl_map_function:nN { e }
+\ExplSyntaxOff
+
+% \takeaway{...}: the one-line takeaway the brief asks for at the end of every caption
+\newcommand{\takeaway}[1]{\quad\textcolor{accent}{\textbf{Takeaway:}}~#1}
+% \task{A1}{Describe the data}: a run-in heading for each numbered task in the brief
+\newcommand{\task}[2]{\par\smallskip\noindent
+  {\bfseries\textcolor{accent}{#1}\ifx\relax#2\relax.\else\enspace#2.\fi}\enspace}
+% [guide] notes: what the brief asks for; hidden by \guidefalse
+\newcommand{\guide}[1]{\ifguide{\color{guide}\small\itshape[#1]}\fi}
+% \placeholder{width}{height}{text}: a dashed box to stand in for a figure until you have it
+\newcommand{\placeholder}[3]{\tikz\node[draw=muted!60, dashed, fill=muted!5, rounded corners=2pt,
+  minimum width=#1, minimum height=#2, align=center, font=\small\itshape, text=muted]{#3};}
+
+% \Part{letter}{title}{weight %}{page budget}: new page, heading, and a budget check at the end
+\newcommand{\CurrentPart}{}
+\newcounter{partstart}
+\newcounter{partbudget}
+\newif\iffirstpart \firstparttrue
+\newcommand{\checkbudget}{%
+  \ifnum\value{partbudget}>0
+    \clearpage
+    \ifnum\numexpr\value{page}-\value{partstart}\relax>\value{partbudget}\relax
+      \PackageWarningNoLine{cvai}{\CurrentPart\space is longer than its \the\value{partbudget}-page budget}%
+    \fi
+  \fi}
+\newcommand{\Part}[4]{%
+  \checkbudget
+  \iffirstpart\global\firstpartfalse\else\clearpage\fi
+  \setcounter{partstart}{\value{page}}%
+  \setcounter{partbudget}{#4}%
+  \renewcommand{\CurrentPart}{#1}%
+  \phantomsection\pdfbookmark[1]{#1}{\detokenize{#1}}%
+  \section*{#1\ifx\relax#2\relax\else: #2\fi
+    \hfill{\normalsize\mdseries\color{muted}#3}}}
+\AtEndDocument{\checkbudget
+  \ifnum\numexpr\value{page}-1\relax>5
+    \PackageWarningNoLine{cvai}{The report is longer than 5 pages: page 6 onwards will not be marked}%
+  \fi}
+
+\begin{document}
+
+% ── Title strip ─────────────────────────────────────────────────────────
+\begin{tcolorbox}[colback=soft, colframe=soft, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+  {\large\bfseries\color{accent}Computer Vision \& AI Coursework: CIFAR-10}\hfill{\small\color{muted}\today}\par
+  \vspace{2pt}
+  \small
+  \textbf{\Name}\quad Student ID \StudentID\quad
+  Random seed \textbf{\Seed}\quad Framework: \Framework\par
+  \textbf{Data:} \num{5000} training and 500 validation images sampled at random from the CIFAR-10
+  training set; 500 test images sampled from the test set \cite{krizhevsky2009}.
+  \guide{say how the validation set was drawn, e.g.\ class-balanced, without overlap}
+\end{tcolorbox}
+
+% ════════════════════════════════════════════════════════════════════════
+\Part{Part A}{Preprocessing and EDA}{30\,\% · 1 page}{1}
+
+\task{A1}{Describe the data}
+\guide{images per class, image size, mean and std of each colour channel, one example per class}
+
+\begin{figure}[h]
+  \centering
+  \begin{minipage}[c]{0.52\linewidth}
+    \placeholder{\linewidth}{3.2cm}{One example image per class\\(replace with \texttt{\textbackslash includegraphics})}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.44\linewidth}
+    \small\centering
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      Channel & R & G & B \\
+      \midrule
+      Mean & -- & -- & -- \\
+      Std  & -- & -- & -- \\
+      \bottomrule
+    \end{tabular}\par\vspace{4pt}
+    Images per class: train --, val --, test --
+  \end{minipage}
+  \caption{CIFAR-10 at a glance. \takeaway{one line on what the reader should notice.}}
+  \label{fig:a1}
+\end{figure}
+
+\task{A2}{Look for problems}
+\guide{near-duplicates within train and between train and test, poor-quality or ambiguous images,
+look-alike classes; use at least one method that gives numbers}
+
+\task{A3}{Preprocessing pipeline}
+\guide{normalisation, cleaning, and the augmentation planned for Part C; link every step to a
+finding from A1 or A2}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Step & What it does & Why (finding from A1/A2) \\
+    \midrule
+    Normalise & -- & -- \\
+    Clean & -- & -- \\
+    Augment & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \caption{Preprocessing pipeline. \takeaway{one line.}}
+  \label{tab:a3}
+\end{table}
+
+\task{Reflection}{}
+\guide{your own words: what worked, what you would do differently, how it affects Parts B and C}
+
+% ════════════════════════════════════════════════════════════════════════
+\Part{Part B}{Unsupervised Learning}{30\,\% · 1 page}{1}
+
+\task{B1}{Features and PCA}
+\guide{raw pixels vs one other representation (name any pretrained network and its training data);
+PCA in 2-D; how many components you kept and why}
+
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering\placeholder{\linewidth}{3.6cm}{PCA, raw pixels}
+    \caption{Raw pixels.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering\placeholder{\linewidth}{3.6cm}{PCA, second representation}
+    \caption{Second representation.}
+  \end{subfigure}
+  \caption{First two principal components, coloured by class (labels used only for colouring).
+    \takeaway{one line.}}
+  \label{fig:b1}
+\end{figure}
+
+\task{B2}{Clustering}
+\guide{k-means and one other method; choose the number of clusters without the labels
+(silhouette or elbow)}
+
+\task{B3}{Interpretation}
+\guide{which classes group together or split apart, why, and what it suggests for Part C}
+
+\task{Reflection}{}
+\guide{your own words: what you learned about the data, limits of the approach, what next}
+
+% ════════════════════════════════════════════════════════════════════════
+\Part{Part C}{Neural Networks for Computer Vision}{40\,\% · 2 pages}{2}
+
+\task{C1}{Baseline}
+\guide{a small CNN from scratch on the Part A splits; architecture; training and validation curves}
+
+\begin{figure}[h]
+  \centering\placeholder{0.8\linewidth}{3.6cm}{Training and validation loss / accuracy per epoch}
+  \caption{Baseline learning curves. \takeaway{one line.}}
+  \label{fig:c1}
+\end{figure}
+
+\task{C2}{Improvements}
+\guide{at least two changes (augmentation, dropout, batch norm, architecture); compare each with the
+baseline on the validation set}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Model & Val.\ accuracy & Val.\ macro-F1 & Change vs baseline \\
+    \midrule
+    Baseline & -- & -- & -- \\
+    + change 1 & -- & -- & -- \\
+    + change 2 & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \caption{Each change against the baseline on the validation set. \takeaway{one line.}}
+  \label{tab:c2}
+\end{table}
+
+\task{C3}{Final result}
+Test accuracy: \textbf{--}\quad Macro-F1: \textbf{--}\quad
+\guide{run the chosen model once on the test set}
+
+\task{C4}{Evaluation}
+\guide{confusion matrix, per-class results, wrong predictions, feature maps for one correct and one
+incorrect prediction}
+
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering\placeholder{\linewidth}{4.2cm}{Confusion matrix}
+    \caption{Confusion matrix (test set).}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering\placeholder{\linewidth}{4.2cm}{Wrong predictions\\(true $\to$ predicted)}
+    \caption{Examples of wrong predictions.}
+  \end{subfigure}
+  \caption{Where the final model goes wrong. \takeaway{one line.}}
+  \label{fig:c4}
+\end{figure}
+
+\begin{figure}[h]
+  \centering\placeholder{0.9\linewidth}{3cm}{Feature maps: one correct and one incorrect prediction}
+  \caption{Feature maps from the first convolutional layer. \takeaway{one line.}}
+  \label{fig:c4maps}
+\end{figure}
+
+\task{Reflection}{}
+\guide{your own words: limitations, what you would change in Parts A and B, hardware and training time}
+
+% ════════════════════════════════════════════════════════════════════════
+\Part{References}{}{1 page}{1}
+\nocite{pedregosa2011,paszke2019}
+\printbibliography[heading=none]
+
+\end{document}

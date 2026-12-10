@@ -1,0 +1,99 @@
+%! TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Course}{MATH 101 --- Linear Algebra}
+\newcommand{\Assignment}{Problem Set 1}
+\newcommand{\Student}{@AUTHOR@}
+\newcommand{\Due}{Due \today}
+
+% ── Typography ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{enumitem}
+\setlist[enumerate,1]{label=(\alph*)}
+
+% ── Colour, header ──────────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{0B6E4F}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\Course}
+\fancyhead[R]{\small\Student}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Problem & solution boxes ────────────────────────────────────────────
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\newtcolorbox[auto counter]{problem}[1][]{enhanced, breakable, sharp corners,
+  colback=accent!4, colframe=accent, boxrule=0.8pt, fonttitle=\bfseries,
+  attach boxed title to top left={yshift=-2mm, xshift=4mm},
+  boxed title style={colback=accent, sharp corners},
+  title={Problem \thetcbcounter\ifstrempty{#1}{}{ --- #1}},
+  top=4mm, before skip=14pt, after skip=8pt}
+\newtcolorbox{solution}{enhanced, breakable, blanker,
+  borderline west={2pt}{0pt}{accent!50}, left=12pt, before skip=6pt, after skip=14pt,
+  before upper={\textbf{\textcolor{accent}{Solution.}}\ },
+  after upper={\hfill\textcolor{accent}{$\blacksquare$}}}
+
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+% ── Title block ─────────────────────────────────────────────────────────
+\thispagestyle{empty}
+\begin{center}
+  {\color{accent}\rule{\linewidth}{1pt}}\\[8pt]
+  {\LARGE\bfseries \Assignment}\\[4pt]
+  {\large \Course}\\[4pt]
+  \Student \quad\textbullet\quad \Due\\[6pt]
+  {\color{accent}\rule{\linewidth}{1pt}}
+\end{center}
+
+\begin{problem}[Eigenvalues]
+  Let $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$.
+  \begin{enumerate}
+    \item Find the eigenvalues of $A$.
+    \item Find a basis of eigenvectors.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+  \begin{enumerate}
+    \item The characteristic polynomial is
+      \[ \det(A - \lambda I) = (2-\lambda)^2 - 1 = (\lambda - 1)(\lambda - 3), \]
+      so the eigenvalues are $\lambda_1 = 1$ and $\lambda_2 = 3$.
+    \item Solving $(A - \lambda I)v = 0$ gives $v_1 = (1,-1)^{\mathsf T}$ and
+      $v_2 = (1,1)^{\mathsf T}$, which are linearly independent.
+  \end{enumerate}
+\end{solution}
+
+\begin{problem}[Induction]
+  Prove that $\displaystyle\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}$ for all $n \ge 1$.
+\end{problem}
+
+\begin{solution}
+  For $n = 1$ both sides equal $1$. Assuming the formula for $n$,
+  \begin{align*}
+    \sum_{k=1}^{n+1} k^2 &= \frac{n(n+1)(2n+1)}{6} + (n+1)^2
+                          = \frac{(n+1)\bigl(n(2n+1) + 6(n+1)\bigr)}{6} \\
+                         &= \frac{(n+1)(n+2)(2n+3)}{6},
+  \end{align*}
+  which is the formula for $n+1$.
+\end{solution}
+
+\begin{problem}
+  Evaluate $\displaystyle\int_0^1 x e^{x}\,\mathrm{d}x$.
+\end{problem}
+
+\begin{solution}
+  Integrating by parts, $\int_0^1 x e^{x}\,\mathrm{d}x = \bigl[x e^{x}\bigr]_0^1 - \int_0^1 e^{x}\,\mathrm{d}x = e - (e - 1) = 1$.
+\end{solution}
+
+\end{document}

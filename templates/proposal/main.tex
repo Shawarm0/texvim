@@ -1,0 +1,178 @@
+%! TeX program = pdflatex
+% Research / grant proposal: summary panel, numbered aims, Gantt timeline, budget, references.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\ProposalTitle}{Lossless Compression for Large Scientific Datasets}
+\newcommand{\PI}{@AUTHOR@}
+\newcommand{\Institution}{Department of Computer Science, University Name}
+\newcommand{\Funder}{Research Council Name --- Standard Grant}
+\newcommand{\Duration}{24 months}
+\newcommand{\Amount}{£248,400}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[proportional]{erewhon}
+\usepackage[varqu,varl]{inconsolata}
+\usepackage[utopia,vvarbb]{newtxmath}
+\usepackage[scale=0.88,lining]{FiraSans} % headings and labels only
+\renewcommand{\familydefault}{\rmdefault}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\linespread{1.08}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% ── Colours & headings ──────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{0F5E73}
+\definecolor{accentlight}{HTML}{E7F1F4}
+\definecolor{muted}{HTML}{5F6B73}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.5em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}\ProposalTitle}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\PI}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}}
+
+% ── Boxes, tables, timeline, references ─────────────────────────────────
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx,booktabs}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt}
+\usepackage{pgfgantt}
+\usepackage[style=authoryear-comp, maxcitenames=2, uniquelist=false, backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks, allcolors=accent]{hyperref}
+
+% \aim{number}{title}{text}
+\newtcolorbox{aimbox}[2]{enhanced, colback=white, colframe=accent!35, boxrule=0.6pt, arc=2pt,
+  left=13mm, top=2.5mm, bottom=2.5mm, before skip=6pt, after skip=6pt,
+  overlay={\node[circle, fill=accent, text=white, font=\sffamily\bfseries, minimum size=7mm]
+    at ([xshift=6.5mm, yshift=-6.5mm]frame.north west) {#1};},
+  fontupper=\small, title={\sffamily\bfseries #2}, attach title to upper={\par\vspace{2pt}}, coltitle=accent}
+\newcommand{\aim}[3]{\begin{aimbox}{#1}{#2}#3\end{aimbox}}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ── Title block ─────────────────────────────────────────────────────────
+{\sffamily\small\color{accent}\MakeUppercase{Research proposal}\par}
+\vspace{6pt}
+{\fontsize{22}{27}\selectfont\bfseries\ProposalTitle\par}
+\vspace{8pt}
+{\large\PI\par}
+{\color{muted}\Institution\par}
+\vspace{10pt}
+
+\begin{tcolorbox}[colback=accentlight, colframe=accentlight, arc=2pt, left=4mm, right=4mm, top=3mm, bottom=3mm]
+  \sffamily\small
+  \begin{tabularx}{\linewidth}{@{}l X l l@{}}
+    \color{muted}Funder & \Funder & \color{muted}Duration & \Duration \\[2pt]
+    \color{muted}Principal investigator & \PI & \color{muted}Requested & \textbf{\Amount} \\
+  \end{tabularx}
+\end{tcolorbox}
+
+\section*{Summary}
+Modern instruments produce petabytes of data, and most of it is stored with general-purpose compressors
+that ignore its structure. We propose a family of \emph{lossless} codecs that model scientific data
+explicitly --- floating-point arrays, time series and particle lists --- and aim to cut storage costs by
+a factor of three without losing a single bit. The work builds on classical results in information
+theory \parencite{shannon1948,cover2006} and will be released as open-source software.
+
+\section{Aims}
+\aim{1}{Model the data}{Characterise the statistical structure of five representative scientific datasets
+  and measure how far current compressors are from their entropy.}
+\aim{2}{Build the codecs}{Design and implement predictive codecs for floating-point arrays and time series,
+  combining learned predictors with entropy coding \parencite{huffman1952}.}
+\aim{3}{Deploy and evaluate}{Integrate the codecs into two production data pipelines and report
+  compression ratio, throughput and energy use against widely used baselines.}
+
+\section{Background}
+Dictionary methods such as LZ77 \parencite{ziv1977} work well on text but poorly on floating-point data,
+where the low-order bits of the mantissa look random. Predictive coding instead transmits the
+\emph{difference} between each value and a prediction made from its neighbours; if the predictor is good,
+the residuals are small and cheap to encode. The expected code length per symbol is bounded below by the
+entropy $H(X) = -\sum_x p(x)\log_2 p(x)$, which tells us how much room for improvement remains.
+
+\section{Approach and methods}
+\subsection{Work package 1: datasets and baselines (months 1--6)}
+We will assemble a public benchmark from climate simulation, astronomy and genomics, and measure five
+existing compressors on it. \emph{Deliverable:} an open benchmark suite with a leaderboard.
+
+\subsection{Work package 2: codec design (months 4--16)}
+Each codec has three stages: a transform that decorrelates the data, a predictor, and an arithmetic coder
+for the residuals. We will explore linear, tree-based and small neural predictors, keeping decompression
+faster than reading the data from disk.
+
+\subsection{Work package 3: integration and evaluation (months 14--24)}
+With two partner facilities we will run the codecs in production for six months, tracking storage saved,
+throughput and any operational issues.
+
+\section{Timeline}
+\begin{center}
+  \sffamily\footnotesize
+  \begin{ganttchart}[
+      hgrid, vgrid={*5{black!8, dotted}, *1{black!25, dashed}},
+      x unit=0.58cm, y unit chart=0.55cm, y unit title=0.55cm, title height=1,
+      title label font=\sffamily\footnotesize\color{muted},
+      bar/.append style={fill=accent!75, draw=none, rounded corners=1pt}, bar height=0.5,
+      group/.append style={fill=accent, draw=none}, group height=0.25, group peaks height=0.1,
+      milestone/.append style={fill=accent!25!orange, draw=none, shape=diamond, inner sep=2pt},
+      milestone height=0.6, milestone label font=\sffamily\footnotesize\itshape,
+      bar label font=\sffamily\footnotesize, group label font=\sffamily\footnotesize\bfseries,
+      link/.style={->, thick, accent!60}
+    ]{1}{24}
+    \gantttitle{Year 1}{12} \gantttitle{Year 2}{12} \\
+    \gantttitlelist{1,...,24}{1} \\
+    \ganttgroup{WP1 Datasets}{1}{6} \\
+    \ganttbar[name=bench]{Benchmark suite}{1}{4} \\
+    \ganttbar{Baseline study}{3}{6} \\
+    \ganttgroup{WP2 Codecs}{4}{16} \\
+    \ganttbar[name=pred]{Predictors}{4}{11} \\
+    \ganttbar{Entropy coding}{8}{14} \\
+    \ganttmilestone{Codec v1.0 release}{16} \\
+    \ganttgroup{WP3 Deployment}{14}{24} \\
+    \ganttbar{Production trials}{15}{22} \\
+    \ganttbar{Evaluation \& report}{20}{24}
+    \ganttlink{bench}{pred}
+  \end{ganttchart}
+\end{center}
+
+\section{Budget}
+\begin{center}
+  \small
+  \begin{tabular}{@{}l S[table-format=6.0] S[table-format=6.0] S[table-format=6.0]@{}}
+    \toprule
+    Item & {Year 1 (£)} & {Year 2 (£)} & {Total (£)} \\
+    \midrule
+    Postdoctoral researcher (1.0 FTE) & 52400 & 53900 & 106300 \\
+    PhD studentship & 24000 & 24500 & 48500 \\
+    Principal investigator (20\,\% time) & 18700 & 19200 & 37900 \\
+    Computing and storage & 21000 & 9000 & 30000 \\
+    Travel and dissemination & 6000 & 7700 & 13700 \\
+    Open-access publication & 0 & 12000 & 12000 \\
+    \midrule
+    \textbf{Total} & \bfseries 122100 & \bfseries 126300 & \bfseries 248400 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\section{Expected impact}
+\begin{itemize}
+  \item \textbf{Science:} cheaper storage lets facilities keep raw data longer, so it can be reanalysed.
+  \item \textbf{Software:} the codecs will be released under the MIT licence with bindings for Python and C.
+  \item \textbf{Training:} the project trains one postdoctoral researcher and one PhD student.
+\end{itemize}
+
+\printbibliography[heading=bibintoc, title={References}]
+
+\end{document}

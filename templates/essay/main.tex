@@ -1,0 +1,102 @@
+%! TeX program = pdflatex
+% University essay: cover block with module and word count, Harvard (author–year) referencing,
+% footnotes, block quotes. Switch \onehalfspacing to \doublespacing if your department asks for it.
+\documentclass[12pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\EssayTitle}{Does Clear Writing Make Clear Thinking?}
+\newcommand{\EssayQuestion}{``Good prose is like a windowpane.'' Discuss, with reference to at least two writers on style.}
+\newcommand{\Student}{@AUTHOR@}
+\newcommand{\StudentID}{123456789}
+\newcommand{\Module}{ENG2001 Writing and Rhetoric}
+\newcommand{\Tutor}{Dr A.\ Tutor}
+\newcommand{\WordCount}{1,050}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[osf]{ebgaramond}
+\usepackage[scaled=0.95]{CormorantGaramond}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.6cm, headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.5em}
+\usepackage[british]{babel}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{7B2D26}
+\definecolor{muted}{HTML}{6A6A6A}
+
+% ── Headings, header & footer, notes ────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\itshape\color{accent}}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.5em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{muted}\MakeLowercase{\Module}}
+\fancyhead[R]{\footnotesize\color{muted}\StudentID}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}}
+\usepackage[hang, flushmargin]{footmisc}
+\renewcommand{\footnotelayout}{\setstretch{1}}
+\setlength{\footnotesep}{0.8em}
+
+% ── References (Harvard: author–year) ──────────────────────────────────
+\usepackage[style=authoryear-comp, maxcitenames=2, uniquename=false, backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks, allcolors=accent]{hyperref}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ── Cover block ─────────────────────────────────────────────────────────
+\begin{center}
+  {\small\scshape\color{muted}\MakeLowercase{\Module}\par}
+  \vspace{1.2em}
+  {\fontsize{30}{34}\selectfont\fontfamily{CormorantGaramond-LF}\selectfont\bfseries\EssayTitle\par}
+  \vspace{1em}
+  {\color{accent}\rule{3em}{0.6pt}\par}
+  \vspace{1em}
+  \begin{minipage}{0.82\linewidth}
+    \centering\itshape\EssayQuestion
+  \end{minipage}\par
+  \vspace{1.4em}
+  {\small \Student\quad·\quad \StudentID\quad·\quad Tutor: \Tutor\quad·\quad \WordCount\ words\par}
+\end{center}
+\vspace{1.4em}
+
+% ── Essay ───────────────────────────────────────────────────────────────
+\noindent Orwell's famous claim that \enquote{good prose is like a windowpane} assumes that language
+can be transparent: that a skilled writer can make the words disappear so that the reader sees only
+the thought behind them \parencite{orwell1946}. This essay argues that the image is half right.
+Clarity is a discipline that improves thinking, but no prose is ever fully transparent, and the
+writers who take style most seriously are the first to admit it.
+
+\section{The case for the windowpane}
+Orwell's rules are aimed less at readers than at writers. Ready-made phrases, he warns, will
+\enquote{think your thoughts for you}, and the cure is to choose each word deliberately. Strunk and
+White make the same point in a more practical register:
+\begin{displayquote}
+  Vigorous writing is concise. A sentence should contain no unnecessary words, a paragraph no
+  unnecessary sentences, for the same reason that a drawing should have no unnecessary lines.
+  \parencite[23]{strunk1959}
+\end{displayquote}
+On this view, revising for clarity is a way of finding out what one actually means.\footnote{This is
+the sense in which writing is often described as \enquote{thinking on paper}.}
+
+\section{The limits of transparency}
+Pinker accepts the goal but rejects the metaphor. Good writing, he argues, is \enquote{a window onto
+the world} only because the writer has worked hard to imagine what the reader already knows
+\parencite{pinker2014}. The glass is never invisible: it is shaped for a particular reader, and the
+shaping is itself a choice of style.
+
+\section{Conclusion}
+Clear prose does not remove the writer from the page; it disciplines the writer's thinking and makes
+the remaining choices honest. The windowpane is better read as an ideal to work towards than a
+description of what good writing is.
+
+\printbibliography[heading=bibnumbered, title={References}]
+
+\end{document}

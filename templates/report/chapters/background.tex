@@ -1,0 +1,42 @@
+\chapter{Background}
+\label{ch:background}
+
+\section{Key concepts}
+
+\begin{definition}[Entropy]
+  \label{def:entropy}
+  The entropy of a discrete random variable $X$ with distribution $p$ is
+  \begin{equation}
+    H(X) = -\sum_{x} p(x) \log_2 p(x),
+    \label{eq:entropy}
+  \end{equation}
+  as introduced by \textcite{shannon1948}.
+\end{definition}
+
+\section{Analysis}
+\label{sec:analysis}
+
+\Cref{eq:entropy} is maximised by the uniform distribution. \Cref{fig:overview} and
+\cref{tab:summary} show how figures and tables are presented.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{example-image-b}
+  \caption{An overview figure. Replace \texttt{example-image-b} with your own image.}
+  \label{fig:overview}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{A summary table.}
+  \label{tab:summary}
+  \begin{tabular}{lrr}
+    \toprule
+    Setting & Value & Change \\
+    \midrule
+    Small  & 0.42 & $+3\%$  \\
+    Medium & 0.57 & $+11\%$ \\
+    Large  & 0.61 & $+14\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

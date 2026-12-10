@@ -1,0 +1,137 @@
+%! TeX program = pdflatex
+% Two-column conference paper (IEEE format). Change [conference] to [journal] for a journal paper.
+\documentclass[conference]{IEEEtran}
+
+% ── Typography & maths ──────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{amsmath}
+
+% ── Figures, tables, algorithms ─────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% ── Bibliography & links ────────────────────────────────────────────────
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\begin{document}
+
+\title{A Short, Descriptive Title for Your\\Conference Paper}
+
+\author{%
+  \IEEEauthorblockN{@AUTHOR@}
+  \IEEEauthorblockA{Department of Something\\
+    Institution, City, Country\\
+    you@example.com}
+  \and
+  \IEEEauthorblockN{Second Author}
+  \IEEEauthorblockA{Department of Something Else\\
+    Another Institution, City, Country\\
+    second@example.com}%
+}
+
+\maketitle
+
+\begin{abstract}
+  State the problem, your approach and your main result in four or five sentences. This template
+  follows the IEEE conference format: two columns, numbered references and compact section headings.
+  It also shows a figure, a table, an algorithm and cross-references with \texttt{cleveref}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+  keyword one, keyword two, keyword three
+\end{IEEEkeywords}
+
+\section{Introduction}
+Conference papers are short, so the introduction should get to the point: what is the problem, why is
+it hard, and what do you contribute? Classic examples of a single paper founding a field include
+Shannon's theory of communication~\cite{shannon1948}. Our contributions are:
+\begin{itemize}
+  \item a method that does something useful (\cref{sec:method});
+  \item an evaluation on two benchmarks (\cref{sec:results});
+  \item an open-source implementation.
+\end{itemize}
+
+\section{Related Work}
+Place your work in context. Typesetting itself has a long history~\cite{knuth1984,lamport1994}, and
+good related-work sections group prior work by idea rather than listing papers one by one.
+
+\section{Method}\label{sec:method}
+We minimise the regularised loss
+\begin{equation}
+  \mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\bigl(f_\theta(x_i), y_i\bigr)
+    + \lambda \lVert \theta \rVert_2^2 ,
+  \label{eq:loss}
+\end{equation}
+using the procedure in \cref{alg:train}.
+
+\begin{algorithm}[!htb]
+  \caption{Training loop}\label{alg:train}
+  \begin{algorithmic}[1]
+    \Require data $\{(x_i, y_i)\}_{i=1}^N$, step size $\eta$
+    \State initialise $\theta$
+    \For{$t = 1, \dots, T$}
+      \State sample a mini-batch $B$
+      \State $\theta \gets \theta - \eta \nabla_\theta \mathcal{L}_B(\theta)$
+    \EndFor
+    \State \Return $\theta$
+  \end{algorithmic}
+\end{algorithm}
+
+\section{Results}\label{sec:results}
+\Cref{tab:results} compares our method with two baselines, and \cref{fig:curve} shows how the
+loss in \cref{eq:loss} decreases during training.
+
+\begin{table}[t]
+  \centering
+  \caption{Accuracy on two benchmarks (illustrative numbers)}\label{tab:results}
+  \begin{tabular}{l S[table-format=2.1] S[table-format=2.1]}
+    \toprule
+    Method & {Benchmark A (\%)} & {Benchmark B (\%)} \\
+    \midrule
+    Baseline 1 & 71.4 & 64.2 \\
+    Baseline 2 & 78.9 & 70.5 \\
+    \textbf{Ours} & \bfseries 84.6 & \bfseries 77.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.62\columnwidth,
+        xlabel={Epoch}, ylabel={Training loss},
+        grid=major, grid style={gray!25},
+        legend style={draw=none, fill=none, font=\footnotesize},
+        tick label style={font=\footnotesize}, label style={font=\footnotesize},
+        no markers, thick]
+      \addplot[blue!70!black, domain=0:50, samples=60] {1.6*exp(-x/9)+0.12};
+      \addplot[orange!85!black, dashed, domain=0:50, samples=60] {1.6*exp(-x/16)+0.25};
+      \legend{Ours, Baseline 2}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Training loss per epoch.}\label{fig:curve}
+\end{figure}
+
+\section{Conclusion}
+Summarise the result in two or three sentences and point to future work.
+
+\section*{Acknowledgment}
+Thank funders and colleagues here.
+
+\printbibliography
+
+\end{document}

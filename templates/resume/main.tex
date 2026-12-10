@@ -1,0 +1,145 @@
+%! TeX program = pdflatex
+% One-page résumé: dark sidebar (contact, skills with level bars, languages), main column for
+% experience, education and projects. Pairs with the cover-letter template.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Name}{@AUTHOR@}
+\newcommand{\Initials}{@INITIALS@}
+\newcommand{\Role}{Software Engineer}
+\newcommand{\Email}{you@example.com}
+\newcommand{\Phone}{+44 7700 900000}
+\newcommand{\Location}{London, UK}
+\newcommand{\Website}{yourname.dev}
+\newcommand{\LinkedIn}{in/yourname}
+\newcommand{\GitHub}{github.com/yourname}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[default,semibold]{sourcesans}
+\usepackage{microtype}
+\usepackage[a4paper,top=1.3cm,bottom=1cm,left=0cm,right=0cm]{geometry}
+\usepackage{fontawesome5}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.1em, itemsep=1pt, topsep=2pt, label={\color{accent}\textbullet}}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+% ── Colours & sidebar ───────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{side}{HTML}{1F2A37}
+\definecolor{sidetext}{HTML}{D4DAE1}
+\definecolor{accent}{HTML}{2F9E8F}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{6B7785}
+\newlength{\sidew}\setlength{\sidew}{6.6cm}
+\AddToHook{shipout/background}{\put(0,-\paperheight){\color{side}\rule{\sidew}{\paperheight}}}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+% ── Building blocks ─────────────────────────────────────────────────────
+\newcommand{\sidesection}[1]{\vspace{14pt}{\color{accent}\bfseries\MakeUppercase{#1}}\par\vspace{2pt}
+  {\color{white!25!side}\rule{\linewidth}{0.6pt}}\par\vspace{5pt}}
+\newcommand{\contact}[2]{\makebox[1.4em][l]{\color{accent}#1}#2\par\vspace{4pt}}
+\newcommand{\skill}[2]{#1\hfill
+  \begin{tikzpicture}[baseline=-0.5ex]
+    \fill[white!18!side, rounded corners=1.5pt] (0,0) rectangle (2cm,4pt);
+    \fill[accent, rounded corners=1.5pt] (0,0) rectangle (#2*0.4cm,4pt);
+  \end{tikzpicture}\par\vspace{5pt}}
+\newcommand{\mainsection}[1]{\vspace{12pt}{\large\bfseries\color{ink}#1}\par\vspace{2pt}
+  {\color{accent}\rule{2.2em}{2pt}}\par\vspace{6pt}}
+% \entry{title}{organisation}{dates}{location}
+\newcommand{\entry}[4]{{\bfseries\color{ink}#1}\hfill{\small\color{muted}#3}\par
+  {\color{accent}#2}\hfill{\small\color{muted}#4}\par\vspace{1pt}}
+
+\begin{document}
+\noindent
+% ── Sidebar ─────────────────────────────────────────────────────────────
+\begin{minipage}[t]{\sidew}
+  \vspace{0pt}
+  \hspace*{0.75cm}%
+  \begin{minipage}[t]{\dimexpr\sidew-1.5cm\relax}
+    \color{sidetext}\small\raggedright
+    \begin{tikzpicture}
+      \fill[accent] (0,0) circle (0.95cm);
+      \node[text=white, font=\fontsize{24}{24}\selectfont\bfseries] at (0,0) {\Initials};
+    \end{tikzpicture}
+
+    \sidesection{Contact}
+    \contact{\faEnvelope}{\href{mailto:\Email}{\Email}}
+    \contact{\faPhone}{\Phone}
+    \contact{\faMapMarker*}{\Location}
+    \contact{\faGlobe}{\href{https://\Website}{\Website}}
+    \contact{\faLinkedin}{\LinkedIn}
+    \contact{\faGithub}{\GitHub}
+
+    \sidesection{Skills}
+    \skill{Python}{5}
+    \skill{TypeScript}{4}
+    \skill{Go}{4}
+    \skill{SQL}{4}
+    \skill{Cloud (AWS, GCP)}{3}
+    \skill{Machine learning}{3}
+
+    \sidesection{Tools}
+    Git · Docker · Kubernetes · Terraform · PostgreSQL · Redis · Linux
+
+    \sidesection{Languages}
+    English\hfill{\color{white}Native}\par\vspace{4pt}
+    Spanish\hfill{\color{white}Professional}\par\vspace{4pt}
+    French\hfill{\color{white}Conversational}\par
+
+    \sidesection{Interests}
+    Open-source software, climbing, film photography, chess.
+  \end{minipage}
+\end{minipage}%
+% ── Main column ─────────────────────────────────────────────────────────
+\hspace{0.8cm}%
+\begin{minipage}[t]{\dimexpr\paperwidth-\sidew-1.8cm\relax}
+  \vspace{0pt}
+  {\fontsize{28}{32}\selectfont\bfseries\color{ink}\Name\par}
+  \vspace{4pt}
+  {\Large\color{accent}\Role\par}
+
+  \mainsection{Profile}
+  Engineer with six years of experience building reliable back-end systems and data pipelines.
+  I like turning vague problems into simple, well-tested software, and helping teams ship it.
+
+  \mainsection{Experience}
+  \entry{Senior Software Engineer}{Company One}{2023 -- present}{London}
+  \begin{itemize}
+    \item Led the redesign of the billing service; cut p95 latency from 2.4\,s to 260\,ms.
+    \item Introduced contract testing across 14 services, halving production incidents.
+    \item Mentored four engineers; two were promoted within a year.
+    \item Wrote the team's design-review process, now used across engineering.
+  \end{itemize}
+  \vspace{6pt}
+  \entry{Software Engineer}{Company Two}{2020 -- 2023}{Manchester}
+  \begin{itemize}
+    \item Built an event-driven ingestion pipeline processing 40 million records a day.
+    \item Owned the on-call rota and runbooks for the data platform.
+    \item Migrated 200 cron jobs to a managed scheduler with zero downtime.
+  \end{itemize}
+  \vspace{6pt}
+  \entry{Graduate Engineer}{Company Three}{2019 -- 2020}{Remote}
+  \begin{itemize}
+    \item Shipped internal tools in TypeScript and React used by 300 colleagues.
+  \end{itemize}
+
+  \mainsection{Education}
+  \entry{MSc Computer Science, Distinction}{University Name}{2018 -- 2019}{City}
+  \vspace{4pt}
+  \entry{BSc Mathematics, First Class}{University Name}{2015 -- 2018}{City}
+
+  \mainsection{Projects}
+  {\bfseries\color{ink}Open-source library}\ \textendash\ a small, fast parser with 2k GitHub stars.\par
+  \vspace{3pt}
+  {\bfseries\color{ink}Talk}\ \textendash\ ``Making slow services fast'', Conference 2025.\par
+
+  \mainsection{Awards \& certifications}
+  {\bfseries\color{ink}AWS Certified Solutions Architect}\hfill{\small\color{muted}2024}\par
+  \vspace{3pt}
+  {\bfseries\color{ink}Engineering Excellence Award}, Company One\hfill{\small\color{muted}2024}\par
+\end{minipage}
+
+\end{document}

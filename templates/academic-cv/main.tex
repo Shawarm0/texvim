@@ -1,0 +1,112 @@
+%! TeX program = pdflatex
+% Academic CV: classic serif design, dates in a left column, numbered publications, page x of y.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Name}{@AUTHOR@}
+\newcommand{\Position}{Assistant Professor of Physics}
+\newcommand{\Department}{Department of Physics, University Name}
+\newcommand{\Address}{1 University Road, City, Postcode, Country}
+\newcommand{\Email}{you@university.edu}
+\newcommand{\Website}{yourname.github.io}
+\newcommand{\ORCID}{0000-0000-0000-0000}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{crimson}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\setlength{\parindent}{0pt}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{7A2E2E}
+\definecolor{muted}{HTML}{6E6E6E}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+
+% ── Header & footer ─────────────────────────────────────────────────────
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\small\color{muted}{\scshape\MakeLowercase{\Name}}\enspace·\enspace{\scshape curriculum vitae}}
+\fancyfoot[R]{\small\color{muted}\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+
+% ── Building blocks ─────────────────────────────────────────────────────
+\newlength{\datewidth}\setlength{\datewidth}{2.3cm}
+\newcommand{\cvsection}[1]{\vspace{1.3em}{\large\scshape\color{accent}\MakeLowercase{#1}}\par
+  \vspace{2pt}{\color{accent!60}\rule{\linewidth}{0.5pt}}\par\vspace{0.5em}}
+% \cventry{dates}{what}{where / details}
+\newcommand{\cventry}[3]{%
+  \begin{tabularx}{\linewidth}{@{}p{\datewidth}X@{}}
+    \textcolor{muted}{#1} & {\bfseries #2}\ifx\relax#3\relax\else\newline #3\fi
+  \end{tabularx}\par\vspace{0.35em}}
+\newcommand{\me}{\textbf{@LASTNAME@, @FIRSTNAME@}}
+\newenvironment{pubs}[1]
+  {\begin{enumerate}[label={[#1\arabic*]}, leftmargin=\datewidth, labelsep=0pt, align=left,
+      labelwidth=\datewidth, itemsep=0.35em, labelindent=0pt, font=\color{muted}]}
+  {\end{enumerate}}
+
+\begin{document}
+
+% ── Name & contact ──────────────────────────────────────────────────────
+\begin{center}
+  {\fontsize{26}{30}\selectfont\scshape\MakeLowercase{\Name}\par}
+  \vspace{4pt}
+  {\large\itshape\Position\par}
+  \vspace{2pt}
+  {\Department\par}
+  \vspace{6pt}
+  {\small\color{muted}\Address\par
+   \href{mailto:\Email}{\Email}\quad·\quad\href{https://\Website}{\Website}\quad·\quad ORCID \ORCID\par}
+\end{center}
+
+\cvsection{Appointments}
+\cventry{2024 -- now}{Assistant Professor of Physics}{University Name}
+\cventry{2021 -- 2024}{Postdoctoral Research Fellow}{Institute Name, with Prof.\ A.\ Mentor}
+
+\cvsection{Education}
+\cventry{2017 -- 2021}{PhD in Physics}{University Name. Thesis: \emph{A Descriptive Thesis Title}. Advisor: Prof.\ B.\ Advisor}
+\cventry{2013 -- 2017}{MPhys, First Class Honours}{University Name}
+
+\cvsection{Research interests}
+\begin{tabularx}{\linewidth}{@{}p{\datewidth}X@{}}
+  & Condensed matter theory, topological phases, numerical methods for quantum many-body systems.
+\end{tabularx}
+
+\cvsection{Publications}
+{\small\color{muted}\hspace*{\datewidth}Journal articles (* corresponding author)\par}\vspace{0.3em}
+\begin{pubs}{J}
+  \item \me*, C.\ Coauthor, and D.\ Coauthor. ``A clear title for a recent paper.''
+        \emph{Physical Review Letters} 132, 016001 (2026).
+  \item C.\ Coauthor and \me. ``Another descriptive title.'' \emph{Nature Physics} 21, 345--350 (2025).
+  \item \me\ and B.\ Advisor. ``Title of the thesis paper.'' \emph{Physical Review B} 104, 125101 (2021).
+\end{pubs}
+\vspace{0.4em}
+{\small\color{muted}\hspace*{\datewidth}Conference proceedings\par}\vspace{0.3em}
+\begin{pubs}{C}
+  \item \me\ and E.\ Coauthor. ``A short proceedings paper.'' In \emph{Proceedings of Conference 2024}, 12--15.
+\end{pubs}
+
+\cvsection{Grants \& awards}
+\cventry{2025}{Early Career Research Grant, £250,000}{Funding Council Name, 3 years, principal investigator}
+\cventry{2021}{Thesis Prize}{Department of Physics, University Name}
+
+\cvsection{Teaching}
+\cventry{2024 -- now}{Lecturer, Quantum Mechanics II}{Third-year undergraduate course, 120 students}
+\cventry{2018 -- 2021}{Teaching Assistant}{Mathematical Methods; Statistical Physics}
+
+\cvsection{Invited talks}
+\cventry{2026}{``Title of a recent talk''}{Department Colloquium, Another University}
+\cventry{2025}{``Title of another talk''}{International Conference on Something, City}
+
+\cvsection{Service}
+\cventry{2024 -- now}{Referee}{Physical Review Letters, Physical Review B, Nature Physics}
+\cventry{2025}{Organiser}{Workshop on Something, University Name}
+
+\cvsection{Skills}
+\cventry{}{Programming}{Python, Julia, C++; high-performance computing (MPI, GPUs)}
+\cventry{}{Languages}{English (native), German (fluent)}
+
+\end{document}

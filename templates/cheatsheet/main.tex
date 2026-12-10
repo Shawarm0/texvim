@@ -1,0 +1,199 @@
+%! TeX program = pdflatex
+% Cheat sheet: landscape A4, three columns, compact Roboto Condensed, coloured topic boxes.
+\documentclass[9pt,a4paper,landscape]{extarticle}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\SheetTitle}{Calculus \& Linear Algebra}
+\newcommand{\SheetSubtitle}{Quick reference}
+
+% ── Typography & layout ─────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{roboto}
+\DeclareFontSeriesDefault[sf]{md}{c}    % Roboto Condensed for text only
+\DeclareFontSeriesDefault[sf]{bf}{bc}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage[a4paper,landscape,margin=0.9cm]{geometry}
+\usepackage{multicol}
+\setlength{\columnsep}{0.5cm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1em}
+\usepackage{array,booktabs}
+
+% ── Colours & topic boxes ───────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1D2433}
+\definecolor{c1}{HTML}{2E6FDB}
+\definecolor{c2}{HTML}{0F9D76}
+\definecolor{c3}{HTML}{D9534F}
+\definecolor{c4}{HTML}{8E5CD9}
+\definecolor{c5}{HTML}{E08E0B}
+\colorlet{columnseprulecolor}{gray!40}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{topic}[2][c1]{enhanced, colback=#1!4, colframe=#1, boxrule=0.6pt, arc=2pt,
+  left=4pt, right=4pt, top=2pt, bottom=3pt, before skip=4pt, after skip=4pt,
+  title={\bfseries #2}, fonttitle=\small, coltitle=white, colbacktitle=#1,
+  toptitle=1pt, bottomtitle=1pt}
+\newcommand{\term}[1]{\textbf{\color{ink}#1}}
+
+\begin{document}
+\color{ink}
+
+% ── Header ──────────────────────────────────────────────────────────────
+\begin{tcolorbox}[colback=ink, colframe=ink, arc=2pt, left=8pt, right=8pt, top=4pt, bottom=4pt]
+  \color{white}{\LARGE\bfseries\SheetTitle}\hfill{\large\SheetSubtitle\quad\textbullet\quad @AUTHOR@}
+\end{tcolorbox}
+
+\raggedcolumns
+\begin{multicols}{3}
+
+\begin{topic}[c1]{Derivatives}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+    $\frac{d}{dx} x^n = n x^{n-1}$ & $\frac{d}{dx} e^x = e^x$ \\
+    $\frac{d}{dx} \ln x = \frac{1}{x}$ & $\frac{d}{dx} \sin x = \cos x$ \\
+    $\frac{d}{dx} \cos x = -\sin x$ & $\frac{d}{dx} \tan x = \sec^2 x$ \\
+  \end{tabular}
+  \par\smallskip
+  \term{Product} $(fg)' = f'g + fg'$\\
+  \term{Quotient} $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$\\
+  \term{Chain} $\bigl(f(g(x))\bigr)' = f'(g(x))\,g'(x)$
+\end{topic}
+
+\begin{topic}[c2]{Integrals}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+    $\int x^n\,dx = \frac{x^{n+1}}{n+1}$ & $\int \frac{dx}{x} = \ln\lvert x\rvert$ \\
+    $\int e^{ax}\,dx = \frac{1}{a} e^{ax}$ & $\int \sin x\,dx = -\cos x$ \\
+  \end{tabular}
+  \par\smallskip
+  \term{By parts} $\int u\,dv = uv - \int v\,du$\\
+  \term{Substitution} $\int f(g(x))\,g'(x)\,dx = \int f(u)\,du$\\
+  \term{FTC} $\int_a^b f(x)\,dx = F(b) - F(a)$
+\end{topic}
+
+\begin{topic}[c3]{Series}
+  \term{Geometric} $\sum_{n=0}^{\infty} r^n = \frac{1}{1-r}$, \ $\lvert r\rvert < 1$\\
+  \term{Taylor} $f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!}(x-a)^n$\\[2pt]
+  \begin{tabular}{@{}ll@{}}
+    $e^x$ & $= 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$ \\
+    $\sin x$ & $= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$ \\
+    $\ln(1+x)$ & $= x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots$ \\
+  \end{tabular}
+  \par\smallskip
+  \term{Ratio test} $L = \lim \bigl\lvert \frac{a_{n+1}}{a_n} \bigr\rvert < 1 \Rightarrow$ converges
+\end{topic}
+
+\begin{topic}[c4]{Limits}
+  $\displaystyle\lim_{x\to 0}\frac{\sin x}{x} = 1$, \quad
+  $\displaystyle\lim_{n\to\infty}\Bigl(1+\frac{1}{n}\Bigr)^{n} = e$\\[2pt]
+  \term{L'Hôpital} for $\frac{0}{0}$ or $\frac{\infty}{\infty}$:
+  $\lim \frac{f}{g} = \lim \frac{f'}{g'}$
+\end{topic}
+
+\begin{topic}[c1]{Vectors}
+  \term{Dot} $\mathbf{u}\cdot\mathbf{v} = \sum u_i v_i = \lVert\mathbf{u}\rVert\lVert\mathbf{v}\rVert\cos\theta$\\
+  \term{Cross} $\mathbf{u}\times\mathbf{v} =
+    \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k}\\ u_1 & u_2 & u_3\\ v_1 & v_2 & v_3\end{vmatrix}$\\
+  \term{Projection} $\operatorname{proj}_{\mathbf{v}}\mathbf{u} =
+    \frac{\mathbf{u}\cdot\mathbf{v}}{\mathbf{v}\cdot\mathbf{v}}\,\mathbf{v}$
+\end{topic}
+
+\begin{topic}[c2]{Matrices}
+  \term{Inverse (2×2)} $\begin{pmatrix} a & b\\ c & d\end{pmatrix}^{-1}
+    = \frac{1}{ad-bc}\begin{pmatrix} d & -b\\ -c & a\end{pmatrix}$\\[2pt]
+  \term{Rules} $(AB)^{\top} = B^{\top}A^{\top}$, \ $(AB)^{-1} = B^{-1}A^{-1}$\\
+  \term{Determinant} $\det(AB) = \det A \det B$, \ $\det A^{\top} = \det A$\\
+  \term{Rank--nullity} $\operatorname{rank} A + \dim\ker A = n$
+\end{topic}
+
+\begin{topic}[c5]{Eigenvalues}
+  $A\mathbf{v} = \lambda\mathbf{v}$, \ $\mathbf{v} \neq \mathbf{0}$; solve $\det(A - \lambda I) = 0$.
+  \begin{itemize}
+    \item $\operatorname{tr} A = \sum \lambda_i$, \ $\det A = \prod \lambda_i$
+    \item Symmetric $A$: real $\lambda$, orthogonal eigenvectors
+    \item Diagonalisable: $A = PDP^{-1}$, \ $A^k = PD^kP^{-1}$
+  \end{itemize}
+\end{topic}
+
+\begin{topic}[c3]{Linear systems}
+  $A\mathbf{x} = \mathbf{b}$ has
+  \begin{itemize}
+    \item a unique solution iff $\det A \neq 0$;
+    \item least squares: $A^{\top}A\,\hat{\mathbf{x}} = A^{\top}\mathbf{b}$.
+  \end{itemize}
+  \term{Gaussian elimination}: row-reduce $[A \mid \mathbf{b}]$ to echelon form, then back-substitute.
+\end{topic}
+
+\begin{topic}[c4]{Trigonometry}
+  \begin{tabular}{@{}l@{\hspace{1em}}l@{}}
+    $\sin^2 x + \cos^2 x = 1$ & $\sin 2x = 2\sin x\cos x$ \\
+    $\cos 2x = \cos^2 x - \sin^2 x$ & $1 + \tan^2 x = \sec^2 x$ \\
+  \end{tabular}\\[2pt]
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l*{5}{c}@{}}
+    \toprule
+    $\theta$ & $0$ & $\frac{\pi}{6}$ & $\frac{\pi}{4}$ & $\frac{\pi}{3}$ & $\frac{\pi}{2}$ \\
+    \midrule
+    $\sin\theta$ & $0$ & $\frac12$ & $\frac{\sqrt2}{2}$ & $\frac{\sqrt3}{2}$ & $1$ \\
+    $\cos\theta$ & $1$ & $\frac{\sqrt3}{2}$ & $\frac{\sqrt2}{2}$ & $\frac12$ & $0$ \\
+    \bottomrule
+  \end{tabular}
+\end{topic}
+
+\begin{topic}[c5]{Probability}
+  \term{Bayes} $P(A\mid B) = \dfrac{P(B\mid A)\,P(A)}{P(B)}$\\[2pt]
+  \term{Expectation} $E[X] = \sum x\,p(x)$, \ $\operatorname{Var}X = E[X^2] - E[X]^2$\\
+  \term{Normal} $f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/2\sigma^2}$
+\end{topic}
+
+\begin{topic}[c1]{Multivariable calculus}
+  \term{Gradient} $\nabla f = \bigl(\partial_x f, \partial_y f, \partial_z f\bigr)$\\
+  \term{Directional} $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}$, \ $\lVert\mathbf{u}\rVert = 1$\\
+  \term{Chain rule} $\frac{dz}{dt} = \frac{\partial z}{\partial x}\frac{dx}{dt}
+    + \frac{\partial z}{\partial y}\frac{dy}{dt}$\\
+  \term{Change of variables} $dx\,dy = \lvert\det J\rvert\,du\,dv$\\
+  \term{Polar} $dA = r\,dr\,d\theta$, \ $x = r\cos\theta$, \ $y = r\sin\theta$\\
+  \term{Critical points} $\nabla f = \mathbf{0}$; classify with the Hessian $H = \bigl[\partial_{ij} f\bigr]$
+\end{topic}
+
+\begin{topic}[c2]{Differential equations}
+  \term{Separable} $\frac{dy}{dx} = g(x)h(y) \Rightarrow \int \frac{dy}{h(y)} = \int g(x)\,dx$\\
+  \term{Linear} $y' + p(x)y = q(x)$: multiply by $\mu = e^{\int p\,dx}$\\
+  \term{Constant coeff.} $ay'' + by' + cy = 0$, roots of $ar^2 + br + c = 0$:
+  \begin{itemize}
+    \item real $r_1 \neq r_2$: \ $y = C_1 e^{r_1 x} + C_2 e^{r_2 x}$
+    \item repeated $r$: \ $y = (C_1 + C_2 x)e^{rx}$
+    \item $r = \alpha \pm i\beta$: \ $y = e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$
+  \end{itemize}
+\end{topic}
+
+\begin{topic}[c3]{Complex numbers}
+  $z = x + iy = r e^{i\theta}$, \ $r = \lvert z\rvert = \sqrt{x^2 + y^2}$\\
+  \term{Euler} $e^{i\theta} = \cos\theta + i\sin\theta$, \ $e^{i\pi} + 1 = 0$\\
+  \term{De Moivre} $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$\\
+  \term{Conjugate} $\bar z = x - iy$, \ $z\bar z = \lvert z\rvert^2$
+\end{topic}
+
+\begin{topic}[c4]{Common distributions}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & \textbf{Mean} & \textbf{Variance} \\
+    \midrule
+    Bernoulli$(p)$ & $p$ & $p(1-p)$ \\
+    Binomial$(n,p)$ & $np$ & $np(1-p)$ \\
+    Poisson$(\lambda)$ & $\lambda$ & $\lambda$ \\
+    Uniform$(a,b)$ & $\frac{a+b}{2}$ & $\frac{(b-a)^2}{12}$ \\
+    Normal$(\mu,\sigma^2)$ & $\mu$ & $\sigma^2$ \\
+    Exponential$(\lambda)$ & $\frac{1}{\lambda}$ & $\frac{1}{\lambda^2}$ \\
+    \bottomrule
+  \end{tabular}
+\end{topic}
+
+\end{multicols}
+\end{document}

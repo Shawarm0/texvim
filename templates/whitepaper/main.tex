@@ -1,0 +1,166 @@
+%! TeX program = pdflatex
+% Technical report / white paper: full-bleed cover, contents, executive summary, key-figure cards.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\DocTitle}{The State of Something\\in 2026}
+\newcommand{\DocShortTitle}{The State of Something in 2026}
+\newcommand{\DocSubtitle}{A technical report on what changed, what it means, and what to do next}
+\newcommand{\DocKind}{Technical Report}
+\newcommand{\DocOrg}{Organisation Name}
+\newcommand{\DocDate}{\today}
+
+% ── Typography ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[default]{lato}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=14pt]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\linespread{1.1}
+
+% ── Colour, headings, header/footer ─────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{accent}{HTML}{FCA311}
+\definecolor{mist}{HTML}{F1F3F6}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{navy}}
+  {\colorbox{accent}{\makebox[1.4em]{\color{navy}\thesection}}}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{3ex plus 1ex}{1.2ex}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}\DocShortTitle}
+\fancyhead[R]{\small\color{gray}\DocOrg}
+\fancyfoot[R]{\small\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ── Boxes, tables, figures ──────────────────────────────────────────────
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true} % numbers in Lato, not maths font
+\usepackage{enumitem}
+\setlist[itemize]{label={\color{accent}\textbullet}, itemsep=2pt}
+\usepackage[font=small,labelfont={bf,color=navy}]{caption}
+\usepackage[colorlinks,allcolors=navy]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newtcolorbox{summarybox}{enhanced, colback=mist, colframe=mist, arc=0pt, boxrule=0pt,
+  borderline west={4pt}{0pt}{accent}, left=14pt, right=12pt, top=10pt, bottom=10pt}
+\newcommand{\keyfigure}[2]{%
+  \begin{tcolorbox}[colback=navy, colframe=navy, arc=3pt, halign=center, valign=center,
+      height=2.7cm, left=6pt, right=6pt]
+    {\fontsize{26}{30}\selectfont\bfseries\color{accent}#1}\par\smallskip
+    {\small\color{white}\hyphenpenalty=10000 #2\par}
+  \end{tcolorbox}}
+\newcommand{\pullquote}[1]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=white, boxrule=0pt, left=20pt, right=20pt,
+      overlay={\node[anchor=north west, text=accent, font=\fontsize{48}{48}\selectfont\bfseries]
+               at ([xshift=-4pt,yshift=10pt]frame.north west) {``};}]
+    \large\itshape\color{navy}#1
+  \end{tcolorbox}}
+
+\begin{document}
+
+% ── Cover ───────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[navy] (current page.north west) rectangle ($(current page.north east)+(0,-0.62\paperheight)$);
+    \fill[accent] ($(current page.north west)+(0,-0.62\paperheight)$) rectangle
+                  ($(current page.north east)+(0,-0.635\paperheight)$);
+    \node[anchor=north west, text width=0.78\paperwidth, align=left, text=white]
+      at ($(current page.north west)+(2.6cm,-5.2cm)$) {%
+        {\small\bfseries\color{accent}\MakeUppercase{\DocKind}}\par\vspace{14pt}
+        {\fontsize{38}{44}\selectfont\bfseries\spaceskip=0.3em\DocTitle\par}\vspace{16pt}
+        {\Large\color{white!80!navy}\DocSubtitle\par}};
+    \node[anchor=south west, align=left, text=navy]
+      at ($(current page.south west)+(2.6cm,3cm)$) {%
+        {\large\bfseries @AUTHOR@}\\[2pt]
+        {\color{gray}\DocOrg\ · \DocDate}};
+  \end{tikzpicture}
+\end{titlepage}
+
+\tableofcontents
+\vspace{1.5em}
+
+\begin{summarybox}
+  {\large\bfseries\color{navy}Executive summary}\par
+  Busy readers stop here, so the summary should be enough on its own: the question, the three most
+  important findings and the recommended action. This template has a full-bleed cover, a contents
+  page, key-figure cards, call-outs and pull quotes, all in Lato.
+  \begin{itemize}
+    \item \textbf{Finding one:} something grew faster than expected.
+    \item \textbf{Finding two:} the cost of doing nothing is rising.
+    \item \textbf{Recommendation:} start a pilot this quarter.
+  \end{itemize}
+\end{summarybox}
+
+\newpage
+\section{Introduction}
+Set the scene: why this report, why now, and who it is for. Keep paragraphs short and lead with
+the conclusion of each section. \Cref{sec:findings} has the numbers and \cref{sec:next} the plan.
+
+\section{Key findings}\label{sec:findings}
+\begin{tcbraster}[raster columns=3, raster equal height, raster column skip=10pt]
+  \keyfigure{42\%}{growth in adoption since 2024}
+  \keyfigure{3.1×}{faster processing with the new method}
+  \keyfigure{\$1.2M}{estimated annual saving}
+\end{tcbraster}
+
+Adoption grew steadily over the period (\cref{fig:growth}), with the steepest rise in the last
+two years.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.9\linewidth, height=5.4cm, ybar, bar width=16pt, enlarge x limits={abs=0.7},
+        symbolic x coords={2020,2021,2022,2023,2024,2025,2026}, xtick=data,
+        ymin=0, ymax=60, ylabel={Adoption (\%)},
+        axis lines=left, axis line style={gray}, ymajorgrids, grid style={gray!20},
+        nodes near coords, nodes near coords style={font=\footnotesize, color=navy},
+        tick label style={font=\small}, label style={font=\small}]
+      \addplot[fill=navy, draw=none] coordinates
+        {(2020,8) (2021,11) (2022,15) (2023,21) (2024,29) (2025,38) (2026,50)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Share of organisations using the approach, by year (illustrative data).}\label{fig:growth}
+\end{figure}
+
+\pullquote{The organisations that started early now spend a third less on the same work.}
+
+\section{Analysis}
+\subsection{What drove the change}
+Explain the causes, with evidence. Tables work well for comparisons:
+
+\begin{table}[ht]
+  \centering
+  \caption{Options compared (illustrative).}\label{tab:options}
+  \begin{tabular}{lccc}
+    \toprule
+    Option & Cost & Time to value & Risk \\
+    \midrule
+    Do nothing      & Low    & ---       & High \\
+    Pilot           & Medium & 3 months  & Low \\
+    Full roll-out   & High   & 12 months & Medium \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Risks}
+List the main risks and how to reduce them.
+
+\section{Recommendations and next steps}\label{sec:next}
+\begin{enumerate}[label=\textbf{\color{navy}\arabic*.}]
+  \item Run a three-month pilot with one team.
+  \item Measure the outcome against the baseline in \cref{tab:options}.
+  \item Decide on a wider roll-out at the end of the pilot.
+\end{enumerate}
+
+\end{document}

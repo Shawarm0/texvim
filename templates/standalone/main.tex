@@ -1,0 +1,74 @@
+%! TeX program = pdflatex
+% Standalone figures: every tikzpicture becomes one tightly cropped PDF page, ready for
+% \includegraphics[page=N]{main.pdf} in a paper or slides. Fonts match the slides-dark/presentation look.
+\documentclass[tikz, border=6pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault, lining]{FiraSans}
+\usepackage{newtxsf}
+\usepackage{xcolor}
+\definecolor{c1}{HTML}{2563EB}
+\definecolor{c2}{HTML}{DC2626}
+\definecolor{c3}{HTML}{059669}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{6B7280}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, backgrounds, fit}
+
+% One style for every plot: light grid, no box, muted axes.
+\pgfplotsset{
+  clean/.style={
+    width=11cm, height=7cm, axis lines=left, axis line style={muted, -}, tick style={muted},
+    tick label style={font=\small, text=muted}, label style={font=\small, text=ink},
+    grid=major, grid style={black!8}, every axis plot/.append style={line width=1.6pt},
+    legend style={draw=none, fill=none, font=\small, text=ink}, legend cell align=left,
+    title style={font=\bfseries, text=ink},
+  },
+}
+
+\begin{document}
+
+% ── Figure 1: a line chart ───────────────────────────────────────────────
+\begin{tikzpicture}
+  \begin{axis}[clean, title={Validation loss during training}, xlabel={Epoch}, ylabel={Loss},
+      xmin=0, xmax=50, ymin=0, ymax=2.6, legend pos=north east]
+    \addplot[c1, smooth, samples=60, domain=0:50] {0.35 + 2.1*exp(-x/6)};
+    \addplot[c2, smooth, samples=60, domain=0:50] {0.55 + 1.9*exp(-x/9) + 0.004*x};
+    \addplot[c3, smooth, samples=60, domain=0:50] {0.25 + 2.2*exp(-x/11)};
+    \legend{Baseline, Wider network, With augmentation}
+    \draw[muted, dashed, line width=0.8pt] (axis cs:30,0) -- (axis cs:30,2.6)
+      node[pos=0.5, anchor=west, font=\footnotesize, text=muted] {learning-rate drop};
+    \node[circle, fill=c3, inner sep=2.2pt] at (axis cs:46, {0.25 + 2.2*exp(-46/11)}) {};
+    \node[anchor=south, font=\footnotesize, text=c3] at (axis cs:46, {0.36 + 2.2*exp(-46/11)}) {best: 0.28};
+  \end{axis}
+\end{tikzpicture}
+
+% ── Figure 2: a pipeline diagram ─────────────────────────────────────────
+\begin{tikzpicture}[
+    node distance=9mm and 11mm, font=\small,
+    box/.style={rectangle, rounded corners=3pt, draw=#1, line width=1pt, fill=#1!8, text=ink,
+      minimum width=27mm, minimum height=11mm, align=center},
+    box/.default=c1,
+    decision/.style={diamond, aspect=1.9, draw=c2, line width=1pt, fill=c2!8, text=ink, inner sep=1pt, align=center},
+    arrow/.style={-{Stealth[length=2.6mm]}, line width=1pt, muted},
+  ]
+  \node[box] (data) {Raw data};
+  \node[box, right=of data] (clean) {Clean \&\\ normalise};
+  \node[box, right=of clean] (train) {Train model};
+  \node[decision, right=of train] (ok) {Loss\\ $< \varepsilon$?};
+  \node[box=c3, right=of ok] (deploy) {Deploy};
+  \node[box=c2, below=of train] (tune) {Tune\\ hyper-parameters};
+  \draw[arrow] (data) -- (clean);
+  \draw[arrow] (clean) -- (train);
+  \draw[arrow] (train) -- (ok);
+  \draw[arrow] (ok) -- node[above, font=\footnotesize, text=muted] {yes} (deploy);
+  \draw[arrow] (ok) |- node[pos=0.25, right, font=\footnotesize, text=muted] {no} (tune);
+  \draw[arrow] (tune) -- (train);
+  \begin{scope}[on background layer]
+    \node[draw=muted!40, dashed, rounded corners=6pt, inner sep=4mm, fit=(clean) (train) (tune) (ok),
+      label={[font=\footnotesize, text=muted, anchor=south west]north west:training loop}] {};
+  \end{scope}
+\end{tikzpicture}
+
+\end{document}

@@ -1,0 +1,215 @@
+%! TeX program = pdflatex
+% A0 portrait conference poster built with tcolorbox's poster library: title band, two columns of
+% boxes, a highlighted key result, plots, references and a QR code. Box layout is set in tcbposter below.
+\documentclass{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\PosterTitle}{Mapping Urban Heat Islands with Low-Cost Street Sensors}
+\newcommand{\PosterAuthors}{@AUTHOR@\textsuperscript{1}, Alex Example\textsuperscript{2}, Sam Sample\textsuperscript{1}}
+\newcommand{\PosterAffiliations}{\textsuperscript{1}University Name \quad \textsuperscript{2}City Climate Office}
+\newcommand{\PosterContact}{you@university.edu}
+\newcommand{\PosterLink}{https://example.com/heat-map}
+
+% ── Page: A0 portrait, poster-sized type ────────────────────────────────
+\usepackage[paperwidth=841mm, paperheight=1189mm, margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans}
+\usepackage{newtxsf} % sans-serif maths to match Open Sans
+\usepackage{microtype}
+\renewcommand{\normalsize}{\fontsize{34}{46}\selectfont}
+\renewcommand{\small}{\fontsize{28}{38}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{24}{32}\selectfont}
+\renewcommand{\large}{\fontsize{40}{50}\selectfont}
+\renewcommand{\Large}{\fontsize{50}{60}\selectfont}
+\renewcommand{\LARGE}{\fontsize{60}{72}\selectfont}
+\renewcommand{\huge}{\fontsize{100}{112}\selectfont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\pagestyle{empty}
+
+% ── Colours, boxes, plots ───────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{13315C}
+\definecolor{accent}{HTML}{0B8A9A}
+\definecolor{warm}{HTML}{F28F3B}
+\definecolor{paper}{HTML}{F3F6F9}
+\definecolor{muted}{HTML}{5B6B7C}
+\definecolor{sand}{HTML}{EFE3C8}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{poster}
+\usepackage{enumitem}
+\setlist{leftmargin=1.2em, itemsep=0.3em, topsep=0.3em}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true,
+  every axis/.append style={font=\small, line width=2pt, tick style={line width=1.5pt}}}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{qrcode}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+\begin{tcbposter}[
+    coverage = {spread, colback=paper},
+    poster = {columns=2, rows=1, spacing=14mm, showframe=false},
+    boxes = {enhanced, colback=white, colframe=white, arc=4mm, boxrule=0pt,
+      left=12mm, right=12mm, top=6mm, bottom=10mm, toptitle=8mm, bottomtitle=4mm,
+      coltitle=navy, colbacktitle=white, fonttitle=\bfseries\Large,
+      borderline north={2mm}{0mm}{accent}, drop fuzzy shadow=black!20, halign=flush left},
+  ]
+
+  % ── Title band ────────────────────────────────────────────────────────
+  \posterbox[blankest, interior engine=path, height=172mm, halign=left, valign=center,
+      left=34mm, right=34mm,
+      underlay={\fill[navy] ([xshift=-40mm, yshift=40mm]frame.north west)
+        rectangle ([xshift=40mm]frame.south east);
+        \fill[accent] ([xshift=-40mm]frame.south west) rectangle ([xshift=40mm, yshift=-4mm]frame.south east);},
+      colupper=white]{name=title, column=1, span=2, below=top}{
+    \begin{minipage}[c]{0.78\linewidth}
+      {\huge\bfseries\spaceskip=0.28em plus 0.1em minus 0.05em\PosterTitle\par}
+      \vspace{14mm}
+      {\Large\PosterAuthors\par}
+      \vspace{5mm}
+      {\large\color{white!75!navy}\PosterAffiliations\par}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.17\linewidth}
+      \raggedleft
+      \colorbox{white}{\color{navy}\qrcode[height=115mm]{\PosterLink}}
+    \end{minipage}
+  }
+
+  % ── Left column ───────────────────────────────────────────────────────
+  \posterbox[adjusted title=Introduction]{name=intro, column=1, below=title}{
+    Cities are hotter than the countryside around them, and the difference is not uniform:
+    some streets are several degrees warmer than others a few hundred metres away. Official weather
+    stations are too sparse to see this.
+    \begin{itemize}
+      \item Heat-related illness is concentrated in a few neighbourhoods.
+      \item Planting and shading decisions need street-level data.
+    \end{itemize}
+    \textbf{Question:} how much does green cover cool a street, and can cheap sensors measure it?
+  }
+
+  \posterbox[adjusted title=Method]{name=method, column=1, below=intro}{
+    We installed 120 sensors on lamp posts across six districts and logged air temperature every
+    five minutes for one summer.
+    \begin{center}
+      \begin{tikzpicture}[node distance=26mm, every node/.style={font=\small},
+          stage/.style={rounded corners=3mm, fill=accent!12, draw=accent, line width=1.5pt,
+            minimum width=118mm, minimum height=34mm, align=center},
+          >={Latex[length=8mm, width=7mm]}]
+        \node[stage] (s) {Sensor\\\footnotesize\SI{\pm0.2}{\celsius}};
+        \node[stage, right=22mm of s] (g) {LoRa gateway\\\footnotesize 12 per city};
+        \node[stage, right=22mm of g] (c) {Model \& map\\\footnotesize hourly};
+        \draw[->, line width=3pt, navy] (s) -- (g);
+        \draw[->, line width=3pt, navy] (g) -- (c);
+      \end{tikzpicture}
+    \end{center}
+    Green cover within \SI{100}{\metre} of each sensor was measured from aerial imagery. We fitted
+    a mixed model with a random effect per district:
+    \[ T_{ij} = \beta_0 + \beta_1\, G_{ij} + u_j + \varepsilon_{ij}. \]
+  }
+
+  \posterbox[adjusted title=Temperature and green cover, valign=center]{name=plot, column=1, between=method and bottom}{
+    \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[width=\linewidth, height=0.8\linewidth, xlabel={Green cover within \SI{100}{\metre} (\%)},
+            ylabel={Mean evening temp.\ (\si{\celsius})}, xmin=0, xmax=80, ymin=22, ymax=30,
+            xtick={0,20,...,80}, ytick={22,24,...,30},
+            axis lines=left, grid=major, grid style={black!10, line width=1pt}]
+          \addplot[only marks, mark=*, mark size=5pt, accent, opacity=0.6, samples=60, domain=2:78]
+            {28.6 - 0.034*x + 0.9*sin(deg(37*x))*cos(deg(11*x))};
+          \addplot[warm, line width=5pt, domain=0:80] {28.6 - 0.034*x};
+        \end{axis}
+      \end{tikzpicture}
+    \end{center}
+    \small Each dot is one sensor. The line is the model fit: every 10 points of green cover
+    is \SI{0.34}{\celsius} cooler on average.
+  }
+
+  % ── Right column ──────────────────────────────────────────────────────
+  \posterbox[colback=warm!14, borderline north={2mm}{0mm}{warm}, adjusted title=Key result]{name=key, column=2, below=title}{
+    \centering
+    {\fontsize{150}{160}\selectfont\bfseries\color{warm}\SI{-2.7}{\celsius}\par}
+    \vspace{6mm}
+    Streets with the most trees were \textbf{\SI{2.7}{\celsius} cooler} on summer evenings than the
+    least green streets in the same district.\par
+  }
+
+  \posterbox[adjusted title=Results by district]{name=results, column=2, below=key}{
+    \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[width=\linewidth, height=0.55\linewidth, ybar, bar width=34pt,
+            symbolic x coords={Centre, Docks, North, Park, River, West}, xtick=data,
+            ylabel={Excess heat (\si{\celsius})}, ymin=0, ymax=4.5, ytick={0,1,...,4}, axis lines=left,
+            nodes near coords, nodes near coords style={font=\footnotesize, /pgf/number format/.cd, fixed, precision=1},
+            enlarge x limits={abs=60pt}, ymajorgrids, grid style={black!10, line width=1pt}]
+          \addplot[fill=accent, draw=none] coordinates {(Centre,3.8) (Docks,3.1) (North,2.2) (Park,0.9) (River,1.6) (West,2.5)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{center}
+    \begin{center}
+      \small
+      \begin{tabular}{lrr}
+        \toprule
+        & Least green & Most green \\
+        \midrule
+        Mean evening temp.\ & \SI{28.1}{\celsius} & \SI{25.4}{\celsius} \\
+        Hours above \SI{26}{\celsius} & 412 & 168 \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  }
+
+  % Boxes in column 2 below Results are placed from the bottom up: References, Conclusions,
+  % then the map fills the space that is left.
+  \posterbox[adjusted title=References \& contact]{name=refs, column=2, above=bottom}{
+    \footnotesize
+    [1] T.\,R.\ Oke, ``The energetic basis of the urban heat island,'' \emph{Q.\ J.\ R.\ Meteorol.\ Soc.}
+    108, 1--24 (1982).\par
+    [2] A.\ Author \emph{et al.}, ``A second relevant study,'' \emph{Journal Name} 12, 34--56 (2024).\par
+    \vspace{6mm}
+    \textbf{Acknowledgements.} We thank the City Lighting Department for access to its lamp posts.
+    Funded by Funder Name (grant 1234).\par
+    \vspace{6mm}
+    {\small\color{navy}\textbf{Contact:} \PosterContact\quad·\quad Data and code: scan the QR code\par}
+  }
+  \posterbox[adjusted title=Conclusions]{name=conclusions, column=2, above=refs}{
+    \begin{itemize}
+      \item Low-cost sensors resolve street-level heat that weather stations miss.
+      \item Green cover is the strongest single predictor of evening temperature.
+      \item The city has used the map to target its next 5{,}000 street trees.
+    \end{itemize}
+    {\bfseries\color{navy}Next steps}
+    \begin{itemize}
+      \item Extend the network to winter, when the pattern may reverse.
+      \item Combine sensor data with satellite land-surface temperature.
+    \end{itemize}
+  }
+
+  \posterbox[adjusted title=Street-level heat map, valign=center]{name=map, column=2, between=results and conclusions}{
+    \begin{center}
+      \pgfmathsetlengthmacro{\cell}{\linewidth/18}
+      \begin{tikzpicture}
+        \foreach \x in {0,...,17} {
+          \foreach \y in {0,...,3} {
+            % v: 0 = coolest, 100 = hottest (made-up data: a hot spot at the docks, a cool park)
+            \pgfmathtruncatemacro{\v}{max(0, min(100, 52 + 18*sin(53*\x + 97*\y)
+              - 70*exp(-((\x-13)^2 + (\y-1.5)^2)/6) + 45*exp(-((\x-3)^2 + (\y-2)^2)/6)))}
+            \ifnum\v<50 \pgfmathtruncatemacro{\m}{2*\v}\def\col{sand!\m!accent}%
+            \else \pgfmathtruncatemacro{\m}{2*\v-100}\def\col{warm!\m!sand}\fi
+            \fill[\col, rounded corners=1.5mm] (\x*\cell, \y*\cell) rectangle ++(0.88*\cell, 0.88*\cell);
+          }
+        }
+        \node[anchor=north west, font=\footnotesize, text=muted] at (0, -3mm) {cooler};
+        \shade[left color=accent, right color=warm, middle color=sand]
+          (3.4*\cell, -10mm) rectangle (14.4*\cell, -5mm);
+        \node[anchor=north east, font=\footnotesize, text=muted] at (17.88*\cell, -3mm) {hotter};
+      \end{tikzpicture}
+    \end{center}
+    \small Evening temperature, \SI{100}{\metre} grid: hot docks (left), cool central park (right).
+  }
+
+\end{tcbposter}
+\end{document}

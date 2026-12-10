@@ -1,0 +1,55 @@
+%! TeX program = pdflatex
+\documentclass[11pt,a4paper,sans]{moderncv}
+
+% Styles: banking, classic, casual, oldstyle, fancy
+% Colours: blue, orange, green, red, purple, grey, black, burgundy
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[scale=0.82]{geometry}
+
+% ── Personal details ────────────────────────────────────────────────────
+\name{@FIRSTNAME@}{@LASTNAME@}
+\title{Software Engineer}
+\address{12 Example Street}{City, Postcode}{Country}
+\phone[mobile]{+00~0000~000000}
+\email{you@example.com}
+\homepage{www.example.com}
+\social[linkedin]{your-profile}
+\social[github]{your-username}
+
+\begin{document}
+\makecvtitle
+
+\section{Education}
+\cventry{2022--2026}{BSc (Hons) Computer Science}{University of Somewhere}{City}{\textit{First Class}}
+  {Dissertation: \textit{A short, impressive dissertation title}. Relevant modules: Algorithms,
+  Machine Learning, Distributed Systems.}
+\cventry{2015--2022}{A-levels}{Some School}{City}{\textit{A*A*A}}{Mathematics, Further Mathematics, Physics.}
+
+\section{Experience}
+\cventry{Jun--Sep 2025}{Software Engineering Intern}{Company Ltd}{City}{}{%
+  \begin{itemize}
+    \item Built a feature that reduced page load time by 40\% for 2M monthly users.
+    \item Wrote integration tests that raised coverage from 55\% to 85\%.
+  \end{itemize}}
+\cventry{2023--2024}{Teaching Assistant}{University of Somewhere}{City}{}{%
+  Ran weekly lab sessions for 60 first-year students in programming fundamentals.}
+
+\section{Projects}
+\cvitem{Project One}{A one-line description of what you built and the result. \textit{Python, PyTorch}}
+\cvitem{Project Two}{A one-line description with a link: \href{https://example.com}{example.com}. \textit{Rust}}
+
+\section{Skills}
+\cvitem{Languages}{Python, C++, Rust, TypeScript, SQL}
+\cvitem{Tools}{Git, Docker, Linux, AWS, \LaTeX}
+
+\section{Languages}
+\cvitemwithcomment{English}{Native}{}
+\cvitemwithcomment{French}{Intermediate}{B2}
+
+\section{Interests}
+\cvitem{}{Climbing, chess, open-source software}
+
+\end{document}

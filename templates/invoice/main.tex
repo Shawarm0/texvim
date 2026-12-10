@@ -1,0 +1,116 @@
+%! TeX program = pdflatex
+% Invoice: your details, client, invoice number and dates, line items whose amounts, subtotal,
+% VAT and total are calculated for you, and payment details. Add lines with \lineitem below.
+\documentclass[10pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\FromName}{@AUTHOR@}
+\newcommand{\FromAddress}{12 Example Road\\London N1 1AA\\United Kingdom}
+\newcommand{\FromContact}{you@example.com\\+44 7700 900000}
+\newcommand{\ToName}{Client Company Ltd}
+\newcommand{\ToAddress}{Attn: Accounts Payable\\1 Business Park\\Manchester M1 1AA}
+\newcommand{\InvoiceNumber}{INV-2026-014}
+\newcommand{\IssueDate}{8 December 2026}
+\newcommand{\DueDate}{7 January 2027}
+\newcommand{\Currency}{£}
+\newcommand{\VATRate}{20}   % per cent; set to 0 if you don't charge VAT
+\newcommand{\PaymentDetails}{Bank: Example Bank \quad Account name: \FromName\\
+  Sort code: 00-00-00 \quad Account number: 12345678\\ Reference: \InvoiceNumber}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[default]{lato}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1C2430}
+\definecolor{muted}{HTML}{6B7684}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{line}{HTML}{E3E7EC}
+\usepackage{tabularx, booktabs, colortbl}
+\usepackage{xfp}
+\usepackage[hidelinks]{hyperref}
+
+% ── Line items and totals ───────────────────────────────────────────────
+% \lineitem{description}{quantity}{unit price}: the amount and the totals are worked out for you
+\newcommand{\subtotal}{0}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, group-minimum-digits=4, round-mode=places, round-precision=2, mode=text, reset-text-series=false}
+\newcommand{\money}[1]{\Currency\,\num{\fpeval{round(#1, 2)}}}
+\newcommand{\lineitem}[3]{%
+  \xdef\subtotal{\fpeval{\subtotal + (#2)*(#3)}}%
+  #1 & #2 & \money{#3} & \money{(#2)*(#3)} \\}
+
+\begin{document}
+\color{ink}
+
+% ── Header ──────────────────────────────────────────────────────────────
+\begin{minipage}[t]{0.55\linewidth}
+  {\fontsize{30}{34}\selectfont\bfseries INVOICE\par}
+  \vspace{4pt}
+  {\color{muted}\InvoiceNumber\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}
+  \raggedleft
+  {\large\bfseries\FromName\par}
+  \vspace{3pt}
+  {\small\color{muted}\FromAddress\\[3pt]\FromContact\par}
+\end{minipage}
+
+\vspace{10mm}
+{\color{accent}\rule{\linewidth}{1.5pt}}
+\vspace{6mm}
+
+\begin{minipage}[t]{0.5\linewidth}
+  {\small\bfseries\color{accent}BILL TO\par}
+  \vspace{3pt}
+  {\bfseries\ToName\par}
+  {\small\color{muted}\ToAddress\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}
+  \small
+  \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \color{muted}Invoice number & \InvoiceNumber \\[2pt]
+    \color{muted}Issue date & \IssueDate \\[2pt]
+    \color{muted}Due date & \textbf{\DueDate} \\
+  \end{tabular*}
+\end{minipage}
+
+\vspace{12mm}
+
+% ── Items ───────────────────────────────────────────────────────────────
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\linewidth}{@{}X r r r@{}}
+  \arrayrulecolor{ink}\specialrule{1pt}{0pt}{0pt}
+  \gdef\subtotal{0}% tabularx typesets the table more than once: start the sum afresh each time
+  \small\bfseries Description & \small\bfseries Qty & \small\bfseries Unit price & \small\bfseries Amount \\
+  \arrayrulecolor{line}\specialrule{0.6pt}{0pt}{0pt}
+  \lineitem{Discovery workshop and requirements document}{1}{850}
+  \lineitem{Design of the web application (days)}{4}{520}
+  \lineitem{Development of the web application (days)}{9}{560}
+  \lineitem{Hosting set-up and deployment}{1}{300}
+  \lineitem{Support and maintenance (hours)}{6}{75}
+  \arrayrulecolor{ink}\specialrule{1pt}{0pt}{0pt}
+\end{tabularx}
+
+\vspace{4mm}
+\hfill
+\begin{tabular}{@{}l r@{}}
+  \color{muted}Subtotal & \money{\subtotal} \\
+  \color{muted}VAT (\VATRate\,\%) & \money{\subtotal*\VATRate/100} \\
+  \arrayrulecolor{line}\specialrule{0.6pt}{2pt}{2pt}
+  \large\bfseries Total due & \large\bfseries\color{accent}\money{\subtotal*(1+\VATRate/100)} \\
+\end{tabular}
+
+\vfill
+
+% ── Payment ─────────────────────────────────────────────────────────────
+{\small\bfseries\color{accent}PAYMENT DETAILS\par}
+\vspace{3pt}
+{\small\PaymentDetails\par}
+\vspace{6mm}
+{\small\color{muted}Payment is due within 30 days. Thank you for your business.\par}
+
+\end{document}

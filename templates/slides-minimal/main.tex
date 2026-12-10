@@ -1,0 +1,166 @@
+%! TeX program = pdflatex
+% Minimal light slides: Inter, lots of white space, one accent colour, progress bar, section pages.
+\documentclass[aspectratio=169,11pt,t]{beamer}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\title{A Talk With a Clear Message}
+\subtitle{One idea per slide, big type, plenty of white space}
+\author{@AUTHOR@}
+\institute{Institution or Event}
+\date{\today}
+
+% ── Fonts ───────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{inter}
+\usefonttheme{professionalfonts}
+\usepackage{newtxsf}            % sans-serif maths that matches the text
+\usepackage{microtype}
+
+% ── Theme (all of it is here: change the colours to restyle) ────────────
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{111827}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{accent}{HTML}{4F46E5}
+\definecolor{subtle}{HTML}{EEF0F4}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink, bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{block title}{fg=accent, bg=accent!9}
+\setbeamercolor{block body}{fg=ink, bg=accent!4}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{frametitle}{size=\LARGE, series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamertemplate{itemize item}{\color{accent}\rule[0.2ex]{0.42em}{0.42em}}
+\setbeamertemplate{itemize subitem}{\color{muted}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\bfseries\insertenumlabel.}
+\setlength{\leftmargini}{1.4em}
+
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vspace*{1.1em}%
+  {\color{accent}\rule{1.8em}{3pt}}\par\vspace{0.45em}%
+  {\usebeamerfont{frametitle}\color{ink}\insertframetitle\par}%
+  \ifx\insertframesubtitle\@empty\else
+    \vspace{0.2em}{\large\color{muted}\insertframesubtitle\par}%
+  \fi
+  \vspace{0.3em}}
+\makeatother
+
+\newcommand{\progressbar}{%
+  \pgfmathsetmacro{\tvprogress}{min(1, \insertframenumber/max(1, \inserttotalframenumber))}%
+  \begin{tikzpicture}
+    \fill[subtle] (0,0) rectangle (\paperwidth, 2.5pt);
+    \fill[accent] (0,0) rectangle (\tvprogress\paperwidth, 2.5pt);
+  \end{tikzpicture}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{1.6em}\color{muted}\scriptsize\insertshorttitle
+    \hfill\insertframenumber\hspace{1.6em}}\vspace{0.7em}%
+  \progressbar}
+
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[accent] (current page.north west) rectangle ([xshift=0.35cm]current page.south west);
+  \end{tikzpicture}%
+  \begin{minipage}[t][0.86\paperheight][t]{\textwidth}
+  \vspace*{1.6cm}
+  {\small\bfseries\color{accent}\insertinstitute\par}
+  \vspace{0.7em}
+  {\fontsize{30}{35}\selectfont\bfseries\color{ink}\inserttitle\par}
+  \vspace{0.7em}
+  {\Large\color{muted}\insertsubtitle\par}
+  \vfill
+  {\large\bfseries\color{ink}\insertauthor\par}
+  \vspace{0.2em}
+  {\color{muted}\insertdate\par}
+  \vspace*{0.6cm}
+  \end{minipage}}
+
+\setbeamertemplate{section page}{%
+  {\fontsize{44}{44}\selectfont\bfseries\color{accent}0\insertsectionnumber\par}
+  \vspace{0.4em}
+  {\fontsize{26}{30}\selectfont\bfseries\color{ink}\insertsectionhead\par}}
+\AtBeginSection{\begin{frame}[plain,c]\sectionpage\end{frame}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\section{Why this matters}
+
+\begin{frame}{The problem}
+  \begin{itemize}
+    \item State the problem in one sentence your audience already agrees with.
+    \item Show why the obvious fix does not work.
+    \begin{itemize}
+      \item keep sub-points rare and short
+    \end{itemize}
+    \item End with the question your talk answers.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{One number to remember}
+  \centering
+  \vspace{2.2em}
+  {\fontsize{72}{72}\selectfont\bfseries\color{accent}3.4×\par}
+  \vspace{0.8em}
+  {\Large faster than the previous approach,\par}
+  {\Large\color{muted}on the same hardware.\par}
+\end{frame}
+
+\section{How it works}
+
+\begin{frame}{The idea in one equation}
+  We minimise the regularised loss
+  \[
+    \mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\bigl(f_\theta(x_i), y_i\bigr)
+      + \lambda \lVert \theta \rVert^2 .
+  \]
+  \begin{block}{Why it works}
+    The regulariser keeps $\theta$ small, which stops the model fitting noise.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Results}{Loss falls faster with the new method}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.8\textwidth, height=0.52\textheight,
+        axis lines=left, axis line style={muted}, tick style={muted},
+        xlabel={Epoch}, ylabel={Loss}, ymajorgrids, grid style={subtle},
+        tick label style={font=\small, color=muted}, label style={font=\small},
+        legend style={draw=none, font=\small, at={(0.98,0.95)}, anchor=north east},
+        no markers, very thick]
+      \addplot[accent, domain=0:40, samples=60] {1.4*exp(-x/7)+0.1};
+      \addplot[muted, dashed, domain=0:40, samples=60] {1.4*exp(-x/15)+0.2};
+      \legend{New method, Previous}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Comparison}
+  \centering\vspace{1.5em}
+  \large\renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{l@{\hspace{2.2em}}r@{\hspace{2.2em}}r@{\hspace{2.2em}}r}
+    \toprule
+    & \textbf{Accuracy} & \textbf{Time} & \textbf{Memory} \\
+    \midrule
+    Previous   & 78.9\,\% & 12.4\,s & 2.1\,GB \\
+    \alert{New method} & \alert{84.6\,\%} & \alert{3.6\,s} & \alert{1.4\,GB} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[plain,c]
+  \relax{\fontsize{36}{40}\selectfont\bfseries\color{ink}Thank you\par}
+  \vspace{0.6em}
+  {\Large\color{muted}Questions? \quad you@example.com\par}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,127 @@
+%! TeX program = pdflatex
+% Tufte-style handout: wide margin for side notes, margin figures and full-width tables.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\HandoutTitle}{Fourier Series in One Afternoon}
+\newcommand{\HandoutAuthor}{@AUTHOR@}
+\newcommand{\HandoutDate}{\today}
+
+% ── Typography & page: text on the left, a wide margin on the right ─────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[a4paper,left=2.4cm,top=2.6cm,bottom=2.8cm,textwidth=11.6cm,
+            marginparsep=0.9cm,marginparwidth=5cm]{geometry}
+\setlength{\parindent}{1.2em}
+\linespread{1.06}
+
+% ── Colour, headings, side notes ────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{A33B20}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\itshape}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{3ex plus 1ex}{1.2ex}
+\usepackage{sidenotes}
+\usepackage{marginfix}          % stacks margin notes neatly instead of overlapping
+\usepackage{ragged2e}
+\makeatletter
+\g@addto@macro\@marginparreset{\footnotesize\RaggedRight} % side notes: small, ragged right
+\makeatother
+\renewcommand*{\thesidenote}{\arabic{sidenote}}
+\captionsetup{font={footnotesize}, labelfont={color=accent}, justification=raggedright, singlelinecheck=false}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyheadoffset[R]{\dimexpr\marginparsep+\marginparwidth\relax}
+\fancyhead[R]{\small\scshape\MakeLowercase{\HandoutTitle}\quad\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}}
+\newenvironment{fullwidth}
+  {\begin{adjustwidth}{0pt}{-\dimexpr\marginparsep+\marginparwidth\relax}}
+  {\end{adjustwidth}}
+
+% ── Figures, tables, links ──────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+
+\newcommand{\keyidea}[1]{\par\smallskip\noindent{\color{accent}\scshape key idea}\quad\emph{#1}\par\smallskip}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ── Title ───────────────────────────────────────────────────────────────
+\begin{fullwidth}
+  {\noindent\LARGE\itshape\HandoutTitle\par}
+  \vspace{0.6em}
+  {\noindent\large\scshape\MakeLowercase{\HandoutAuthor}\quad\normalfont\itshape\HandoutDate\par}
+\end{fullwidth}
+\vspace{1.4em}
+
+\noindent{\itshape A periodic function can be written as a sum of sines and cosines. This handout
+explains why, shows how to compute the coefficients, and works through the square wave. Side notes
+carry the details you can skip on a first reading.}
+
+\section{The idea}
+Any reasonable function $f$ with period $2\pi$ can be written as\sidenote{``Reasonable'' means, for
+example, piecewise smooth. The precise conditions are Dirichlet's.}
+\begin{equation}
+  f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl( a_n \cos nx + b_n \sin nx \bigr).
+\end{equation}
+\keyidea{the sines and cosines are orthogonal, so each coefficient can be found on its own.}
+
+\section{Computing the coefficients}
+Multiply both sides by $\cos mx$ and integrate over one period. Every term vanishes except
+one,\sidenote{Orthogonality:
+  $\int_{-\pi}^{\pi} \cos mx \cos nx \,dx = \pi\,\delta_{mn}$ for $m, n \ge 1$.}
+which gives
+\begin{equation}
+  a_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx, \qquad
+  b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx .
+\end{equation}
+
+\section{Example: the square wave}
+\begin{marginfigure}
+  \begin{tikzpicture}
+    \begin{axis}[width=5.6cm, height=4.2cm, axis lines=middle, xtick={-3.1416,3.1416},
+        xticklabels={$-\pi$,$\pi$}, ytick={-1,1}, ymin=-1.5, ymax=1.5,
+        tick label style={font=\scriptsize}, no markers]
+      \addplot[gray, thick, domain=-3.1416:0] {-1};
+      \addplot[gray, thick, domain=0:3.1416] {1};
+      \addplot[accent, thick, samples=200, domain=-3.1416:3.1416]
+        {4/pi*(sin(deg(x)) + sin(deg(3*x))/3 + sin(deg(5*x))/5 + sin(deg(7*x))/7)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The square wave (grey) and the sum of its first four terms.}
+\end{marginfigure}
+Let $f(x) = 1$ for $0 < x < \pi$ and $f(x) = -1$ for $-\pi < x < 0$. The function is odd, so
+every $a_n = 0$,\sidenote{An odd function times the even $\cos nx$ is odd, and integrates to zero.}
+and
+\[
+  b_n = \frac{2}{\pi}\int_{0}^{\pi} \sin nx\,dx = \frac{2}{n\pi}\bigl(1 - (-1)^n\bigr)
+      = \begin{cases} \dfrac{4}{n\pi} & n \text{ odd},\\[4pt] 0 & n \text{ even}. \end{cases}
+\]
+The partial sums wiggle near the jumps and overshoot by about 9\,\%, however many terms you
+take: this is the \emph{Gibbs phenomenon}.\sidenote{Named after J.\,W.\ Gibbs (1899), though
+Wilbraham noticed it in 1848.}
+
+\section{Summary}
+% For something wider than the text column, wrap it in \begin{fullwidth} ... \end{fullwidth}.
+\begin{center}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Symmetry of $f$ & $a_n$ & $b_n$ & Terms \\
+    \midrule
+    even, $f(-x) = f(x)$ & $\frac{2}{\pi}\int_0^\pi f\cos nx\,dx$ & $0$ & cosines \\
+    odd, $f(-x) = -f(x)$ & $0$ & $\frac{2}{\pi}\int_0^\pi f\sin nx\,dx$ & sines \\
+    neither & full formula & full formula & both \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\end{document}

@@ -1,0 +1,92 @@
+%! TeX program = pdflatex
+% Cover letter that matches the résumé template: same fonts, colours and contact details.
+\documentclass[11pt,a4paper]{article}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Name}{@AUTHOR@}
+\newcommand{\Initials}{@INITIALS@}
+\newcommand{\Role}{Software Engineer}
+\newcommand{\Email}{you@example.com}
+\newcommand{\Phone}{+44 7700 900000}
+\newcommand{\Location}{London, UK}
+\newcommand{\Website}{yourname.dev}
+\newcommand{\Position}{Senior Software Engineer}
+\newcommand{\Recipient}{Ms Jane Doe\\Head of Engineering\\Company Name\\1 Example Street\\London EC1A 1AA}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[default,semibold]{sourcesans}
+\usepackage{microtype}
+\usepackage[a4paper,top=0cm,bottom=2.2cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\linespread{1.1}
+\pagestyle{empty}
+
+% ── Colours ─────────────────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{side}{HTML}{1F2A37}
+\definecolor{sidetext}{HTML}{D4DAE1}
+\definecolor{accent}{HTML}{2F9E8F}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{6B7785}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\contact}[2]{{\color{accent}#1}\,\,#2}
+
+\begin{document}
+\color{ink}
+
+% ── Header band (same look as the résumé's sidebar) ─────────────────────
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[side] (current page.north west) rectangle ([yshift=-4.1cm]current page.north east);
+  \fill[accent] ([xshift=2.4cm+0.95cm, yshift=-2.05cm]current page.north west) circle (0.95cm);
+  \node[text=white, font=\fontsize{24}{24}\selectfont\bfseries]
+    at ([xshift=2.4cm+0.95cm, yshift=-2.05cm]current page.north west) {\Initials};
+  \node[anchor=west, align=left, text=white]
+    at ([xshift=2.4cm+2.5cm, yshift=-1.75cm]current page.north west)
+    {{\fontsize{26}{30}\selectfont\bfseries\Name}};
+  \node[anchor=west, text=accent, font=\Large]
+    at ([xshift=2.4cm+2.5cm, yshift=-2.65cm]current page.north west) {\Role};
+  \node[anchor=east, align=right, text=sidetext, font=\small]
+    at ([xshift=-2.4cm, yshift=-2.05cm]current page.north east)
+    {\contact{\faEnvelope}{\Email}\\[3pt] \contact{\faPhone}{\Phone}\\[3pt]
+     \contact{\faMapMarker*}{\Location}\\[3pt] \contact{\faGlobe}{\Website}};
+\end{tikzpicture}
+
+\vspace*{5.2cm}
+
+{\color{muted}\today}
+
+\Recipient
+
+\vspace{0.4em}
+{\bfseries Re: Application for the \Position\ role}
+
+Dear Ms Doe,
+
+I am writing to apply for the \Position\ position at Company Name. Over the past six years I have
+built and run back-end systems where reliability matters, and I would like to bring that experience
+to your platform team.
+
+At Company One I led the redesign of our billing service, cutting its 95th-percentile latency from
+2.4 seconds to 260 milliseconds, and introduced contract testing across fourteen services, which
+halved our production incidents. Before that, I built an event-driven ingestion pipeline at Company
+Two that now processes forty million records a day.
+
+What draws me to Company Name is your focus on small, autonomous teams and your open engineering
+blog: your post on incremental migrations described almost exactly the approach we took, and I would
+welcome the chance to work with the people behind it.
+
+Thank you for considering my application. I have attached my résumé and would be glad to discuss how
+I could contribute.
+
+Yours sincerely,
+
+\vspace{1.6em}
+{\bfseries\Name}\\
+{\color{muted}\Role}
+
+\end{document}

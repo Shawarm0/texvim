@@ -1,0 +1,169 @@
+%! TeX program = pdflatex
+% Dark slides: IBM Plex Sans + Plex Mono, amber accent, code listings, section dividers.
+\documentclass[aspectratio=169,11pt,t]{beamer}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\title{Building Something Fast}
+\subtitle{Lessons from a year in production}
+\author{@AUTHOR@}
+\institute{Conference 2026}
+\date{\today}
+
+% ── Fonts ───────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{plex-sans}
+\usepackage[scale=0.9]{plex-mono}
+\usefonttheme{professionalfonts}
+\usepackage{newtxsf}
+\usepackage{microtype}
+
+% ── Theme (all of it is here: change the colours to restyle) ────────────
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{canvas}{HTML}{14161B}
+\definecolor{panel}{HTML}{1E2129}
+\definecolor{light}{HTML}{E6E8EC}
+\definecolor{dim}{HTML}{8B93A1}
+\definecolor{accent}{HTML}{F5A524}
+\definecolor{teal}{HTML}{4FC1B0}
+\definecolor{rose}{HTML}{F07178}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=canvas}
+\setbeamercolor{normal text}{fg=light, bg=canvas}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{block title}{fg=accent, bg=panel}
+\setbeamercolor{block body}{fg=light, bg=panel}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{frametitle}{size=\LARGE, series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamertemplate{itemize item}{\color{accent}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{dim}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\bfseries\insertenumlabel}
+\setlength{\leftmargini}{1.3em}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{1.2em}%
+  {\usebeamerfont{frametitle}\color{light}\insertframetitle\par}%
+  \vspace{0.35em}{\color{accent}\rule{2.2em}{2.5pt}}\par\vspace{0.4em}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{1.6em}\color{dim}\scriptsize\insertshortauthor\ ·\ \insertshorttitle
+    \hfill\color{accent}\insertframenumber\color{dim}\,/\,\inserttotalframenumber\hspace{1.6em}}%
+  \vspace{0.9em}}
+
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \foreach \i in {0,...,7} {
+      \draw[accent, opacity=0.06+0.03*\i, line width=1.2pt]
+        ([xshift=-1.2cm-0.55cm*\i, yshift=0.6cm]current page.south east)
+        -- ([xshift=0.6cm, yshift=1.8cm+0.55cm*\i]current page.south east);
+    }
+  \end{tikzpicture}%
+  \begin{minipage}[t][0.86\paperheight][t]{\textwidth}
+    \vspace*{1.5cm}
+    {\small\ttfamily\color{accent}\insertinstitute\par}
+    \vspace{0.8em}
+    {\fontsize{32}{37}\selectfont\bfseries\color{light}\inserttitle\par}
+    \vspace{0.6em}
+    {\Large\color{dim}\insertsubtitle\par}
+    \vfill
+    {\large\bfseries\color{light}\insertauthor\par}
+    \vspace{0.2em}
+    {\color{dim}\insertdate\par}
+    \vspace*{0.6cm}
+  \end{minipage}}
+
+\setbeamertemplate{section page}{%
+  {\ttfamily\large\color{accent}// part \insertsectionnumber\par}
+  \vspace{0.5em}
+  {\fontsize{30}{34}\selectfont\bfseries\color{light}\insertsectionhead\par}}
+\AtBeginSection{\begin{frame}[plain,c]\sectionpage\end{frame}}
+
+% Code listings that suit the dark background
+\lstdefinestyle{dark}{
+  basicstyle=\ttfamily\small\color{light}, keywordstyle=\color{accent}\bfseries,
+  stringstyle=\color{teal}, commentstyle=\color{dim}\itshape, numberstyle=\tiny\color{dim},
+  backgroundcolor=\color{panel}, frame=single, rulecolor=\color{panel}, framesep=8pt,
+  xleftmargin=8pt, xrightmargin=8pt, numbers=left, numbersep=10pt, showstringspaces=false,
+  columns=fullflexible, keepspaces=true}
+\lstset{style=dark}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.6em}
+    \item Where we started
+    \item What made it fast
+    \item What we would do differently
+  \end{enumerate}
+\end{frame}
+
+\section{Where we started}
+
+\begin{frame}{The situation}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{0.5em}
+        \item Requests took \alert{2.4 s} at the 95th percentile.
+        \item Most of the time went to one slow query.
+        \item Nobody owned the problem.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Goal}
+        Under 300\,ms at the 95th percentile, without new hardware.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{What made it fast}
+
+\begin{frame}[fragile]{Cache the expensive call}
+\begin{lstlisting}[language=Python]
+from functools import lru_cache
+
+@lru_cache(maxsize=4096)
+def price(item_id: int) -> float:
+    # one database round trip per item, once
+    return db.fetch_price(item_id)
+\end{lstlisting}
+  \vspace{0.6em}
+  A two-line change removed \alert{80\,\%} of database calls.
+\end{frame}
+
+\begin{frame}{Latency over the year}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.82\textwidth, height=0.55\textheight,
+        axis lines=left, axis line style={dim}, tick style={dim},
+        xlabel={Month}, ylabel={p95 latency (ms)}, ymin=0,
+        xtick={1,...,12}, ymajorgrids, grid style={panel},
+        tick label style={font=\small, color=dim}, label style={font=\small, color=light},
+        no markers, very thick]
+      \addplot[accent, smooth] coordinates
+        {(1,2400) (2,2300) (3,2100) (4,1200) (5,900) (6,640) (7,520) (8,410) (9,330) (10,290) (11,270) (12,260)};
+      \addplot[teal, dashed, domain=1:12] {300};
+      \node[anchor=south west, font=\small, text=teal] at (axis cs:8,320) {target};
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}[plain,c]
+  \relax{\fontsize{34}{38}\selectfont\bfseries\color{light}Thank you\par}
+  \vspace{0.6em}
+  {\Large\color{dim}Questions? \quad {\color{accent}you@example.com}\par}
+\end{frame}
+
+\end{document}

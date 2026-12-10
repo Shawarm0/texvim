@@ -1,0 +1,141 @@
+%! TeX program = pdflatex
+% Book: 6×9 in trade size, EB Garamond, elegant chapter openings, epigraphs, drop caps, front matter.
+\documentclass[11pt,twoside,openright]{memoir}
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\BookTitle}{The Long Way Round}
+\newcommand{\BookSubtitle}{A Novel}
+\newcommand{\Publisher}{Independent Press}
+
+% ── Page layout: 6 × 9 inch trade paperback ─────────────────────────────
+\setstocksize{9in}{6in}
+\settrimmedsize{\stockheight}{\stockwidth}{*}
+\setlrmarginsandblock{0.8in}{0.65in}{*}
+\setulmarginsandblock{0.8in}{0.85in}{*}
+\setheadfoot{14pt}{24pt}
+\setheaderspaces{*}{18pt}{*}
+\checkandfixthelayout[nearest]
+
+% ── Typography ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[osf]{ebgaramond}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{8C2F39}
+\usepackage{lettrine}
+\setlength{\DefaultNindent}{0pt}
+\setlength{\DefaultSlope}{0pt}
+\renewcommand{\LettrineFontHook}{\color{accent}}
+\usepackage[hidelinks]{hyperref}
+
+% ── Chapter style: small-caps label, big old-style number, title, short rule
+\makechapterstyle{garamond}{%
+  \setlength{\beforechapskip}{0.9in}
+  \setlength{\afterchapskip}{0.45in}
+  \renewcommand*{\chapnamefont}{\normalfont\scshape\color{accent}\large}
+  \renewcommand*{\chapnumfont}{\normalfont\fontsize{48}{48}\selectfont\color{accent}}
+  \renewcommand*{\chaptitlefont}{\normalfont\itshape\fontsize{20}{24}\selectfont}
+  \renewcommand*{\printchaptername}{\centering\chapnamefont\MakeLowercase{\chaptername}}
+  \renewcommand*{\chapternamenum}{\par\vspace{4pt}}
+  \renewcommand*{\printchapternum}{\centering\chapnumfont\thechapter}
+  \renewcommand*{\afterchapternum}{\par\vspace{10pt}}
+  \renewcommand*{\printchapternonum}{\centering\vphantom{\chapnumfont 1}\par\vspace{10pt}}
+  \renewcommand*{\printchaptertitle}[1]{%
+    \centering\chaptitlefont ##1\par\vspace{12pt}{\color{accent}\rule{1.2in}{0.4pt}}}}
+\chapterstyle{garamond}
+
+% ── Running heads: book title on the left, chapter on the right ─────────
+\makepagestyle{novel}
+\makeevenhead{novel}{\small\scshape\MakeLowercase{\BookTitle}}{}{}
+\makeoddhead{novel}{}{}{\small\scshape\MakeLowercase{\leftmark}}
+\makeevenfoot{novel}{}{\small\thepage}{}
+\makeoddfoot{novel}{}{\small\thepage}{}
+\makepsmarks{novel}{\createmark{chapter}{left}{nonumber}{}{}}
+\pagestyle{novel}
+\aliaspagestyle{chapter}{empty}
+
+% ── Epigraphs & scene breaks ────────────────────────────────────────────
+\setlength{\epigraphwidth}{0.75\textwidth}
+\setlength{\epigraphrule}{0pt}
+\renewcommand{\epigraphsize}{\small\itshape}
+\epigraphposition{center}
+\epigraphsourceposition{center}
+\newcommand{\scenebreak}{\fancybreak{\color{accent}$\ast$\quad$\ast$\quad$\ast$}}
+
+\begin{document}
+\frontmatter
+
+% ── Half title, title page, copyright, dedication ───────────────────────
+\thispagestyle{empty}
+\vspace*{2.2in}
+\begin{center}{\scshape\Large\MakeLowercase{\BookTitle}}\end{center}
+\cleardoublepage
+
+\thispagestyle{empty}
+\vspace*{1.6in}
+\begin{center}
+  {\fontsize{30}{36}\selectfont\BookTitle\par}
+  \vspace{14pt}
+  {\itshape\Large\BookSubtitle\par}
+  \vspace{0.9in}
+  {\color{accent}\rule{1in}{0.4pt}}\par
+  \vspace{0.3in}
+  {\scshape\large\MakeLowercase{@AUTHOR@}\par}
+  \vfill
+  {\scshape\small\MakeLowercase{\Publisher}\par}
+\end{center}
+\newpage
+
+\thispagestyle{empty}
+\vspace*{\fill}
+{\footnotesize\noindent
+  Copyright © \the\year\ @AUTHOR@\\[4pt]
+  All rights reserved. No part of this book may be reproduced without written permission.\\[4pt]
+  This is a work of fiction. Names, characters and places are products of the author's imagination.\\[4pt]
+  Set in EB Garamond with \LaTeX.\par}
+\cleardoublepage
+
+\thispagestyle{empty}
+\vspace*{2in}
+\begin{center}\itshape For everyone who took the long way round.\end{center}
+\cleardoublepage
+
+\tableofcontents*
+
+\mainmatter
+
+% ── Chapter one ─────────────────────────────────────────────────────────
+\chapter{The Harbour}
+\epigraph{The sea, once it casts its spell, holds one in its net of wonder forever.}{Jacques Cousteau}
+
+\lettrine[lines=3]{T}{he morning} the boat came in, the whole town found a reason to be at the
+harbour. Some carried baskets they did not need; others leaned on the railings as if they had always
+leaned there, watching the grey water for the first sign of a mast. Nobody admitted to waiting.
+
+Mara stood at the end of the pier with her hands in her coat pockets. She had promised herself that
+she would not come, and then she had promised herself that she would come only to see the weather,
+and now she was here, counting the gulls, pretending that the cold was the reason her hands would
+not keep still.
+
+When the boat finally rounded the point, it was smaller than she remembered. Everything was smaller
+than she remembered: the boat, the harbour, the distance between the life she had left and the one
+she had come back to.
+
+\scenebreak
+
+\noindent The house on the hill had not changed at all. That was the worst of it. The same blue door,
+the same loose step, the same window where her mother used to set a lamp on winter evenings so that
+anyone walking up from the harbour would know that somebody was home.
+
+She stood at the gate for a long time before she opened it.
+
+% ── Chapter two ─────────────────────────────────────────────────────────
+\chapter{Old Letters}
+\lettrine[lines=3]{T}{he letters} were in a biscuit tin under the stairs, tied with kitchen string.
+Write your story here: one file per chapter works well for long books (use \verb|\include|).
+
+\backmatter
+\chapter*{Acknowledgements}
+Thank the people who helped.
+
+\end{document}

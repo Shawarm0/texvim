@@ -1,0 +1,127 @@
+%! TeX program = pdflatex
+\documentclass[25pt, a0paper, landscape]{tikzposter}
+
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{newtxsf}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── Look: a clean white poster with blue block titles ───────────────────
+% (Built-in alternatives: \usetheme{Default|Rays|Basic|Simple|Envelope|Wave|Board|Autumn|Desert})
+\definecolorstyle{clean}{
+  \definecolor{colorOne}{HTML}{1F5FA8}
+  \definecolor{colorTwo}{HTML}{F3F6FB}
+  \definecolor{colorThree}{HTML}{E07A1F}
+}{
+  \colorlet{backgroundcolor}{white}
+  \colorlet{framecolor}{colorOne}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{colorOne}
+  \colorlet{blocktitlebgcolor}{colorOne}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{colorTwo}
+  \colorlet{blockbodyfgcolor}{black}
+  \colorlet{innerblocktitlebgcolor}{colorThree}
+  \colorlet{innerblocktitlefgcolor}{white}
+  \colorlet{innerblockbodybgcolor}{colorThree!8}
+  \colorlet{innerblockbodyfgcolor}{black}
+  \colorlet{notefgcolor}{black}
+  \colorlet{notebgcolor}{colorThree!15}
+  \colorlet{notefrcolor}{colorThree}
+}
+\usecolorstyle{clean}
+\usebackgroundstyle{Default}
+\usetitlestyle{Filled}
+\useblockstyle{Default}
+\useinnerblockstyle{Default}
+\usenotestyle{Default}
+
+\title{A Clear, One-Line Statement of Your Main Finding}
+\author{@AUTHOR@}
+\institute{Department of Something, Institution}
+
+\begin{document}
+{\tracinglostchars=0 \maketitle} % silences a harmless tikzposter quirk (nullfont)
+
+\begin{columns}
+  \column{0.32}
+  \block{Introduction}{
+    State the question in two or three sentences. A poster is read from a few metres away, so keep
+    text short and figures large.
+    \begin{itemize}
+      \item Why the problem matters
+      \item What is missing from prior work
+      \item What you did about it
+    \end{itemize}
+  }
+  \block{Method}{
+    Summarise the approach in a sentence or two, then show it:
+    \begin{tikzfigure}[An overview of the method. Replace with your own diagram.]
+      \includegraphics[width=0.8\linewidth]{example-image-a}
+    \end{tikzfigure}
+    \vspace{0.5em}
+    \innerblock{Key equation}{
+      \[ \hat{\theta} = \arg\min_{\theta} \sum_{i=1}^{n} \bigl(y_i - f_\theta(x_i)\bigr)^2 \]
+    }
+  }
+
+  \column{0.36}
+  \block{Results}{
+    \begin{tikzfigure}[Performance as the dataset grows (illustrative).]
+      \begin{tikzpicture}
+        \begin{axis}[width=0.92\linewidth, height=22cm, xlabel={Training examples (thousands)},
+            ylabel={Accuracy (\%)}, xmode=log, log basis x=2, xtick={1,2,4,8,16},
+            xticklabels={1,2,4,8,16}, axis lines=left, grid=major, grid style={gray!25},
+            legend pos=south east, legend style={draw=none, fill=none}]
+          \addplot[line width=4pt, color=colorOne, mark=*, mark size=8pt] coordinates {(1,62) (2,70) (4,77) (8,83) (16,87)};
+          \addlegendentry{Ours}
+          \addplot[line width=4pt, color=colorThree, mark=square*, mark size=7pt] coordinates {(1,60) (2,64) (4,68) (8,71) (16,73)};
+          \addlegendentry{Baseline}
+        \end{axis}
+      \end{tikzpicture}
+    \end{tikzfigure}
+    \vspace{1em}
+    \begin{center}
+      \begin{tabular}{lrr}
+        \toprule
+        Method & Accuracy & Time \\
+        \midrule
+        Baseline & 73\% & 12 s \\
+        Ours     & 87\% & 15 s \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  }
+
+  \column{0.32}
+  \block{Conclusions}{
+    \begin{itemize}
+      \item The main take-away, in one line
+      \item A second supporting point
+      \item What comes next
+    \end{itemize}
+    \vspace{0.5em}
+    \innerblock{Take-home message}{
+      Our method is \textbf{14 points more accurate} than the baseline at the same cost.
+    }
+  }
+  \block{Future work}{
+    \begin{itemize}
+      \item Scale to larger datasets
+      \item Study failure cases
+      \item Release code and data
+    \end{itemize}
+  }
+  \block{References}{
+    \small
+    [1] D.~E. Knuth. \textit{The \TeX book}. Addison-Wesley, 1984.\\[0.5em]
+    [2] L.~Lamport. \textit{\LaTeX: A Document Preparation System}. Addison-Wesley, 1994.
+  }
+  \block{Contact}{
+    @AUTHOR@ \\ \texttt{you@example.com}
+  }
+\end{columns}
+
+\end{document}

@@ -1,0 +1,118 @@
+%! TeX program = pdflatex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ── Theme: Moloch (the maintained successor of Metropolis) ──────────────
+\usetheme{moloch}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{newtxsf}                      % sans-serif maths to match Fira
+\usepackage{booktabs}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\setbeamertemplate{frame footer}{@AUTHOR@ \quad·\quad Presentation Title}
+
+\title{Presentation Title}
+\subtitle{A clean, modern Beamer template}
+\author{@AUTHOR@}
+\institute{Department of Something, Institution}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+
+\begin{frame}{Why this matters}
+  \begin{itemize}[<+->]
+    \item Points appear one at a time with \texttt{[<+->]}
+    \item Keep each slide to a single idea
+    \item Use \alert{alerts} to highlight what matters
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Two columns}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Left column}
+      \begin{itemize}
+        \item Text on one side
+        \item A figure on the other
+        \item Widths are set per column
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth]{example-image-a}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────────────
+\section{Results}
+
+\begin{frame}{Key result}
+  \begin{block}{Theorem}
+    For every $n \ge 1$, \[ \sum_{k=1}^{n} k = \frac{n(n+1)}{2}. \]
+  \end{block}
+  \begin{exampleblock}{Example}
+    With $n = 100$ the sum is $5050$.
+  \end{exampleblock}
+  \begin{alertblock}{Caveat}
+    Blocks come in three flavours: plain, example and alert.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{A plot}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.75\textwidth, height=0.55\textheight, xlabel={$x$}, ylabel={$f(x)$},
+        axis lines=left, legend pos=north west, grid=major, grid style={gray!20}]
+      \addplot[very thick, color=mDarkTeal, domain=0:4, samples=60] {x^2};
+      \addlegendentry{$x^2$}
+      \addplot[very thick, color=mLightBrown, domain=0:4, samples=60] {2^x};
+      \addlegendentry{$2^x$}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{A table}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Method   & Accuracy & Time (s) \\
+    \midrule
+    Baseline & 71.4\%   & 12.3     \\
+    Ours     & \alert{85.0\%} & 15.8 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+
+\begin{frame}{Summary}
+  \begin{enumerate}
+    \item State the problem
+    \item Show the key result
+    \item Explain why it matters
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[standout]
+  Questions?
+\end{frame}
+
+\appendix
+
+\begin{frame}{Backup slide}
+  Slides after \texttt{\textbackslash appendix} are not counted in the slide total.
+\end{frame}
+
+\end{document}

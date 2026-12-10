@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TexView</title>
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/pdfjs/pdf_viewer.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header id="toolbar">
+  <button class="icon" id="btnSidebar" title="Sidebar: contents, pages, highlights (S)">
+    <svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M8 3.5v13"/></svg>
+  </button>
+  <div class="title">
+    <div id="docName">TexView</div>
+    <div id="pageInfo"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="group">
+    <button class="icon" id="btnZoomOut" title="Zoom out (−)"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4M6.5 9h5"/></svg></button>
+    <button class="icon" id="btnZoomIn" title="Zoom in (+)"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4M6.5 9h5M9 6.5v5"/></svg></button>
+  </div>
+  <div class="group">
+    <button class="icon" id="btnHighlight" title="Highlight the selected text (H)">
+      <svg viewBox="0 0 20 20"><path d="M12.5 3.5l4 4-7.5 7.5H5v-4z"/><path d="M3 17.5h14" id="hlUnderline"/></svg>
+    </button>
+    <button class="icon narrow" id="btnHlColor" title="Highlight colour"><svg viewBox="0 0 20 20"><path d="M6 8l4 4 4-4"/></svg></button>
+  </div>
+  <button class="icon" id="btnDark" title="Dark pages (I)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="fill"/></svg></button>
+  <div id="searchBox">
+    <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
+    <input id="search" type="search" placeholder="Search" spellcheck="false" autocomplete="off">
+    <span id="searchCount"></span>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar" hidden>
+    <nav class="tabs" role="tablist">
+      <button data-tab="contents">Contents</button><button data-tab="pages">Pages</button><button data-tab="highlights">Highlights</button>
+    </nav>
+    <div class="tab" id="tab-contents"></div>
+    <div class="tab" id="tab-pages" hidden></div>
+    <div class="tab" id="tab-highlights" hidden><div id="hlList"></div><button id="copyAllHl">Copy All</button></div>
+  </aside>
+  <section id="stage"></section>
+</main>
+
+<div id="badge"></div>
+<div id="banner" hidden></div>
+<div id="menu" class="menu" hidden></div>
+<div id="colorPop" class="menu" hidden></div>
+<div id="blackout" hidden></div>
+
+<div id="help" hidden>
+  <div class="card">
+    <h2>TexView shortcuts</h2>
+    <div class="cols">
+      <dl>
+        <dt class="h">Mouse</dt>
+        <dt>Drag</dt><dd>select text</dd>
+        <dt>Alt + double-click</dt><dd>select a word</dd>
+        <dt>Double-click, Ctrl-click</dt><dd>jump to that line in Neovim</dd>
+        <dt>Right-click</dt><dd>copy, highlight, find, jump to source</dd>
+        <dt class="h">Text</dt>
+        <dt>Ctrl+C, y</dt><dd>copy (lines joined, hyphenation undone)</dd>
+        <dt>Ctrl+A</dt><dd>select all</dd>
+        <dt>h</dt><dd>highlight the selection</dd>
+        <dt>Ctrl+Z</dt><dd>undo the last highlight change</dd>
+        <dt>Esc</dt><dd>clear the selection, then the search</dd>
+        <dt class="h">Search</dt>
+        <dt>Ctrl+F, /</dt><dd>search</dd>
+        <dt>Enter / Shift+Enter, n / N</dt><dd>next / previous match</dd>
+      </dl>
+      <dl>
+        <dt class="h">Moving</dt>
+        <dt>j k, ↑ ↓</dt><dd>scroll</dd>
+        <dt>Space / Shift+Space, d u</dt><dd>screen down / up</dd>
+        <dt>← →, J K</dt><dd>previous / next page</dd>
+        <dt>g G, 12G</dt><dd>first / last page, page 12</dd>
+        <dt>Ctrl+O / Ctrl+I, Alt+← →</dt><dd>back / forward</dd>
+        <dt class="h">View</dt>
+        <dt>+ −</dt><dd>zoom</dd>
+        <dt>0 w</dt><dd>fit width</dd>
+        <dt>f</dt><dd>fit page</dd>
+        <dt>t</dt><dd>two pages side by side</dd>
+        <dt>i</dt><dd>dark pages</dd>
+        <dt>s</dt><dd>sidebar</dd>
+        <dt>p</dt><dd>present (Esc to leave, b black screen)</dd>
+        <dt>Ctrl+P</dt><dd>open the PDF to print or save</dd>
+        <dt>?</dt><dd>this list</dd>
+      </dl>
+    </div>
+    <p class="note">Esc or click to close</p>
+  </div>
+</div>
+
+<script type="module" src="/app/app.js"></script>
+</body>
+</html>

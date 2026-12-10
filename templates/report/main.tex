@@ -1,0 +1,105 @@
+%! TeX program = pdflatex
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ── Typography ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{libertinus}                   % Libertinus Serif / Sans text
+\usepackage{libertinust1math}             % matching Libertinus maths
+\usepackage{microtype}
+\usepackage[a4paper,inner=3cm,outer=2.5cm,top=2.8cm,bottom=3cm,headheight=14pt]{geometry}
+\linespread{1.08}
+
+% ── Colour & chapter/section design ─────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{8C1D40}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\filleft\fontsize{64}{64}\selectfont\textcolor{accent!85}{\thechapter}}
+  {1.5ex}
+  {{\color{accent}\titlerule[1.2pt]}\vspace{1.2ex}\filleft\Huge}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries}{}{0pt}
+  {{\color{accent}\titlerule[1.2pt]}\vspace{1.2ex}\filleft\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{3.5em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\textcolor{accent}{\thesection}}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\textcolor{accent}{\thesubsection}}{1em}{}
+
+% ── Header / footer ─────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ── Figures, tables, bibliography, links ────────────────────────────────
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont={bf,color=accent}]{caption}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=authoryear,maxcitenames=2]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newtheorem{definition}{Definition}[chapter]
+
+\begin{document}
+
+% ── Title page ──────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  {\color{accent}\rule{\linewidth}{1.5pt}}\par
+  \vspace{1.2cm}
+  {\scshape\Large University of Somewhere\par}
+  \vspace{0.2cm}
+  {\large School of Something\par}
+  \vspace{3cm}
+  {\fontsize{28}{34}\selectfont\bfseries A Thesis Title That\\[4pt] Spans Two Lines\par}
+  \vspace{0.8cm}
+  {\Large\itshape An optional, more descriptive subtitle\par}
+  \vfill
+  {\LARGE @AUTHOR@\par}
+  \vspace{1cm}
+  {\large A thesis submitted in partial fulfilment of the requirements\\
+    for the degree of Master of Science\par}
+  \vspace{0.8cm}
+  {Supervisor: Dr.\ Supervisor Name\par}
+  \vspace{0.6cm}
+  {\large\today\par}
+  \vspace{1.2cm}
+  {\color{accent}\rule{\linewidth}{1.5pt}}\par
+\end{titlepage}
+
+% ── Front matter ────────────────────────────────────────────────────────
+\frontmatter
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+A one-page summary of the question, the approach, the main findings and why they matter.
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+Thank the people who helped you.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ── Main matter: one file per chapter in chapters/ ──────────────────────
+\mainmatter
+\include{chapters/introduction}
+\include{chapters/background}
+\include{chapters/conclusion}
+
+\appendix
+\include{chapters/appendix}
+
+\backmatter
+\printbibliography[heading=bibintoc]
+
+\end{document}

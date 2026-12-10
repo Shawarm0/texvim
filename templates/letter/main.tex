@@ -1,0 +1,57 @@
+%! TeX program = pdflatex
+\documentclass[
+  paper=a4, fontsize=11pt, parskip=half, foldmarks=false,
+  fromalign=left, fromrule=afteraddress, fromphone=true, fromemail=true,
+  backaddress=false, subject=titled, enlargefirstpage=true
+]{scrlttr2}
+
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F5FA8}
+\addtokomafont{fromname}{\color{accent}\LARGE\bfseries}
+\addtokomafont{fromrule}{\color{accent}}
+\usepackage[hidelinks]{hyperref}
+
+% ── Sender ──────────────────────────────────────────────────────────────
+\setkomavar{fromname}{@AUTHOR@}
+\setkomavar{fromaddress}{12 Example Street \\ City, Postcode}
+\setkomavar{fromphone}{+00 0000 000000}
+\setkomavar{fromemail}{\href{mailto:you@example.com}{you@example.com}}
+\setkomavar{signature}{@AUTHOR@}
+\renewcommand*{\raggedsignature}{\raggedright}
+% line the letterhead and recipient address up with the body text
+\setplength{firstheadhpos}{\dimexpr 1in + \oddsidemargin\relax}
+\setplength{firstheadwidth}{\textwidth}
+\setplength{toaddrhpos}{\dimexpr 1in + \oddsidemargin\relax}
+\setplength{refhpos}{\dimexpr 1in + \oddsidemargin\relax}
+\setplength{refwidth}{\textwidth}
+
+% ── This letter ─────────────────────────────────────────────────────────
+\setkomavar{subject}{Application for the position of Software Engineer}
+\setkomavar{date}{\today}
+
+\begin{document}
+\begin{letter}{Hiring Manager \\ Company Ltd \\ 1 Business Road \\ City, Postcode}
+
+\opening{Dear Hiring Manager,}
+
+I am writing to apply for the position of Software Engineer advertised on your website. With a
+degree in Computer Science and hands-on experience building production software, I am confident
+that I can make an immediate contribution to your team.
+
+In my most recent role I designed and shipped a feature used by two million people each month,
+working closely with designers and product managers. I enjoy turning vague problems into clear,
+well-tested solutions.
+
+I would welcome the opportunity to discuss how my skills match your needs. Thank you for your time
+and consideration.
+
+\closing{Kind regards,}
+
+\encl{Curriculum vitae}
+
+\end{letter}
+\end{document}

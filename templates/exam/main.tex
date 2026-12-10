@@ -1,0 +1,121 @@
+%! TeX program = pdflatex
+% Exam / quiz: points per question, automatic grading table, multiple choice, answer key on demand.
+% Uncomment \printanswers below to produce the answer key (solutions appear in shaded boxes).
+\documentclass[11pt,a4paper,addpoints]{exam}
+% \printanswers
+
+% ── Details: edit these ─────────────────────────────────────────────────
+\newcommand{\Course}{MATH 101 --- Calculus I}
+\newcommand{\ExamTitle}{Midterm Examination}
+\newcommand{\Term}{Autumn 2026}
+\newcommand{\Duration}{90 minutes}
+\newcommand{\Examiner}{@AUTHOR@}
+
+% ── Typography & layout ─────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{mlmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm,headheight=14pt,headsep=16pt]{geometry}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1B4F8C}
+\usepackage{tikz}
+
+% ── exam-class settings ─────────────────────────────────────────────────
+\pagestyle{headandfoot}
+\firstpageheader{}{}{}
+\runningheader{\small\Course}{}{\small\ExamTitle}
+\runningheadrule
+\footer{}{\small Page \thepage\ of \numpages}{}
+\pointsinrightmargin
+\bracketedpoints
+\pointname{}
+\qformat{\textbf{\color{accent}Question \thequestion}\quad(\totalpoints\ points)\hfill}
+\renewcommand{\questionshook}{\setlength{\itemsep}{1.6em}}
+\renewcommand{\solutiontitle}{\noindent\textbf{Solution.}\enspace}
+\shadedsolutions
+\definecolor{SolutionColor}{HTML}{EEF3FA}
+\checkboxchar{$\square$}
+\checkedchar{$\blacksquare$}
+\hqword{Question}
+\hpword{Points}
+\hsword{Score}
+\htword{Total}
+
+\begin{document}
+
+% ── Cover block ─────────────────────────────────────────────────────────
+\begin{center}
+  {\large\scshape\Course\par}\vspace{4pt}
+  {\LARGE\bfseries\color{accent}\ExamTitle\par}\vspace{4pt}
+  {\Term\ \textbullet\ \Duration\ \textbullet\ Examiner: \Examiner\par}
+\end{center}
+\vspace{6pt}
+
+\noindent
+\begin{tabular}{@{}p{0.55\textwidth}@{\hspace{0.05\textwidth}}p{0.4\textwidth}@{}}
+  \textbf{Name:} \hrulefill & \textbf{Student ID:} \hrulefill \\[10pt]
+  \textbf{Signature:} \hrulefill & \textbf{Seat:} \hrulefill \\
+\end{tabular}
+\vspace{10pt}
+
+\begin{center}
+  \fbox{\fbox{\parbox{0.92\textwidth}{\small
+    \textbf{Instructions.} Answer all questions in the space provided. Show your working: correct
+    answers without justification may not receive full marks. Calculators are not allowed. There are
+    \numquestions\ questions worth \numpoints\ points in total.}}}
+\end{center}
+\vspace{6pt}
+
+\begin{center}
+  \gradetable[h][questions]
+\end{center}
+
+\begin{questions}
+
+\question Compute the following limits.
+\begin{parts}
+  \part[3] $\displaystyle\lim_{x \to 0} \frac{\sin 3x}{x}$
+  \begin{solutionorlines}[1.5cm]
+    $\lim_{x\to0} \frac{\sin 3x}{x} = 3 \lim_{x\to0}\frac{\sin 3x}{3x} = 3$.
+  \end{solutionorlines}
+  \part[3] $\displaystyle\lim_{x \to \infty} \Bigl(1 + \frac{2}{x}\Bigr)^{x}$
+  \begin{solutionorlines}[1.5cm]
+    $e^2$, since $\lim_{x\to\infty}(1 + a/x)^x = e^a$.
+  \end{solutionorlines}
+\end{parts}
+
+\question[4] Which of the following functions are continuous at $x = 0$? Tick all that apply.
+\begin{checkboxes}
+  \CorrectChoice $f(x) = \lvert x \rvert$
+  \choice $g(x) = 1/x$, \ $g(0) = 0$
+  \CorrectChoice $h(x) = x \sin(1/x)$, \ $h(0) = 0$
+  \choice $k(x) = \lfloor x \rfloor$
+\end{checkboxes}
+
+\question[6] Find the derivative of $f(x) = x^2 e^{3x}$ and the equation of the tangent line at $x = 0$.
+\begin{solutionorbox}[3.2cm]
+  $f'(x) = 2x e^{3x} + 3x^2 e^{3x}$, so $f'(0) = 0$ and $f(0) = 0$: the tangent line is $y = 0$.
+\end{solutionorbox}
+
+\question A tank holds water at height $h(t)$, measured in metres after $t$ minutes.
+\begin{parts}
+  \part[2] State, in words, what $h'(5) = -0.2$ means.
+  \fillin[the level is falling at 0.2\,m/min][0.62\textwidth]
+  \part[4] If $h(t) = 4 - 0.1t^2$, when is the tank empty?
+  \begin{solutionorlines}[1.6cm]
+    $4 - 0.1t^2 = 0 \Rightarrow t = \sqrt{40} \approx 6.32$ minutes.
+  \end{solutionorlines}
+\end{parts}
+
+\question[8] Evaluate $\displaystyle\int_0^1 x\,e^{x}\,dx$.
+\begin{solutionorbox}[3.2cm]
+  By parts with $u = x$, $dv = e^x dx$: $\bigl[x e^x\bigr]_0^1 - \int_0^1 e^x dx = e - (e - 1) = 1$.
+\end{solutionorbox}
+
+\end{questions}
+
+\vfill
+\begin{center}\small\itshape End of examination\end{center}
+
+\end{document}

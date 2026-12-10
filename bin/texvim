@@ -1,0 +1,14 @@
+#!/bin/sh
+# texvim launcher (Linux, macOS): Neovim with this config, wherever this folder is.
+# Put this folder on your PATH, or alias it:  alias texvim=/path/to/nvim-latex/bin/texvim
+here=$(cd "$(dirname "$0")/.." && pwd -P)
+parent=$(dirname "$here")
+default=$(cd "${XDG_CONFIG_HOME:-$HOME/.config}" 2>/dev/null && pwd -P)
+# Neovim finds a config as <config dir>/<NVIM_APPNAME>: point it here if it is somewhere else
+[ "$parent" = "$default" ] || export XDG_CONFIG_HOME="$parent"
+export NVIM_APPNAME="$(basename "$here")"
+if ! command -v nvim >/dev/null 2>&1; then
+  echo "texvim needs Neovim 0.11 or newer: https://github.com/neovim/neovim/releases" >&2
+  exit 1
+fi
+exec nvim "$@"
