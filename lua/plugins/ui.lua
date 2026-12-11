@@ -114,4 +114,15 @@ return {
     opts = { options = { diagnostics = "nvim_lsp", always_show_bufferline = false,
       close_command = function(n) Snacks.bufdelete(n) end } },
   },
+  -- Windows without fd/rg: search files in Lua instead of Windows' unrelated find.exe
+  -- (after the main Snacks spec, so it adds to its options)
+  {
+    "folke/snacks.nvim",
+    opts = function(_, opts)
+      local ff = require("texvim.findfiles")
+      if ff.needed() then
+        opts.picker = vim.tbl_deep_extend("force", opts.picker or {}, { sources = { files = { finder = ff.finder } } })
+      end
+    end,
+  },
 }

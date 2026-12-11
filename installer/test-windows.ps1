@@ -21,7 +21,7 @@ Write-Host ("install took {0:n0} min" -f ((Get-Date) - $t0).TotalMinutes)
 Check ($p.ExitCode -eq 0) "setup exit code 0 (got $($p.ExitCode))"
 Copy-Item "$env:LOCALAPPDATA\texvim-texlive.log" $logs -ErrorAction SilentlyContinue
 foreach ($f in "nvim\bin\nvim.exe", "wezterm\wezterm-gui.exe", "git\cmd\git.exe", "chafa\chafa.exe",
-  "config\texvim\init.lua", "config\texvim\viewer\web\pdfjs\pdf.min.mjs", "texvim.lua", "bin\texvim.cmd", "versions.txt") {
+  "tools\rg.exe", "tools\fd.exe", "config\texvim\init.lua", "config\texvim\viewer\web\pdfjs\pdf.min.mjs", "texvim.lua", "bin\texvim.cmd", "versions.txt", "version.txt") {
   Check (Test-Path "$app\$f") "installed $f"
 }
 Get-Content "$app\versions.txt" -ErrorAction SilentlyContinue
@@ -72,6 +72,12 @@ Check ($r.backend -eq "web") "PDF viewer: TexView Web"
 Check ($r.config -like "*tex vim*config*texvim") "config loaded from the install folder"
 Check ($r.templates_created -match '^(\d+)/\1$') "all templates created ($($r.templates_created))"
 Check ($r.placeholders_left -eq "0") "no placeholders left in new projects"
+Check ($r.exe_rg -like "*tex vim*tools*" -and $r.exe_fd -like "*tex vim*tools*") "bundled ripgrep and fd are found"
+Check ([int]$r.picker_files -gt 0) "find files lists the project ($($r.picker_files) files)"
+Check ([int]$r.picker_recent -gt 0) "recent files ($($r.picker_recent))"
+Check ([int]$r.picker_smart -gt 0) "smart find ($($r.picker_smart))"
+Check ([int]$r.picker_grep -gt 0) "grep ($($r.picker_grep) matches)"
+Check ($r.picker_errors -eq "") "no errors from the pickers $($r.picker_errors)"
 if ($tl) {
   Check ($r.vimtex_compile -eq "true") "VimTeX compiles a document in a folder with a space"
   Check ($r.http_page -eq "200") "viewer page served"

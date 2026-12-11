@@ -33,3 +33,5 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 
 -- Project templates + :TexNew
 require("texvim.templates")
+-- :TexUpdate, and (in the installed Windows app) a daily check for a new version
+require("texvim.update").setup()

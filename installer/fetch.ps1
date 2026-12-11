@@ -1,6 +1,7 @@
 # Collects everything texvim-setup.exe bundles into installer\build (run by the GitHub workflow):
 #   nvim\     Neovim (latest stable)        wezterm\  WezTerm (latest release), with texvim's icon
 #   git\      MinGit (latest)               chafa\    chafa (pinned below)
+#   tools\    ripgrep and fd (latest)
 #   config\   this repository, without installer\ and .github\
 #   versions.txt
 $ErrorActionPreference = "Stop"
@@ -52,6 +53,18 @@ Unzip "https://hpjansson.org/chafa/releases/static/chafa-$chafa-x86_64-windows.z
 $c = Get-ChildItem "$build\chafa" -Recurse -Filter chafa.exe | Select-Object -First 1
 if (-not $c) { throw "chafa.exe missing" }
 if ($c.DirectoryName -ne "$build\chafa") { Get-ChildItem $c.DirectoryName | Move-Item -Destination "$build\chafa" -Force }
+
+# ripgrep and fd: file search and grep in the pickers (without them Snacks would fall back to
+# "find", which on Windows is an unrelated built-in command)
+New-Item -ItemType Directory "$build\tools" | Out-Null
+foreach ($t in @(@("BurntSushi/ripgrep", "rg"), @("sharkdp/fd", "fd"))) {
+  $r = Latest $t[0] '-x86_64-pc-windows-msvc\.zip$'
+  Unzip $r.url $t[1]; $versions += "$($t[1]) $($r.tag)"
+  $exe = Get-ChildItem "$build\$($t[1])" -Recurse -Filter "$($t[1]).exe" | Select-Object -First 1
+  if (-not $exe) { throw "$($t[1]).exe missing" }
+  Copy-Item $exe.FullName "$build\tools\"
+  Remove-Item "$build\$($t[1])" -Recurse -Force
+}
 
 # texvim's icon on the terminal, so the window and taskbar show it
 $rc = Join-Path $tmp "rcedit.exe"

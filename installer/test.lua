@@ -14,7 +14,7 @@ local ok, err = pcall(function()
   log("config", vim.fn.stdpath("config"))
   log("data", vim.fn.stdpath("data"))
   log("backend", require("texvim.viewer").backend())
-  for _, exe in ipairs({ "latexmk", "pdflatex", "synctex", "biber", "git", "chafa" }) do log("exe_" .. exe, vim.fn.exepath(exe)) end
+  for _, exe in ipairs({ "latexmk", "pdflatex", "synctex", "biber", "git", "chafa", "rg", "fd" }) do log("exe_" .. exe, vim.fn.exepath(exe)) end
 
   -- every template, through the same code as :TexNew
   local T = require("texvim.templates")
@@ -27,6 +27,23 @@ local ok, err = pcall(function()
   end
   log("templates_created", made .. "/" .. #names)
   log("placeholders_left", left)
+
+  -- the pickers: find files, recent files, grep (errors are reported through vim.notify)
+  local errors, notify = {}, vim.notify
+  vim.notify = function(msg, level, o)
+    if level == vim.log.levels.ERROR then errors[#errors + 1] = tostring(msg):gsub("\r?\n", " ") end
+    return notify(msg, level, o)
+  end
+  local function items_of(p) vim.wait(5000, function() return #p:items() > 0 end, 100); local n = #p:items(); p:close(); return n end
+  log("picker_files", items_of(Snacks.picker.files({ cwd = dir .. "/article" })))
+  vim.cmd.edit(vim.fn.fnameescape(dir .. "/report/main.tex")) -- something in the recent list
+  vim.cmd.edit(vim.fn.fnameescape(dir .. "/article/main.tex"))
+  log("picker_recent", items_of(Snacks.picker.recent()))
+  log("picker_smart", items_of(Snacks.picker.smart({ cwd = dir .. "/article" })))
+  log("picker_grep", items_of(Snacks.picker.grep({ cwd = dir .. "/article", search = "section" })))
+  vim.wait(500)
+  vim.notify = notify
+  log("picker_errors", table.concat(errors, " || "))
 
   -- open a document: VimTeX compiles it (as when you open it in texvim)
   vim.g.texview_browser = "where.exe" -- no browser window in CI
@@ -47,9 +64,14 @@ local ok, err = pcall(function()
   local url = web.url(pdf)
   log("url", url)
   local base, id, tok = url:match("^(http://[^/]+)/view/(%x+)%?t=(%x+)")
+  -- asynchronous, polled with vim.wait: a blocking :wait() would stop this Neovim from
+  -- answering its own viewer server
   local function curl(args)
-    local r = vim.system(vim.list_extend({ "curl.exe", "-s", "--max-time", "20" }, args), { text = true }):wait(30000)
-    return vim.trim(r.stdout or "")
+    local out
+    vim.system(vim.list_extend({ "curl.exe", "-s", "--max-time", "20" }, args), { text = true },
+      function(r) out = r.stdout or "" end)
+    vim.wait(30000, function() return out ~= nil end, 50)
+    return vim.trim(out or "")
   end
   log("http_page", curl({ "-o", "NUL", "-w", "%{http_code}", url }))
   log("http_pdf", curl({ "-o", "NUL", "-w", "%{http_code} %{size_download}", base .. "/pdf/" .. id .. "?t=" .. tok }))

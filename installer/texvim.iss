@@ -7,6 +7,8 @@
 ;   wezterm\  the terminal that makes the texvim window (texvim.lua is its setup)
 ;   git\      MinGit, which downloads the editor's plugins on first start
 ;   chafa\    draws template previews in the picker
+;   tools\    ripgrep and fd: file search and grep
+;   version.txt  the installed version (texvim's update check reads it)
 ;   config\texvim\  the texvim config (this repository)
 ;   bin\texvim.cmd  texvim in any terminal
 ; TeX is not bundled (several GB): setup finds an installed TeX Live / MiKTeX, or installs TeX Live.
@@ -58,12 +60,14 @@ Type: filesandordirs; Name: "{app}\nvim"
 Type: filesandordirs; Name: "{app}\wezterm"
 Type: filesandordirs; Name: "{app}\git"
 Type: filesandordirs; Name: "{app}\chafa"
+Type: filesandordirs; Name: "{app}\tools"
 
 [Files]
 Source: "build\nvim\*"; DestDir: "{app}\nvim"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "build\wezterm\*"; DestDir: "{app}\wezterm"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "build\git\*"; DestDir: "{app}\git"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "build\chafa\*"; DestDir: "{app}\chafa"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "build\tools\*"; DestDir: "{app}\tools"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "build\config\*"; DestDir: "{app}\config\texvim"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "build\versions.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "texvim.lua"; DestDir: "{app}"; Flags: ignoreversion
@@ -88,6 +92,8 @@ Root: HKCU; Subkey: "Software\Classes\Applications\wezterm-gui.exe"; ValueType: 
 
 [Run]
 Filename: "{app}\wezterm\wezterm-gui.exe"; Parameters: "--config-file ""{app}\texvim.lua"" start --always-new-process"; WorkingDir: "{userdocs}"; Description: "Start texvim"; Flags: nowait postinstall skipifsilent
+; :TexUpdate runs setup with /SILENT /RELAUNCH=1: open texvim again when the update is done
+Filename: "{app}\wezterm\wezterm-gui.exe"; Parameters: "--config-file ""{app}\texvim.lua"" start --always-new-process"; WorkingDir: "{userdocs}"; Flags: nowait; Check: Relaunch
 
 [UninstallDelete]
 ; the downloaded plugins and language servers (several hundred MB); your settings, highlights
@@ -154,6 +160,12 @@ begin
   TexPage.Add('TeX Live, everything (about 7 GB, 1-2 hours)');
   TexPage.Add('Nothing for now: I will install TeX Live or MiKTeX myself (run this setup again to install it later)');
   TexPage.SelectedValueIndex := 0;
+end;
+
+{ /RELAUNCH=1: started by :TexUpdate, so start texvim again at the end }
+function Relaunch(): Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
 end;
 
 { /TEX=recommended|full|skip on the command line (used for silent installs) }
@@ -233,6 +245,7 @@ var
   Code: Integer;
 begin
   if CurStep <> ssPostInstall then Exit;
+  SaveStringToFile(ExpandConstant('{app}\version.txt'), '{#AppVersion}', False);
   if WizardIsTaskSelected('path') then AddToUserPath(ExpandConstant('{app}\bin'));
   Mode := TexChoice();
   if (Mode <> 'recommended') and (Mode <> 'full') then Exit;

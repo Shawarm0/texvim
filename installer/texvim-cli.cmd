@@ -5,5 +5,5 @@ setlocal
 for %%I in ("%~dp0..") do set "TEXVIM_HOME=%%~fI"
 set "NVIM_APPNAME=texvim"
 set "XDG_CONFIG_HOME=%TEXVIM_HOME%\config"
-set "PATH=%TEXVIM_HOME%\nvim\bin;%TEXVIM_HOME%\git\cmd;%TEXVIM_HOME%\chafa;%PATH%"
+set "PATH=%TEXVIM_HOME%\nvim\bin;%TEXVIM_HOME%\git\cmd;%TEXVIM_HOME%\tools;%TEXVIM_HOME%\chafa;%PATH%"
 "%TEXVIM_HOME%\nvim\bin\nvim.exe" %*

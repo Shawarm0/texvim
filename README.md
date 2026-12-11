@@ -12,7 +12,9 @@ Download `texvim-setup.exe` from the repository's **Releases** page and run it. 
 - **Included:** Neovim, git (for the plugins) and chafa (template previews) come inside the installer. A Neovim you installed yourself is not touched.
 - **LaTeX:** setup looks for TeX Live or MiKTeX. If neither is there, it offers to install TeX Live: the recommended set (about 4 GB, everything the templates use) or all of it.
 - **Options:** double-clicking a `.tex` file opens it in texvim, and a `texvim` command for PowerShell.
-- **Updating:** run a newer `texvim-setup.exe`. Run setup again to install TeX Live later.
+- **Updating:** texvim checks for a new release once a day and tells you when there is one. `:TexUpdate` then downloads it, saves your files, closes texvim, updates it and opens it again. Your settings, plugins and highlights are kept. Running a newer `texvim-setup.exe` by hand does the same. (The check needs the GitHub repository to be public.)
+- **Search:** ripgrep and fd come with it, for finding files and grep.
+- **TeX Live later:** run setup again.
 - **Uninstalling:** Settings → Apps. Your settings and highlights in `%LOCALAPPDATA%\texvim-data` are kept.
 
 Building it: the GitHub workflow in `.github/workflows/windows.yml` builds the installer on Windows from `installer/`, then installs, uses and uninstalls it on a clean machine. Run it from the Actions tab, or push a tag (`git tag v1.0.0 && git push --tags`) to also publish a release.

@@ -13,8 +13,10 @@ config.set_environment_variables = {
   NVIM_APPNAME = "texvim", -- settings and plugins live in %LOCALAPPDATA%\texvim-data
   XDG_CONFIG_HOME = app .. "\\config", -- the texvim config installed with the app
   TEXVIM_APP = "1",
-  -- the bundled Neovim, git (plugins) and chafa (template previews) come first
-  PATH = table.concat({ app .. "\\nvim\\bin", app .. "\\git\\cmd", app .. "\\chafa", os.getenv("PATH") or "" }, ";"),
+  TEXVIM_HOME = app, -- the update check reads version.txt here
+  -- the bundled Neovim, git (plugins), ripgrep/fd (search) and chafa (template previews) come first
+  PATH = table.concat({ app .. "\\nvim\\bin", app .. "\\git\\cmd", app .. "\\tools", app .. "\\chafa",
+    os.getenv("PATH") or "" }, ";"),
 }
 config.default_cwd = wezterm.home_dir -- (Documents may not exist, e.g. when OneDrive moved it)
 
