@@ -16,7 +16,7 @@ config.set_environment_variables = {
   -- the bundled Neovim, git (plugins) and chafa (template previews) come first
   PATH = table.concat({ app .. "\\nvim\\bin", app .. "\\git\\cmd", app .. "\\chafa", os.getenv("PATH") or "" }, ";"),
 }
-config.default_cwd = wezterm.home_dir .. "\\Documents"
+config.default_cwd = wezterm.home_dir -- (Documents may not exist, e.g. when OneDrive moved it)
 
 -- Look: like the editor's theme, no tab bar, no padding, no update checks
 config.color_scheme = "Tokyo Night"

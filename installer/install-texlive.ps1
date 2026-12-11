@@ -58,7 +58,10 @@ try {
   }
   if (-not $got) { throw "Could not download TeX Live's installer. Check the internet connection and run setup again." }
   Get-ChildItem $work -Directory -Filter "install-tl-*" | Remove-Item -Recurse -Force
-  Expand-Archive $zip -DestinationPath $work -Force
+  # .NET directly: Expand-Archive in Windows PowerShell 5.1 fails on some PCs
+  # ("Cannot find an overload for ExtractToDirectory")
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $work)
   $tl = Get-ChildItem $work -Directory -Filter "install-tl-*" | Sort-Object Name | Select-Object -Last 1
   if (-not $tl) { throw "TeX Live's installer archive was not as expected." }
 
