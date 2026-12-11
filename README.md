@@ -5,6 +5,20 @@ It works on macOS, Linux and Windows, and everything it needs comes with it, the
 
 ## Install
 
+### Windows: the installer
+
+Download `texvim-setup.exe` from the repository's **Releases** page and run it. No administrator rights are needed. It installs texvim as an app of its own:
+- **Its own window:** a Start-menu entry and icon, opening a terminal that runs only texvim (WezTerm, set up for it, with the fonts and icons built in).
+- **Included:** Neovim, git (for the plugins) and chafa (template previews) come inside the installer. A Neovim you installed yourself is not touched.
+- **LaTeX:** setup looks for TeX Live or MiKTeX. If neither is there, it offers to install TeX Live: the recommended set (about 4 GB, everything the templates use) or all of it.
+- **Options:** double-clicking a `.tex` file opens it in texvim, and a `texvim` command for PowerShell.
+- **Updating:** run a newer `texvim-setup.exe`. Run setup again to install TeX Live later.
+- **Uninstalling:** Settings → Apps. Your settings and highlights in `%LOCALAPPDATA%\texvim-data` are kept.
+
+Building it: the GitHub workflow in `.github/workflows/windows.yml` builds the installer on Windows from `installer/`, then installs, uses and uninstalls it on a clean machine. Run it from the Actions tab, or push a tag (`git tag v1.0.0 && git push --tags`) to also publish a release.
+
+### Any system: from the repository
+
 You need three things that texvim can't bundle:
 - **Neovim 0.11 or newer:** `brew install neovim`, `winget install Neovim.Neovim`, or the [release page](https://github.com/neovim/neovim/releases) on Linux (distribution packages are often too old).
 - **git**, to download the plugins on first start.
@@ -329,6 +343,7 @@ Inside math:
 | `lua/texvim/live.lua` | Overleaf behaviour: auto-save, auto-compile, inline errors, word count |
 | `lua/texvim/ltex.lua` | Grammar code actions |
 | `lua/texvim/viewer.lua` | Connects Neovim to TexView: open, reload, forward search, auto-build |
+| `installer/` | The Windows installer: Inno Setup script, the texvim window's setup (`texvim.lua`), the TeX Live installer script and selection, the Windows test |
 | `bin/texvim`, `bin/texvim.cmd` | Launchers for macOS/Linux and Windows: they work wherever this folder is |
 | `lua/texvim/web.lua`, `viewer/web/` | TexView Web (Windows, Linux): the server in Neovim, and the viewer page with PDF.js bundled |
 | `lua/texvim/health.lua` | `:checkhealth texvim` |
