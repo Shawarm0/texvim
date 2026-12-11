@@ -1,0 +1,1 @@
+cbfonts-fd cochineal cormorantgaramond crimson ebgaramond erewhon fira fontawesome5 greek-fontenc greek-inputenc inconsolata inter kpfonts lato libertinus libertinus-type1 libertinust1math ly1 mlmodern mweights newpx newtx newtxsf opensans plex roboto sansmathaccent sourcecodepro sourcesans xcharter

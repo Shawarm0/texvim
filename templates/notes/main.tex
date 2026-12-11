@@ -3,7 +3,7 @@
 
 % ── Typography ──────────────────────────────────────────────────────────
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm,mathtools,thmtools}
+\usepackage{amsmath,amsthm,mathtools}
 \usepackage{libertinus}                   % Libertinus Serif / Sans text
 \usepackage{libertinust1math}             % matching Libertinus maths
 \usepackage{microtype}
@@ -34,14 +34,22 @@
 \usepackage[capitalize,noabbrev]{cleveref}
 
 % ── Theorem environments in coloured boxes ──────────────────────────────
-% (thmtools makes \cref print the right name even though they share one counter)
-\declaretheorem[style=definition, numberwithin=section, name=Definition]{definition}
-\declaretheorem[style=definition, sibling=definition, name=Example]{example}
-\declaretheorem[style=plain, sibling=definition, name=Theorem]{theorem}
-\declaretheorem[style=plain, sibling=definition, name=Lemma]{lemma}
-\declaretheorem[style=plain, sibling=definition, name=Proposition]{proposition}
-\declaretheorem[style=plain, sibling=definition, name=Corollary]{corollary}
-\declaretheorem[style=remark, numbered=no, name=Remark]{remark}
+% One shared counter per section (Definition 1.1, Example 1.2, Theorem 1.3, ...). Each kind gets
+% an alias of that counter, so \cref still prints its own name ("Theorem 1.3", not "Definition 1.3").
+\usepackage{aliascnt}
+\newcommand{\sharedtheorem}[2]{% {name}{Printed name}
+  \newaliascnt{#1}{definition}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#2s}\Crefname{#1}{#2}{#2s}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\sharedtheorem{example}{Example}
+\theoremstyle{plain}
+\sharedtheorem{theorem}{Theorem}
+\sharedtheorem{lemma}{Lemma}
+\sharedtheorem{proposition}{Proposition}
+\sharedtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 
 \usepackage[most]{tcolorbox}
 \tcbset{notebox/.style={enhanced, breakable, sharp corners, frame hidden, boxrule=0pt,

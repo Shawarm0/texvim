@@ -38,6 +38,12 @@ local function add_tex_to_path()
 end
 add_tex_to_path()
 
+-- Started from the texvim app on Windows (double-clicking a .tex file): work in the file's folder
+if vim.env.TEXVIM_APP and vim.fn.argc() > 0 then
+  local dir = vim.fn.fnamemodify(vim.fn.argv(0), ":p:h")
+  if vim.fn.isdirectory(dir) == 1 then vim.fn.chdir(dir) end
+end
+
 require("config.options")
 require("config.lazy")
 require("config.keymaps")

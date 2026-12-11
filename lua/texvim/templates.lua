@@ -234,12 +234,14 @@ end
 local function show_static(ctx, tpl)
   local png = M.dir .. "/" .. tpl.name .. "/preview.png"
   if vim.fn.filereadable(png) == 0 then return false end
-  if is_iterm() then
+  -- Windows: image escape codes may not survive the console layer (ConPTY); text art always does
+  local win32 = vim.fn.has("win32") == 1
+  if not win32 and is_iterm() then
     iterm_page(ctx, tpl, png, nil, png)
     return true
   end
   local buf = ctx.preview:scratch()
-  if image_supported() then
+  if not win32 and image_supported() then
     Snacks.image.buf.attach(buf, { src = png })
     return true
   end

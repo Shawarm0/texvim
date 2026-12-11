@@ -1,0 +1,84 @@
+# Builds texvim-setup.exe (Windows installer) and tests it on a clean Windows machine.
+#   Actions tab -> "Windows installer" -> Run workflow : build + test (download it from the run's artifacts)
+#   git tag v1.0.0 && git push --tags                  : build + test + publish a GitHub Release
+name: Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tex:
+        description: "TeX Live to install during the test (recommended, full or skip)"
+        default: recommended
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Neovim, WezTerm, MinGit, chafa
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./installer/fetch.ps1
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $v = $env:GITHUB_REF_NAME.TrimStart("v") } else { $v = "0.0.0-dev.$env:GITHUB_RUN_NUMBER" }
+          $num = ($v -split "-")[0] + ".$env:GITHUB_RUN_NUMBER"
+          & $iscc "/DAppVersion=$v" "/DNumVersion=$num" installer\texvim.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Item installer\Output\texvim-setup.exe | Format-List Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: texvim-setup
+          path: installer/Output/texvim-setup.exe
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: texvim-setup
+          path: dist
+      - name: Install, use and uninstall texvim
+        shell: pwsh
+        run: ./installer/test-windows.ps1 -Setup dist/texvim-setup.exe -Tex "${{ inputs.tex || 'recommended' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: logs
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: texvim-setup
+          path: dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/texvim-setup.exe -R "$GITHUB_REPOSITORY" \
+            --title "texvim $GITHUB_REF_NAME" --generate-notes \
+            --notes "Windows: download texvim-setup.exe and run it. It installs texvim with everything it needs (and TeX Live if you don't have a TeX distribution). macOS and Linux: see the README."

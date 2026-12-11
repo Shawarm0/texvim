@@ -1,0 +1,101 @@
+# End-to-end test of texvim-setup.exe on a clean Windows machine (the GitHub workflow runs it):
+# silent install into a folder with a space in its path, TeX Live, the texvim window,
+# first start (plugins), every template, the PDF viewer, then uninstall.
+param([Parameter(Mandatory)][string]$Setup, [string]$Tex = "recommended")
+$ErrorActionPreference = "Continue"
+$script:fail = @()
+function Check($cond, $msg) {
+  if ($cond) { Write-Host "PASS  $msg" -ForegroundColor Green }
+  else { Write-Host "FAIL  $msg" -ForegroundColor Red; $script:fail += $msg }
+}
+$logs = Join-Path (Get-Location) "logs"
+New-Item -ItemType Directory -Force $logs | Out-Null
+$app = Join-Path $env:LOCALAPPDATA "Programs\tex vim" # a space, like C:\Users\First Last\...
+$Setup = (Resolve-Path $Setup).Path
+
+Write-Host "== Install (TeX: $Tex)"
+$t0 = Get-Date
+$p = Start-Process $Setup -Wait -PassThru -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$app`" /TEX=$Tex /TASKS=`"assoc,path`" /LOG=`"$logs\setup.log`""
+Write-Host ("install took {0:n0} min" -f ((Get-Date) - $t0).TotalMinutes)
+Check ($p.ExitCode -eq 0) "setup exit code 0 (got $($p.ExitCode))"
+Copy-Item "$env:LOCALAPPDATA\texvim-texlive.log" $logs -ErrorAction SilentlyContinue
+foreach ($f in "nvim\bin\nvim.exe", "wezterm\wezterm-gui.exe", "git\cmd\git.exe", "chafa\chafa.exe",
+  "config\texvim\init.lua", "config\texvim\viewer\web\pdfjs\pdf.min.mjs", "texvim.lua", "bin\texvim.cmd", "versions.txt") {
+  Check (Test-Path "$app\$f") "installed $f"
+}
+Get-Content "$app\versions.txt" -ErrorAction SilentlyContinue
+Check (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\texvim.lnk") "Start menu shortcut"
+$assoc = (Get-ItemProperty "HKCU:\Software\Classes\texvim.tex\shell\open\command" -ErrorAction SilentlyContinue).'(default)'
+Check ($assoc -like "*wezterm-gui.exe*nvim.exe*") ".tex files open with texvim"
+Check ((Get-ItemProperty HKCU:\Environment).Path -like "*tex vim\bin*") "texvim command added to PATH"
+
+Write-Host "== TeX"
+$tl = Get-ChildItem "$env:SystemDrive\texlive\*\bin\windows\latexmk.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+if ($Tex -ne "skip") { Check $tl "TeX Live installed by setup" }
+if ($tl) { $env:PATH = "$($tl.DirectoryName);$env:PATH" }
+
+Write-Host "== The texvim window (WezTerm)"
+$o = & "$app\wezterm\wezterm.exe" --config-file "$app\texvim.lua" show-keys 2>&1 | Out-String
+Check ($LASTEXITCODE -eq 0 -and $o -notmatch "(?i)config(uration)? error") "WezTerm accepts texvim.lua"
+# start the real window; inside it a headless Neovim records the environment texvim gets
+$gui = Join-Path $logs "gui.txt"
+$probe = "lua vim.fn.writefile({vim.env.NVIM_APPNAME or '', vim.env.TEXVIM_APP or '', vim.fn.stdpath('config'), vim.fn.exepath('git')}, [[$gui]])"
+$w = Start-Process "$app\wezterm\wezterm-gui.exe" -PassThru -ArgumentList "--config-file `"$app\texvim.lua`" start --always-new-process -- `"$app\nvim\bin\nvim.exe`" --headless -c `"$probe`" -c qa!"
+for ($i = 0; $i -lt 60 -and -not (Test-Path $gui); $i++) { Start-Sleep 1 }
+if (Test-Path $gui) {
+  $g = Get-Content $gui
+  Check ($g[0] -eq "texvim" -and $g[1] -eq "1" -and $g[2] -like "*tex vim*config*texvim" -and $g[3] -like "*tex vim*git*") "texvim window starts Neovim with texvim's setup ($($g -join ' | '))"
+} else { Check $false "texvim window starts (no GUI session on this machine?)" }
+if (-not $w.HasExited) { Stop-Process $w -Force -ErrorAction SilentlyContinue }
+
+Write-Host "== First start: plugins"
+$cli = "$app\bin\texvim.cmd"
+& $cli --headless "+Lazy! sync" +qa *> "$logs\lazy.log"
+Check (Test-Path "$env:LOCALAPPDATA\texvim-data\lazy\vimtex") "plugins downloaded with the bundled git"
+
+Write-Host "== Editor: templates, compile, PDF viewer"
+$dir = Join-Path $env:USERPROFILE "My Projects"
+$env:TEST_DIR = $dir; $env:TEST_OUT = "$logs\nvim-test.txt"; $env:TEST_LUA = Join-Path $PSScriptRoot "test.lua"
+$n = Start-Process $cli -PassThru -NoNewWindow -RedirectStandardOutput "$logs\nvim.out" -RedirectStandardError "$logs\nvim.err" `
+  -ArgumentList '--headless -c "lua dofile(vim.env.TEST_LUA)"'
+if (-not $n.WaitForExit(900000)) { Stop-Process $n -Force; Check $false "editor test finished in 15 minutes" }
+$r = @{}
+Get-Content $env:TEST_OUT -ErrorAction SilentlyContinue | ForEach-Object { $k, $v = $_ -split "=", 2; $r[$k] = $v }
+$r.GetEnumerator() | Sort-Object Name | ForEach-Object { Write-Host ("  {0} = {1}" -f $_.Name, $_.Value) }
+Check ($r.lua_ok -eq "true") "editor test ran without a Lua error"
+Check ($r.backend -eq "web") "PDF viewer: TexView Web"
+Check ($r.config -like "*tex vim*config*texvim") "config loaded from the install folder"
+Check ($r.templates_created -match '^(\d+)/\1$') "all templates created ($($r.templates_created))"
+Check ($r.placeholders_left -eq "0") "no placeholders left in new projects"
+Check ($r.vimtex_compile -eq "true") "VimTeX compiles a document in a folder with a space"
+Check ($r.http_page -eq "200") "viewer page served"
+Check ($r.http_pdf -like "200 *") "PDF served ($($r.http_pdf))"
+Check ($r.http_pdf_no_token -eq "403") "PDF refused without the token"
+Check ($r.http_pdfjs -eq "200") "PDF.js served"
+Check ($r.inverse -like '*"ok":true*' -and [int]$r.inverse_line -gt 1) "double-click in the PDF jumps to the source (line $($r.inverse_line))"
+Check ($r.forward -eq "ok") "forward search"
+if (Test-Path "$($env:TEST_OUT).health") { Get-Content "$($env:TEST_OUT).health" | Where-Object { $_ -match "OK|WARN|ERROR|^- " } }
+
+if ($Tex -ne "skip") {
+  Write-Host "== Every template compiles"
+  foreach ($t in Get-ChildItem $dir -Directory) {
+    Push-Location $t.FullName
+    & latexmk -r "$app\config\texvim\latexmkrc" -pdf -interaction=nonstopmode -halt-on-error -auxdir=.aux -emulate-aux-dir main.tex *> "$logs\template-$($t.Name).log"
+    Check ($LASTEXITCODE -eq 0) "template $($t.Name)"
+    Pop-Location
+  }
+}
+
+Write-Host "== Uninstall"
+Get-Process nvim, wezterm-gui -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+$un = Get-ChildItem "$app\unins*.exe" | Select-Object -First 1
+Start-Process $un.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+for ($i = 0; $i -lt 60 -and (Test-Path "$app\nvim"); $i++) { Start-Sleep 1 } # the uninstaller finishes from a copy of itself
+Check (-not (Test-Path "$app\nvim")) "uninstall removes the program"
+Check (-not (Test-Path "HKCU:\Software\Classes\texvim.tex")) "uninstall removes the .tex association"
+Check (-not ((Get-ItemProperty HKCU:\Environment).Path -like "*tex vim\bin*")) "uninstall removes the PATH entry"
+Check (-not (Test-Path "$env:LOCALAPPDATA\texvim-data\lazy")) "uninstall removes downloaded plugins"
+
+Write-Host ""
+if ($script:fail.Count) { Write-Host "$($script:fail.Count) check(s) failed:" -ForegroundColor Red; $script:fail | ForEach-Object { Write-Host "  - $_" }; exit 1 }
+Write-Host "All checks passed." -ForegroundColor Green

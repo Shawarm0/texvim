@@ -1,1 +1,4 @@
 spell/*.spl
+installer/build/
+installer/build-tmp/
+installer/Output/
