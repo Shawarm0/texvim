@@ -35,3 +35,5 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 require("texvim.templates")
 -- :TexUpdate, and (in the installed Windows app) a daily check for a new version
 require("texvim.update").setup()
+-- Deleting a folder in the explorer: first let go of it (Windows refuses to delete a folder in use)
+require("texvim.release").setup()
