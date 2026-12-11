@@ -18,8 +18,13 @@ return {
       -- Same spirit as Overleaf's build: nonstop, keep going past errors (-f) so a PDF is always produced
       options = {
         "-verbose", "-file-line-error", "-synctex=1", "-interaction=nonstopmode", "-f",
-        -- texvim's latexmkrc: real spaces in the PDF, so copy/search work in TexView
-        "-r", vim.fn.stdpath("config") .. "/latexmkrc",
+        -- texvim's latexmkrc: real spaces in the PDF, so copy/search work in TexView. VimTeX pastes
+        -- these options into a shell command as they are, so the path must be quoted (spaces in
+        -- e.g. C:/Users/First Last/...): double quotes for Windows' cmd, the shell's quoting elsewhere.
+        "-r", (function()
+          local rc = vim.fs.normalize(vim.fn.stdpath("config") .. "/latexmkrc")
+          return vim.fn.has("win32") == 1 and ('"' .. rc .. '"') or vim.fn.shellescape(rc)
+        end)(),
       },
     }
     -- Default engine is pdflatex; override per file with `%! TeX program = lualatex`
