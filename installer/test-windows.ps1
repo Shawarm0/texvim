@@ -99,6 +99,22 @@ if ($tl) {
   }
 }
 
+Write-Host "== Deleting a project folder that a leftover program is using"
+# like VimTeX's compiler after the texvim window was closed: running inside the folder, its parent gone
+$busy = Join-Path $dir "busy project"
+New-Item -ItemType Directory -Force $busy | Out-Null
+Set-Content (Join-Path $busy "main.tex") "x"
+Start-Process cmd.exe -WindowStyle Hidden -Wait -ArgumentList "/c start `"`" /b /d `"$busy`" powershell.exe -NoProfile -Command `"Start-Sleep 600 # vimtex_compiler_callback`""
+Start-Sleep 2
+$left = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*Start-Sleep 600 # vimtex_compiler_callback*" })
+Check ($left.Count -ge 1) "a leftover program is running in the folder"
+$env:BUSY = $busy
+& $cli --headless -c "lua local ok, err = require('snacks.explorer.actions').trash(vim.env.BUSY); vim.fn.writefile({ tostring(ok), tostring(err) }, vim.env.TEST_OUT .. '.del'); vim.cmd('qa!')" *> "$logs\delete.log"
+Get-Content "$($env:TEST_OUT).del" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+Check (-not (Test-Path $busy)) "the explorer deletes the folder (to the Recycle Bin)"
+$still = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*Start-Sleep 600 # vimtex_compiler_callback*" })
+Check ($still.Count -eq 0) "the leftover program was ended"
+
 Write-Host "== Uninstall"
 Get-Process nvim, wezterm-gui -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 $un = Get-ChildItem "$app\unins*.exe" | Select-Object -First 1

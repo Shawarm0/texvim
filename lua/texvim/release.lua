@@ -88,6 +88,48 @@ function M.release(path)
   end
 end
 
+--- Windows: end programs left behind by earlier texvim sessions. Closing the texvim window kills
+--- Neovim, but not what it started: VimTeX's continuous compiler (latexmk -pvc, perl, pdflatex)
+--- and the language servers keep running, inside the project folder, so it can never be deleted.
+--- Only programs whose parent is gone AND that are clearly texvim's are ended: VimTeX's
+--- compiler (its command line carries "vimtex_compiler_callback") or anything run from texvim's
+--- own data folder (the language servers Mason installed there).
+---@param on_done? fun(ended: string[])
+function M.end_leftovers(on_done)
+  if not is_win then return on_done and on_done({}) end
+  local data = vim.fs.normalize(vim.fn.stdpath("data")):gsub("/", "\\"):gsub("'", "''")
+  local script = ([[
+$all = @(Get-CimInstance Win32_Process)
+$alive = @{}; foreach ($p in $all) { $alive[[int]$p.ProcessId] = $true }
+foreach ($p in $all) {
+  if ($alive.ContainsKey([int]$p.ParentProcessId) -or [int]$p.ProcessId -eq $PID) { continue }
+  $cl = [string]$p.CommandLine; $exe = [string]$p.ExecutablePath
+  if ($cl -like '*vimtex_compiler_callback*' -or ($exe -ne '' -and $exe.StartsWith('%s', 'OrdinalIgnoreCase'))) {
+    & taskkill.exe /F /T /PID $p.ProcessId 2>&1 | Out-Null
+    "$($p.Name) $($p.ProcessId)"
+  }
+}]]):format(data)
+  local cmd = { "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script }
+  local function lines(r) return vim.tbl_filter(function(l) return l ~= "" end, vim.split(vim.trim(r.stdout or ""), "\r?\n")) end
+  if on_done then
+    vim.system(cmd, { text = true }, vim.schedule_wrap(function(r) on_done(lines(r)) end))
+  else
+    return lines(vim.system(cmd, { text = true }):wait(20000))
+  end
+end
+
+--- Windows: which file inside `path` can't be opened (in use), for a readable error.
+local function locked_file(path)
+  local win = vim.fs.normalize(path):gsub("/", "\\"):gsub("'", "''")
+  local script = ([[
+foreach ($f in Get-ChildItem -LiteralPath '%s' -Recurse -File -Force -ErrorAction SilentlyContinue) {
+  try { $s = [IO.File]::Open($f.FullName, 'Open', 'ReadWrite', 'None'); $s.Close() } catch { $f.FullName; break }
+}]]):format(win)
+  local r = vim.system({ "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script }, { text = true }):wait(20000)
+  local f = vim.trim(r.stdout or "")
+  return f ~= "" and f or nil
+end
+
 --- Make the Snacks explorer release a folder before deleting it.
 function M.setup()
   local ok, actions = pcall(require, "snacks.explorer.actions")
@@ -95,9 +137,23 @@ function M.setup()
   local trash = actions.trash
   actions.trash = function(path)
     pcall(M.release, path)
-    return trash(path)
+    if is_win then pcall(M.end_leftovers) end
+    local done, err = trash(path)
+    if done or not is_win then return done, err end
+    -- Windows: wait a moment for ended programs to let go, then try once more
+    vim.wait(1500)
+    done, err = trash(path)
+    if done then return done, err end
+    local f = vim.fn.isdirectory(path) == 1 and locked_file(path) or nil
+    local why = f and ("`" .. f .. "` is open in another program.")
+      or "A program is still using this folder (or a file in it)."
+    return false, why .. "\nClose other programs using it (File Explorer windows, PDF viewers, terminals in it) and try again.\n\n" .. tostring(err)
   end
   actions._texvim_release = true
+  -- leftovers from earlier sessions keep compiling in the background: end them at start-up
+  if is_win then
+    vim.defer_fn(function() M.end_leftovers(function() end) end, 3000)
+  end
 end
 
 return M
