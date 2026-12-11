@@ -149,12 +149,6 @@ version drawn by TexView. On Windows and Linux the picture is each template's `p
 
 Shortcut: `:TexNew resume my-cv` creates a project directly.
 
-**Coursework**
-
-| Template | What you get |
-|---|---|
-| `cvai-coursework` | CSC3831 Computer Vision & AI report (CIFAR-10), laid out to the 2026 brief: Parts A–C and References, each on a new page, with a warning in the problems list if a part goes over its page budget (1/1/2/1) or the report goes over 5 pages. The random seed is worked out from your student ID, `\takeaway{...}` adds the one-line takeaway every caption needs, and grey guide notes list what each task asks for (`\guidefalse` hides them). The reflections are left for you to write, as the brief requires |
-
 **Papers & reports**
 
 | Template | What you get |

@@ -8,7 +8,6 @@ M.dir = vim.fn.stdpath("config") .. "/templates"
 
 -- cat: picker category · pages: page(s) of preview.pdf shown while browsing (e.g. "1" or "1,2")
 M.list = {
-  { cat = "Course", name = "cvai-coursework", icon = "󰑴 ", pages = "1", desc = "CSC3831 CVAI report · Parts A–C, page budgets, seed from ID" },
   { cat = "Paper",  name = "article",        icon = "󰈙 ", pages = "1", desc = "Journal-style article · Palatino, bibliography, cross-refs" },
   { cat = "Paper",  name = "preprint",       icon = "󰈙 ", pages = "1", desc = "arXiv-style preprint · Cochineal + Source Sans, custom title" },
   { cat = "Paper",  name = "conference",     icon = "󰈙 ", pages = "1", desc = "IEEE conference paper · two columns, algorithm, plot" },
