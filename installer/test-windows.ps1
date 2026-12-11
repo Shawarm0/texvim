@@ -104,7 +104,9 @@ Write-Host "== Deleting a project folder that a leftover program is using"
 $busy = Join-Path $dir "busy project"
 New-Item -ItemType Directory -Force $busy | Out-Null
 Set-Content (Join-Path $busy "main.tex") "x"
-Start-Process cmd.exe -WindowStyle Hidden -Wait -ArgumentList "/c start `"`" /b /d `"$busy`" powershell.exe -NoProfile -Command `"Start-Sleep 600 # vimtex_compiler_callback`""
+# (-Wait would also wait for the program it starts: wait for the launcher only)
+$launcher = Start-Process cmd.exe -WindowStyle Hidden -PassThru -ArgumentList "/c start `"`" /b /d `"$busy`" powershell.exe -NoProfile -Command `"Start-Sleep 600 # vimtex_compiler_callback`""
+$launcher.WaitForExit(10000) | Out-Null
 Start-Sleep 2
 $left = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*Start-Sleep 600 # vimtex_compiler_callback*" })
 Check ($left.Count -ge 1) "a leftover program is running in the folder"
