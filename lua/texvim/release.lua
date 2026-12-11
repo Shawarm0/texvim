@@ -6,6 +6,19 @@ local M = {}
 
 local is_win = vim.fn.has("win32") == 1
 
+--- Every process started by this Neovim, children of children included.
+local function descendants()
+  local all, queue = {}, { vim.fn.getpid() }
+  while #queue > 0 do
+    local pid = table.remove(queue)
+    local ok, kids = pcall(vim.api.nvim_get_proc_children, pid)
+    for _, k in ipairs(ok and kids or {}) do
+      if not all[k] then all[k] = true; queue[#queue + 1] = k end
+    end
+  end
+  return all
+end
+
 local function norm(p)
   p = vim.fs.normalize(vim.fn.fnamemodify(p, ":p")):gsub("/$", "")
   return is_win and p:lower() or p
@@ -23,6 +36,14 @@ function M.release(path)
   end
 
   local busy = false
+  local before = is_win and descendants() or {}
+  -- the explorer's change watchers on folders inside it (an open watch locks a folder on Windows)
+  local okw, watch = pcall(require, "snacks.explorer.watch")
+  if okw and type(watch._watches) == "table" then
+    for p in pairs(vim.deepcopy(watch._watches)) do
+      if inside(p) then pcall(watch.stop, p) end
+    end
+  end
   -- VimTeX's compiler (latexmk -pvc) and the buffers of files in the folder
   local clients = {}
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
@@ -53,6 +74,18 @@ function M.release(path)
   end
   -- give the stopped processes a moment to exit and close their files
   if busy then vim.wait(is_win and 800 or 100) end
+  -- Windows: stopping a language server or latexmk ends the launcher (a .cmd shim, perl...) but
+  -- not the programs it started (texlab.exe, java.exe, pdflatex.exe), which keep the folder busy.
+  -- They are the ones that were ours before and now have no parent here: end them.
+  if is_win and busy then
+    local now = descendants()
+    for pid in pairs(before) do
+      if not now[pid] and vim.api.nvim_get_proc(pid) then
+        vim.system({ "taskkill", "/F", "/T", "/PID", tostring(pid) }):wait(3000)
+      end
+    end
+    vim.wait(300)
+  end
 end
 
 --- Make the Snacks explorer release a folder before deleting it.

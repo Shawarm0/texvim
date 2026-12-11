@@ -13,6 +13,8 @@
 \pgfplotsset{compat=1.18}
 \setbeamertemplate{frame footer}{@AUTHOR@ \quad·\quad Presentation Title}
 
+% the theme's "Appendix" bookmark uses \translate, which PDF bookmarks cannot contain
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
 \title{Presentation Title}
 \subtitle{A clean, modern Beamer template}
 \author{@AUTHOR@}

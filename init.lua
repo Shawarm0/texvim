@@ -38,9 +38,16 @@ local function add_tex_to_path()
 end
 add_tex_to_path()
 
--- Started from the texvim app on Windows (double-clicking a .tex file): work in the file's folder
-if vim.env.TEXVIM_APP and vim.fn.argc() > 0 then
-  local dir = vim.fn.fnamemodify(vim.fn.argv(0), ":p:h")
+-- Started from the texvim app on Windows: work in the opened file's folder (double-clicking a
+-- .tex file), or else in the projects folder (Documents\LaTeX; :TexProjectsFolder changes it)
+if vim.env.TEXVIM_APP then
+  local dir
+  if vim.fn.argc() > 0 then
+    dir = vim.fn.fnamemodify(vim.fn.argv(0), ":p:h")
+  else
+    dir = require("texvim.settings").projects_dir()
+    vim.fn.mkdir(dir, "p")
+  end
   if vim.fn.isdirectory(dir) == 1 then vim.fn.chdir(dir) end
 end
 

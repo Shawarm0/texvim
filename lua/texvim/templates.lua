@@ -48,14 +48,45 @@ function M.names()
   return vim.tbl_map(function(t) return t.name end, M.list)
 end
 
+local settings = require("texvim.settings")
+
+local function git_name()
+  local ok, name = pcall(vim.fn.system, { "git", "config", "user.name" })
+  if not ok or vim.v.shell_error ~= 0 then return "" end
+  return vim.trim(name)
+end
+
+--- The name put into new documents: your texvim setting (:TexAuthor), else "Your Name".
 local function author()
-  local name = vim.trim(vim.fn.system({ "git", "config", "user.name" }))
-  if vim.v.shell_error ~= 0 or name == "" then name = "Your Name" end
+  local name = settings.get("author")
+  if not name or vim.trim(name) == "" then name = "Your Name" end
   return name
 end
 
-local function fill(text)
-  local full = author()
+--- Ask for your name the first time you create a project (suggesting git's user.name).
+local function with_author(cb)
+  if settings.get("author") then return cb() end
+  vim.ui.input({ prompt = "Your name (goes into new documents; change it later with :TexAuthor): ", default = git_name() },
+    function(name)
+      if name == nil then return end -- cancelled
+      settings.set("author", vim.trim(name) ~= "" and vim.trim(name) or "Your Name")
+      cb()
+    end)
+end
+
+local function is_absolute(path)
+  return path:match("^[/~]") or path:match("^%a:[/\\]") or path:match("^[/\\][/\\]") or path:match("^%$")
+end
+
+--- A folder for a new project: absolute paths as given, names inside the projects folder.
+local function resolve(dest)
+  dest = vim.trim(dest)
+  if not is_absolute(dest) then dest = settings.projects_dir() .. "/" .. dest end
+  return vim.fs.normalize(vim.fn.fnamemodify(vim.fn.expand(dest), ":p")):gsub("/$", "")
+end
+
+local function fill(text, name)
+  local full = name or author()
   local first, last = full:match("^(.-)%s+(%S+)$")
   local initials = ((first or full):sub(1, 1) .. (last or ""):sub(1, 1)):upper()
   local subs = { AUTHOR = full, FIRSTNAME = first or full, LASTNAME = last or "", INITIALS = initials }
@@ -78,8 +109,9 @@ end
 
 --- Create a project from a template.
 ---@param name string template name
----@param dest string destination folder (created if missing; must be empty)
----@param opts? { open?: boolean }
+---@param dest string destination folder (created if missing; must be empty). A plain name or
+---  relative path goes inside the projects folder (:TexProjectsFolder).
+---@param opts? { open?: boolean, author?: string }
 function M.create(name, dest, opts)
   opts = opts or {}
   local tpl = get(name)
@@ -88,7 +120,7 @@ function M.create(name, dest, opts)
     return nil
   end
   local src = M.dir .. "/" .. name
-  dest = vim.fs.normalize(vim.fn.fnamemodify(vim.fn.expand(dest), ":p")):gsub("/$", "")
+  dest = resolve(dest)
   if vim.uv.fs_stat(dest) and vim.fn.empty(vim.fn.readdir(dest)) == 0 then
     vim.notify(dest .. " already exists and is not empty", vim.log.levels.ERROR)
     return nil
@@ -96,7 +128,7 @@ function M.create(name, dest, opts)
   for rel, kind in vim.fs.dir(src, { depth = 10 }) do
     if kind == "file" and rel ~= "preview.pdf" and rel ~= "preview.png" then
       local data = read(src .. "/" .. rel)
-      if rel:match("%.tex$") or rel:match("%.bib$") then data = fill(data) end
+      if rel:match("%.tex$") or rel:match("%.bib$") then data = fill(data, opts.author) end
       write(dest .. "/" .. rel, data)
     elseif kind == "directory" then
       vim.fn.mkdir(dest .. "/" .. rel, "p")
@@ -114,8 +146,17 @@ function M.create(name, dest, opts)
 end
 
 local function ask_folder(tpl)
-  vim.ui.input({ prompt = "Project folder: ", default = tpl.name, completion = "dir" }, function(folder)
-    if folder and vim.trim(folder) ~= "" then M.create(tpl.name, vim.trim(folder)) end
+  with_author(function()
+    local base = settings.projects_dir()
+    local name, n = tpl.name, 1
+    while vim.uv.fs_stat(base .. "/" .. name) do
+      n = n + 1
+      name = tpl.name .. "-" .. n
+    end
+    vim.ui.input({ prompt = "Project folder (in " .. vim.fn.fnamemodify(base, ":~") .. "): ", default = name, completion = "dir" },
+      function(folder)
+        if folder and vim.trim(folder) ~= "" then M.create(tpl.name, folder) end
+      end)
   end)
 end
 
@@ -395,7 +436,7 @@ vim.api.nvim_create_user_command("TexNew", function(cmd)
     return vim.notify("Unknown template: " .. template .. " (try: " .. table.concat(M.names(), ", ") .. ")",
       vim.log.levels.ERROR)
   end
-  if folder then M.create(template, folder) else ask_folder(get(template)) end
+  if folder then with_author(function() M.create(template, folder) end) else ask_folder(get(template)) end
 end, {
   nargs = "*",
   desc = "New LaTeX project from a template",
@@ -406,5 +447,29 @@ end, {
     return vim.fn.getcompletion(arglead, "dir")
   end,
 })
+
+--- :TexAuthor [name]        your name for new documents
+vim.api.nvim_create_user_command("TexAuthor", function(cmd)
+  local function save(name)
+    if not name or vim.trim(name) == "" then return end
+    settings.set("author", vim.trim(name))
+    vim.notify("New documents will use: " .. vim.trim(name), vim.log.levels.INFO, { title = "texvim" })
+  end
+  if cmd.args ~= "" then return save(cmd.args) end
+  vim.ui.input({ prompt = "Your name (for new documents): ", default = settings.get("author") or git_name() }, save)
+end, { nargs = "?", desc = "Set your name for new documents" })
+
+--- :TexProjectsFolder [path]   where new projects go
+vim.api.nvim_create_user_command("TexProjectsFolder", function(cmd)
+  local function save(dir)
+    if not dir or vim.trim(dir) == "" then return end
+    dir = vim.fs.normalize(vim.fn.fnamemodify(vim.fn.expand(vim.trim(dir)), ":p")):gsub("/$", "")
+    vim.fn.mkdir(dir, "p")
+    settings.set("projects_dir", dir)
+    vim.notify("New projects go in " .. vim.fn.fnamemodify(dir, ":~"), vim.log.levels.INFO, { title = "texvim" })
+  end
+  if cmd.args ~= "" then return save(cmd.args) end
+  vim.ui.input({ prompt = "Folder for new projects: ", default = settings.projects_dir(), completion = "dir" }, save)
+end, { nargs = "?", complete = "dir", desc = "Set the folder new projects go in" })
 
 return M

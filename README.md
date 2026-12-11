@@ -151,6 +151,15 @@ version drawn by TexView. On Windows and Linux the picture is each template's `p
 
 Shortcut: `:TexNew resume my-cv` creates a project directly.
 
+New projects go in your projects folder, `Documents/LaTeX` unless you change it. The folder name you type is created inside it; a full path (`C:\Work\paper`, `~/papers/x`) is used as it is. The first time, texvim asks for your name, which goes into new documents (author, signature, CV header).
+
+| Command | What it does |
+|---|---|
+| `:TexProjectsFolder` | Show or change the folder new projects go in |
+| `:TexAuthor` | Show or change your name for new documents |
+
+Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don't reset them. The Windows app also opens in the projects folder.
+
 **Papers & reports**
 
 | Template | What you get |
