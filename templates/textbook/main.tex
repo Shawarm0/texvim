@@ -7,13 +7,14 @@
 %   Questions     write each \answer straight under its \question. The answers are printed at the back.
 %   Chapters 3, 4 and 6 are laid out, with a \todo where the explanation from your lectures goes.
 \documentclass[11pt,a4paper,oneside,openany]{book}   % to print on both sides: twoside,openright
-\usepackage{textbook}
+\usepackage{textbook}                               % green with some amber. The other way round: \usepackage[amber]{textbook}
 
 % Compile only the chapter you are writing (much faster in a long book):
 % \includeonly{chapters/03-total-order}
 
 \begin{document}
 \frontmatter
+% \cover[network]{...} draws a group of machines in place of the messages
 \cover{Distributed Systems}{How separate machines work as one}{@AUTHOR@}
 \tableofcontents
 

@@ -141,7 +141,7 @@ one number for \emph{every} process, which says how many of that process's event
 \end{itemize}
 
 \diagram{\spacetime[clocks=vector]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
-  {The same events with vector times. The numbers are for $P$, $Q$ and $R$, in that order.}[fig:vector]
+  {The same events with vector times, in the order $P$, $Q$, $R$.}[fig:vector]
 
 Look at the event $f$ in \cref{fig:vector}. Its time $(2, 2, 2)$ says that it can have been influenced by two events of $P$, two of $Q$, and two of $R$, including $f$ itself.
 
@@ -164,7 +164,7 @@ concurrent''.}
   \item Clocks drift, and correcting them over a network always leaves an error.
   \item $a \before b$ means that $a$ could have influenced $b$. If neither could, they are concurrent.
   \item Lamport: add 1 for each event; on arrival, take the larger number and add 1.
-  \item Lamport times never contradict $\before$, but they can't show that events are concurrent. Vector times can.
+  \item Lamport times never contradict $\before$, but they can't show concurrency. Vector times can.
 \end{summary}
 
 \begin{practice}{Clocks}

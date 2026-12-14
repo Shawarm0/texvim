@@ -6,26 +6,29 @@
 % Questions:    practice, exam (write the \answer straight under each question)
 % At the back:  \revisionpages  \definitions  \solutions
 %
-% To change the colours, edit `accent` and `panel` below.
+% Colours: green, with amber for what needs care. \usepackage[amber]{textbook} swaps them.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesPackage{textbook}[2026/12/14 Textbook]
 
 % ═══ Type ═══════════════════════════════════════════════════════════════
 \RequirePackage[T1]{fontenc}
 \RequirePackage{amsmath,amsthm,mathtools}
-\DeclareFontShape{T1}{cmr}{c}{n}{<->ssub*cmr/m/n}{} % roboto asks for this while it loads
-\RequirePackage[condensed]{roboto}                  % headings
-\renewcommand{\seriesdefault}{m}                    % (roboto makes everything condensed, also the text)
-\RequirePackage{XCharter}                           % text
-\RequirePackage[scale=0.88]{sourcecodepro}          % code
+\RequirePackage{XCharter}                           % text and headings
+\RequirePackage[scale=0.88]{sourcecodepro}          % code and labels
+\RequirePackage[scaled=0.9]{helvet}                 % only for \textsf
 \RequirePackage[charter,vvarbb,scaled=1.05]{newtxmath}
 \RequirePackage{microtype}
 \RequirePackage[table]{xcolor}
 \definecolor{ink}{HTML}{1A1A1A}
-\definecolor{accent}{HTML}{D2451E}
-\definecolor{panel}{HTML}{F5F2EC}
 \definecolor{quiet}{HTML}{6A6A6A}
-\colorlet{bad}{accent}                              % in diagrams: crashes, lost messages, cycles
+\definecolor{night}{HTML}{17191F}                   % the cover, and behind code
+\definecolor{green}{HTML}{0B7A66}\definecolor{greenlight}{HTML}{4CC7AC}   % the light ones are for dark backgrounds
+\definecolor{amber}{HTML}{B45F06}\definecolor{amberlight}{HTML}{F2AE49}
+\newcommand{\tb@colours}[3]{\colorlet{accent}{#1}\colorlet{accentlight}{#1light}\colorlet{care}{#2}\colorlet{carelight}{#2light}\definecolor{panel}{HTML}{#3}}
+\tb@colours{green}{amber}{F3F6F4}
+\DeclareOption{green}{}\DeclareOption{amber}{\tb@colours{amber}{green}{F8F5EE}}
+\ProcessOptions\relax
+\colorlet{bad}{care}                                % in diagrams: crashes, lost messages, cycles
 \colorlet{good}{ink}
 \colorlet{dsclock}{accent}
 \AtBeginDocument{\color{ink}\abovedisplayskip9pt plus 2pt minus 2pt\belowdisplayskip\abovedisplayskip
@@ -38,26 +41,28 @@
 \RequirePackage[a4paper, hmargin=2.9cm, top=2.6cm, bottom=2.5cm, headheight=14pt, footskip=1.2cm]{geometry}
 \RequirePackage{enumitem,booktabs,array,graphicx,float,multicol}
 \setlist{itemsep=2.5pt, parsep=0pt, topsep=2pt, leftmargin=1.5em}
-\setlist[itemize,1]{label=\textcolor{accent}{\rule[0.28ex]{4pt}{4pt}}, leftmargin=1.2em}
-\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*}}
+\setlist[itemize,1]{label=\textcolor{accent}{\textendash}, leftmargin=1.2em}
+\setlist[enumerate,1]{label=\textcolor{accent}{\tb@mono\arabic*}}
 \graphicspath{{figs/}}
+\newcommand{\tb@mono}{\ttfamily\bfseries\small}
+\newcommand{\tb@label}[2][accent]{{\tb@mono\color{#1}#2}}   % the small labels: definition 2.1, remember
 \newcommand{\tb@need}[1]{\par\penalty\z@\ifdim\pagetotal>\z@\ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1\relax\newpage\fi\fi}
 
 % ═══ Headings ═══════════════════════════════════════════════════════════
 \RequirePackage{titlesec,titletoc}
 \setcounter{secnumdepth}{1}
-\newcommand{\tb@numeral}{\smash{\raisebox{-3.15cm}{\fontsize{135}{135}\selectfont\thechapter}}}
-\newsavebox{\tb@titlebox}
-\newcommand{\tb@title}[1]{\sbox\tb@titlebox{\color{ink}\parbox[t]{0.64\textwidth}{\raggedright\fontsize{32}{36}\selectfont#1\strut}}%
-  \edef\tb@gap{\ifdim\dp\tb@titlebox<2cm \the\dimexpr2.5cm-\dp\tb@titlebox\relax\else0.8cm\fi}% room for two lines, or more if needed
-  \leavevmode\usebox\tb@titlebox\par\nobreak\vskip\tb@gap{\color{ink}\hrule height 1.2pt}}
-\newcommand{\tb@plaintitle}[1]{{\fontsize{32}{36}\selectfont\color{ink}#1\strut\par}\nobreak\vskip10pt{\color{ink}\hrule height 1.2pt}}
-\titleformat{\chapter}[display]{\sffamily\bfseries}{\color{accent}\small CHAPTER \thechapter\hfill\tb@numeral}{6pt}{\tb@title}
-\titleformat{name=\chapter,numberless}[block]{\sffamily\bfseries}{}{0pt}{\tb@plaintitle}
-\titlespacing*{\chapter}{0pt}{6pt}{12pt}
+% a thin number, then the title in the text font. Titles of one and two lines take up the same room
+\newcommand{\tb@rule}{\par\nobreak\vskip13pt{\color{ink!35}\hrule height 0.5pt}}
+\newsavebox{\tb@numeral}
+\newcommand{\tb@title}[1]{\sbox\tb@numeral{\hskip-0.2cm\color{accent}\fontfamily{SourceCodePro-TLF}\fontseries{el}\fontsize{92}{92}\selectfont\thechapter\hskip0.55cm}%
+  \leavevmode\rule{0pt}{2.45cm}\usebox\tb@numeral\parbox[b]{\dimexpr\linewidth-\wd\tb@numeral}{\raggedright\bfseries\fontsize{31}{36}\selectfont\color{ink}#1\strut}\tb@rule}
+\newcommand{\tb@plaintitle}[1]{{\raggedright\bfseries\fontsize{31}{36}\selectfont\color{ink}#1\strut\par}\tb@rule}
+\titleformat{\chapter}[block]{}{}{0pt}{\tb@title}
+\titleformat{name=\chapter,numberless}[block]{}{}{0pt}{\tb@plaintitle}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
 \titlespacing*{name=\chapter,numberless}{0pt}{0pt}{4pt}
-\titleformat{\section}[hang]{\sffamily\bfseries\fontsize{17}{20}\selectfont\raggedright}{\color{accent}\thesection}{0.55em}{}
-\titleformat{\subsection}[hang]{\sffamily\bfseries\large\color{accent}\raggedright}{}{0pt}{}
+\titleformat{\section}[hang]{\bfseries\fontsize{16}{20}\selectfont\raggedright}{\color{accent}\ttfamily\thesection}{0.5em}{}
+\titleformat{\subsection}[hang]{\bfseries\itshape\large\raggedright}{}{0pt}{}
 \titlespacing*{\section}{0pt}{22pt plus 5pt minus 2pt}{4pt}
 \titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 1pt}{1pt}
 \newcommand{\sectionbreak}{\if@nobreak\else\tb@need{7\baselineskip}\fi}
@@ -68,9 +73,10 @@
 \newcommand{\tb@chaptertitle}{}\newcommand{\tb@book}{}
 \renewcommand{\chaptermark}[1]{\gdef\tb@chaptertitle{#1}\markboth{#1}{#1}}
 \renewcommand{\sectionmark}[1]{}
-\newcommand{\tb@bar}{\enspace\textcolor{accent}{\rule[-0.5ex]{0.8pt}{2.2ex}}\enspace}
-\fancyfoot[RO]{\sffamily\small\rightmark\tb@bar\textbf{\thepage}}
-\if@twoside\fancyfoot[LE]{\sffamily\small\textbf{\thepage}\tb@bar\tb@book}\fi
+\newcommand{\tb@foot}[1]{{\ttfamily\footnotesize\color{quiet}#1}}
+\newcommand{\tb@page}{{\ttfamily\footnotesize\bfseries\color{accent}\thepage}}
+\fancyfoot[RO]{\tb@foot{\rightmark}\hskip1em\tb@page}
+\if@twoside\fancyfoot[LE]{\tb@page\hskip1em\tb@foot{\tb@book}}\fi
 \fancypagestyle{plain}{}
 
 \RequirePackage[hidelinks,bookmarksnumbered]{hyperref}
@@ -81,38 +87,56 @@
   \enlargethispage{\baselineskip}\begingroup\parskip\z@\@starttoc{toc}\endgroup}
 \newcommand{\tb@tocgap}[1]{\par\addvspace{#1}}
 \newcommand{\tb@toclabel}[1]{\llap{\hbox to 1.5cm{#1\hfil}}}
-\titlecontents{chapter}[1.5cm]{\tb@tocgap{10pt plus 5pt}\sffamily\bfseries\Large}
-  {\tb@toclabel{\color{accent}\thecontentslabel}}{\hskip-1.5cm}{\hfill\contentspage}[\vspace{2pt}]
+\titlecontents{chapter}[1.5cm]{\tb@tocgap{10pt plus 6pt}\bfseries\large}
+  {\tb@toclabel{\color{accent}\ttfamily\thecontentslabel}}{\hskip-1.5cm}{\hfill\contentspage}[\vspace{2pt}]
 \titlecontents{section}[1.5cm]{\tb@tocgap{1.5pt plus 1pt}\normalsize}
-  {\tb@toclabel{\color{quiet}\thecontentslabel}}{}{\hfill\contentspage}
+  {\tb@toclabel{\color{quiet}\ttfamily\small\thecontentslabel}}{}{\hfill\contentspage}
 
 % ═══ Explaining ═════════════════════════════════════════════════════════
 \RequirePackage[most]{tcolorbox}
-\newcommand{\intro}[1]{{\large #1\par}}             % the first paragraph of a chapter
-\newcommand{\lecture}[1]{\par\nobreak{\sffamily\small\color{quiet}#1\par}\nobreak}   % where this comes from
+\RequirePackage{lettrine}
+\ExplSyntaxOn
+\regex_const:Nn \c__tb_dropcap_regex { \A \s* ([A-Za-z]) (\S*) \s+ (.*) \Z }
+\seq_new:N \l__tb_intro_seq
+% the first paragraph of a chapter, with a large first letter if it starts with a word
+\NewDocumentCommand{\intro}{ m }
+  {
+    \regex_extract_once:NnNTF \c__tb_dropcap_regex {#1} \l__tb_intro_seq
+      {
+        \exp_args:Nee \__tb_dropcap:nn
+          { \seq_item:Nn \l__tb_intro_seq { 2 } } { \seq_item:Nn \l__tb_intro_seq { 3 } }
+        \seq_item:Nn \l__tb_intro_seq { 4 } \par
+        \int_compare:nNnT { \prevgraf } < { 3 } { \skip_vertical:n { \baselineskip * ( 3 - \prevgraf ) } } % room for the letter
+      }
+      { { \large #1 \par } }
+    \vskip 4pt \relax
+  }
+\cs_new_protected:Npn \__tb_dropcap:nn #1#2 { \lettrine[lines=3, findent=4pt, nindent=0pt] { \color{accent} #1 } {#2} ~ }
+\ExplSyntaxOff
+\newcommand{\lecture}[1]{\par\nobreak{\ttfamily\footnotesize\color{quiet}#1\par}\nobreak}   % where this comes from
 \tcbset{tb/.style={enhanced, sharp corners, boxrule=0pt, boxsep=0pt, parbox=false, before skip=12pt plus 2pt, after skip=12pt plus 2pt}}
-\newtcolorbox{tb@aside}{tb, breakable, frame hidden, colback=white, borderline west={2pt}{0pt}{accent}, left=12pt, right=0pt, top=2pt, bottom=2pt}
-\newcommand{\aside}[2]{\begin{tb@aside}{\sffamily\bfseries\color{accent}#1}\enspace #2\end{tb@aside}}
-\newcommand{\note}[1]{\aside{Note}{#1}}
-\newcommand{\mistake}[1]{\aside{A common mistake}{#1}}
-\newcommand{\examtip}[1]{\aside{In the exam}{#1}}
-\newcommand{\todo}[1]{\par{\color{quiet}{\sffamily\bfseries To write}\enspace #1\par}}
+\newtcolorbox{tb@aside}{tb, breakable, frame hidden, colback=white, borderline west={2pt}{0pt}{care}, left=12pt, right=0pt, top=2pt, bottom=2pt}
+\newcommand{\note}[1]{\par\addvspace{4pt}\tb@label{note}\enspace #1\par\addvspace{4pt}}
+\newcommand{\aside}[2]{\begin{tb@aside}\tb@label[care]{#1}\enspace #2\end{tb@aside}}
+\newcommand{\mistake}[1]{\aside{a common mistake}{#1}}
+\newcommand{\examtip}[1]{\aside{in the exam}{#1}}
+\newcommand{\todo}[1]{\par{\color{quiet}\tb@label[care]{to write}\enspace #1\par}}
 
-% numbered boxes: the number is in a solid cell on the left of a definition
+% numbered boxes
 \newcounter{tbdefinition}[chapter]\renewcommand{\thetbdefinition}{\thechapter.\arabic{tbdefinition}}
 \newcounter{tbexample}[chapter]\renewcommand{\thetbexample}{\thechapter.\arabic{tbexample}}
 \crefname{tbdefinition}{Definition}{Definitions}\crefname{tbexample}{Example}{Examples}
-\newtcolorbox{tb@definition}{tb, frame hidden, colback=panel, left=2.75cm, right=13pt, top=10pt, bottom=11pt,
-  overlay={\fill[accent] (frame.north west) rectangle ([xshift=2.25cm]frame.south west);
-    \node[white, align=center, font=\sffamily\bfseries] at ([xshift=1.125cm]frame.west) {\small Definition\\[1pt]\Large\thetbdefinition};}}
-\newtcolorbox{tb@example}[1]{tb, breakable, enlargepage flexible=2\baselineskip, boxrule=0.6pt, colframe=accent!55, colback=white, left=13pt, right=13pt, top=9pt, bottom=10pt,
-  before upper={{\sffamily\bfseries\color{accent}Example \thetbexample}\enspace{\sffamily\bfseries #1}\par\nobreak}}
+\newtcolorbox{tb@definition}{tb, frame hidden, colback=white, borderline west={2.2pt}{0pt}{accent}, left=14pt, right=4pt, top=3pt, bottom=4pt}
+\newtcolorbox{tb@example}[1]{tb, breakable, enlargepage flexible=1.2\baselineskip, frame hidden, colback=panel, left=14pt, right=14pt, top=10pt, bottom=11pt,
+  before upper={\tb@label{example \thetbexample}\hskip0.7em{\bfseries #1}\par\nobreak}}
 \newenvironment{example}[2][]{\refstepcounter{tbexample}\if\relax\detokenize{#1}\relax\else\label{#1}\fi\begin{tb@example}{#2}}{\end{tb@example}}
 
 % ═══ Figures and code ═══════════════════════════════════════════════════
 \RequirePackage{caption}
 \DeclareCaptionFont{tbaccent}{\color{accent}}
-\captionsetup{font={sf,small}, labelfont={bf,tbaccent}, labelsep=quad, justification=raggedright, singlelinecheck=false, skip=8pt}
+\DeclareCaptionFont{tbmono}{\tb@mono}\DeclareCaptionFont{tbnight}{\color{white!92!night}}
+\renewcommand{\figurename}{figure}\renewcommand{\tablename}{table}
+\captionsetup{font={small}, labelfont={tbmono,tbaccent}, labelsep=quad, justification=raggedright, singlelinecheck=false, skip=8pt}
 \floatplacement{figure}{H}\floatplacement{table}{H}
 \setlength{\intextsep}{12pt plus 2pt}
 \AddToHook{env/table/after}{\tb@afterfloat}
@@ -130,38 +154,39 @@
 \NewDocumentCommand{\image}{ O{\linewidth} m m o }{\begin{tb@figure}{\centering\tb@image{#1}{#2}\par}\caption{#3}\IfValueT{#4}{\label{#4}}\end{tb@figure}}
 \newcommand{\tb@image}[2]{\let\tb@found\@empty
   \@for\tb@ext:=,.pdf,.png,.jpg,.jpeg\do{\ifx\tb@found\@empty\IfFileExists{figs/#2\tb@ext}{\let\tb@found=1}{}\fi}%
-  \ifx\tb@found\@empty\fcolorbox{quiet!60}{white}{\parbox[c][0.4\dimexpr#1\relax][c]{\dimexpr#1-2\fboxsep-2\fboxrule}{\centering\sffamily\small\color{quiet}figs/\detokenize{#2}}}%
+  \ifx\tb@found\@empty\fcolorbox{quiet!60}{white}{\parbox[c][0.4\dimexpr#1\relax][c]{\dimexpr#1-2\fboxsep-2\fboxrule}{\centering\ttfamily\small\color{quiet}figs/\detokenize{#2}}}%
   \else\includegraphics[width=#1]{#2}\fi}
 % \beside[0.5]{left}{right}: the number is the share of the left one
 \newcommand{\beside}[3][0.5]{\par\addvspace{6pt}\noindent\begin{minipage}[c]{\dimexpr#1\linewidth-0.3cm}\parskip6pt #2\end{minipage}\hfill
   \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-0.3cm}\parskip6pt #3\end{minipage}\par\addvspace{6pt}}
 
 % \step{1}: the number of a step. In code, write <1>. \begin{steps} \item ... explains them.
-\newcommand{\step}[1]{\raisebox{0.1ex}{\tikz[baseline=(n.base)]\node[circle, fill=accent, text=white, font=\sffamily\scriptsize\bfseries, inner sep=0pt, minimum size=10.5pt](n){#1};}}
+\newcommand{\step}[1]{\raisebox{0.1ex}{\tikz[baseline=(n.base)]\node[circle, draw=tbstep, text=tbstep, line width=0.7pt, font=\ttfamily\scriptsize\bfseries, inner sep=0pt, minimum size=11pt](n){#1};}}
+\colorlet{tbstep}{accent}
 \newlist{steps}{enumerate}{1}
 \setlist[steps]{label=\protect\step{\arabic*}, leftmargin=1.8em, labelsep=0.6em, itemsep=2.5pt, topsep=4pt}
 \tcbuselibrary{listings}
-\newcommand{\tb@codestep}[1]{\smash{\step{#1}}}
-\lstdefinestyle{textbook}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces, showstringspaces=false, breaklines, tabsize=4,
-  keywordstyle=\bfseries, keywordstyle=[2]{}, commentstyle=\color{quiet}, aboveskip=0pt, belowskip=0pt, language=Python,
+\newcommand{\tb@codestep}[1]{\smash{\colorlet{tbstep}{accentlight}\step{#1}}}
+\lstdefinestyle{textbook}{basicstyle=\ttfamily\small\color{white!92!night}, columns=fullflexible, keepspaces, showstringspaces=false, breaklines, tabsize=4,
+  keywordstyle=\bfseries\color{carelight}, keywordstyle=[2]{}, commentstyle=\color{white!58!night}, stringstyle=\color{accentlight}, aboveskip=0pt, belowskip=0pt, language=Python,
   literate={<1>}{{\tb@codestep{1}}}3 {<2>}{{\tb@codestep{2}}}3 {<3>}{{\tb@codestep{3}}}3 {<4>}{{\tb@codestep{4}}}3 {<5>}{{\tb@codestep{5}}}3
     {<6>}{{\tb@codestep{6}}}3 {<7>}{{\tb@codestep{7}}}3 {<8>}{{\tb@codestep{8}}}3 {<9>}{{\tb@codestep{9}}}3}
 % \begin{code}[language=Java, ...]{caption}: a numbered figure; {} = no caption
-\newtcblisting{code}[2][]{tb, breakable, lines before break=16, frame hidden, colback=panel, left=14pt, right=14pt, top=10pt, bottom=11pt, listing only, before upper=,
+\newtcblisting{code}[2][]{tb, breakable, lines before break=16, frame hidden, colback=night, coltext=white!92!night, left=14pt, right=14pt, top=11pt, bottom=11pt, listing only, before upper=,
   listing options={style=textbook, #1}, after upper={\tb@codecaption{#2}}}
-\newcommand{\tb@codecaption}[1]{\if\relax\detokenize{#1}\relax\else\par\captionsetup{hypcap=false}\captionof{figure}{#1}\fi}
+\newcommand{\tb@codecaption}[1]{\if\relax\detokenize{#1}\relax\else\par\colorlet{accent}{accentlight}\captionsetup{hypcap=false, textfont=tbnight}\captionof{figure}{#1}\fi}
 
 % ═══ Questions ══════════════════════════════════════════════════════════
 \newcounter{tbquestion}[chapter]\renewcommand{\thetbquestion}{\thechapter.\arabic{tbquestion}}
 \newcounter{tbexam}
 \crefname{tbquestion}{question}{questions}\crefname{tbexam}{Question}{Questions}
-\newcommand{\tb@markright}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil{\sffamily\small[#1]}{\parfillskip\z@\finalhyphendemerits\z@\par}}
+\newcommand{\tb@markright}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil{\ttfamily\small\color{quiet}[#1]}{\parfillskip\z@\finalhyphendemerits\z@\par}}
 \newenvironment{tb@item}[2]{\list{}{\leftmargin#1\labelwidth#1\labelsep\z@\topsep\z@\partopsep\z@\parsep3pt\itemsep\z@\listparindent\z@}%
   \item[\hbox to #1{#2\hss}]\labelsep0.5em\relax}{\endlist}
-\newtcolorbox{tb@exam}[2]{tb, breakable, enlargepage flexible=2.5\baselineskip, lines before break=12, boxrule=0.8pt, colframe=accent, colback=white, left=13pt, right=13pt, top=9pt, bottom=10pt,
-  toptitle=5pt, bottomtitle=5pt, colbacktitle=white, coltitle=ink, titlerule=0pt, lefttitle=0pt, righttitle=13pt,
-  title={\setlength{\fboxsep}{0pt}\colorbox{accent}{\rule[-7pt]{0pt}{21pt}\hskip13pt{\sffamily\bfseries\color{white}#1}\hskip13pt}\hfill{\sffamily\bfseries\small\color{accent}#2}},
-  toptitle=0pt}
+\newtcolorbox{tb@exam}[3]{tb, breakable, enlargepage flexible=1.2\baselineskip, lines before break=12, boxrule=0.6pt, colframe=accent, colback=white, left=14pt, right=14pt, top=14pt, bottom=10pt, before skip=20pt plus 2pt,
+  attach boxed title to top left={xshift=11pt, yshift*=-\tcboxedtitleheight/2}, coltitle=white,
+  boxed title style={sharp corners, boxrule=0pt, boxsep=0pt, colframe=accent, colback=accent, left=6pt, right=6pt, top=3pt, bottom=3pt},
+  title={\tb@mono #1}, before upper={{\bfseries #2}\hfill\tb@label{#3}\par\nobreak}}
 
 % \blank{answer}: an empty box in a question, the answer in its solution
 \newif\iftb@blank
@@ -169,7 +194,7 @@
     \begingroup\setbox\z@\hbox{#2}\@tempdima\wd\z@\advance\@tempdima8pt\ifdim\@tempdima<#1\@tempdima#1\fi
     \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\raisebox{-3pt}{\fcolorbox{ink}{white}{\rule{\z@}{12pt}\hskip\@tempdima}}\endgroup
   \else{\color{accent}\underline{#2}}\fi}
-\newcommand{\marksfor}[1]{\unskip~{\sffamily\small\color{accent}[#1]}}   % in an answer: what a mark is for
+\newcommand{\marksfor}[1]{\unskip~{\ttfamily\small\color{accent}[#1]}}   % in an answer: what a mark is for
 
 \ExplSyntaxOn
 \tl_new:N \g__tb_solutions_tl
@@ -195,7 +220,7 @@
   {
     \refstepcounter{tbdefinition}
     \tl_if_blank:nF {#1} { \label{#1} }
-    \begin{tb@definition}{\sffamily\bfseries\large #2}\par\nobreak\vskip-2pt #3\end{tb@definition}
+    \begin{tb@definition}\tb@label{definition~\thetbdefinition}\hskip0.7em{\bfseries #2}\par\nobreak #3\end{tb@definition}
     \seq_gput_right:Ne \g__tb_definitions_seq { { \exp_not:n {#2} } { \exp_not:n {#3} } { \thetbdefinition } { \arabic{page} } }
   }
   { }
@@ -210,7 +235,8 @@
 \cs_new_protected:Npn \__tb_definition:nnnn #1#2#3#4
   {
     \tb@need{3\baselineskip}\addvspace{9pt}
-    \begin{tb@item}{4.6cm}{\smash{\parbox[t]{4.2cm}{\raggedright{\sffamily\bfseries #1}\\{\sffamily\small\color{quiet}Definition~#3}}}}\small #2\par\end{tb@item}
+    \noindent\parbox[t]{4.2cm}{\raggedright\small{\bfseries\normalsize #1}\\{\ttfamily\footnotesize\color{quiet}definition~#3}}\hfill
+    \begin{minipage}[t]{\dimexpr\linewidth-4.6cm}\parskip3pt\small #2\end{minipage}\par
   }
 
 % \keyidea{...} in large type, and \begin{summary} \item ... \end{summary} at the end of a chapter. \revisionpages prints both again
@@ -225,7 +251,7 @@
   }
 \NewDocumentCommand{\keyidea}{ +m }
   {
-    \par\addvspace{10pt}{\leftskip0.9cm\rightskip0pt plus 5cm\parfillskip0pt plus 0.55\linewidth\hyphenpenalty\@M\sffamily\fontsize{14.5}{19.5}\selectfont\color{accent}\noindent #1\par}\addvspace{9pt}
+    \tb@need{4\baselineskip}\addvspace{16pt}{\color{care}\hrule width 1.1cm height 1.6pt}\nobreak\vskip5pt{\rightskip0pt plus 5cm\parfillskip0pt plus 0.55\linewidth\hyphenpenalty\@M\itshape\fontsize{14.5}{20}\selectfont\color{accent}\noindent #1\par}\addvspace{11pt}
     \__tb_revise:n { \tb@revisionidea{#1} }
   }
 \NewDocumentEnvironment{summary}{ +b }
@@ -332,7 +358,8 @@
     \use:e
       {
         \exp_not:N \begin{tb@exam}
-          { \exp_not:N \tb@link{q}{s}{Q\thetbexam}{Question~\thetbexam}:~\exp_not:n {#2} }
+          { \exp_not:N \tb@link{q}{s}{Q\thetbexam}{question~\thetbexam} }
+          { \exp_not:n {#2} }
           { \int_compare:nNnF { \l__tb_total_int } = { 0 }
               { \int_use:N \l__tb_total_int \c_space_tl mark \int_compare:nNnF { \l__tb_total_int } = { 1 } { s } } }
       }
@@ -349,19 +376,19 @@
   }
 \ExplSyntaxOff
 
-\newtcolorbox{tb@summary}{tb, breakable, enlargepage flexible=2.5\baselineskip, frame hidden, colback=panel, left=14pt, right=14pt, top=11pt, bottom=12pt, before skip=20pt plus 4pt,
-  before upper={{\sffamily\bfseries\large Remember}\par\nobreak\vskip-3pt}}
+\newtcolorbox{tb@summary}{tb, breakable, enlargepage flexible=1.2\baselineskip, frame hidden, colback=white, borderline north={0.5pt}{0pt}{ink!45}, borderline south={0.5pt}{0pt}{ink!45}, left=0pt, right=0pt, top=11pt, bottom=12pt, before skip=20pt plus 4pt,
+  before upper={\tb@label{remember}\par\nobreak\vskip-7pt}}
 % tb@link{here}{there}{id}{text}: questions and solutions link to each other
-\newcommand{\tb@link}[4]{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{tb#1.#3}{}}\hyperlink{tb#2.#3}{\sffamily\bfseries\iftb@inexam\else\color{accent}\fi#4}}
+\newcommand{\tb@link}[4]{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{tb#1.#3}{}}\hyperlink{tb#2.#3}{\tb@mono\iftb@inexam\else\color{accent}\fi#4}}
 \newif\iftb@inexam \AddToHook{env/tb@exam/begin}{\tb@inexamtrue}
 \newif\iftb@firstheading
-\newcommand{\tb@backheading}[2]{\par\iftb@firstheading\else\addvspace{20pt}\fi\tb@firstheadingfalse\tb@need{12\baselineskip}{\sffamily\bfseries\Large{\color{accent}#1}\hskip0.55em #2\par}\nobreak}
+\newcommand{\tb@backheading}[2]{\par\iftb@firstheading\else\addvspace{20pt}\fi\tb@firstheadingfalse\tb@need{12\baselineskip}{\bfseries\Large{\color{accent}\ttfamily#1}\hskip0.5em #2\par}\nobreak}
 \newcommand{\tb@revisionchapter}[2]{\tb@backheading{#1}{#2}}
-\newcommand{\tb@revisionidea}[1]{\par\addvspace{3pt}{\sffamily\large\color{accent}\raggedright #1\par}\nobreak}
+\newcommand{\tb@revisionidea}[1]{\par\addvspace{3pt}{\itshape\large\color{accent}\raggedright #1\par}\nobreak}
 \newif\iftb@first
 \newcommand{\tb@solutionchapter}[2]{\tb@backheading{#1}{#2}\tb@firsttrue}
 \newcommand{\tb@solutionset}[2]{\par\iftb@first\nobreak\vskip3pt\else\addvspace{11pt}\tb@need{5\baselineskip}\fi\tb@firstfalse
-  {\sffamily\bfseries\normalsize #1\par}\nobreak\vskip1pt #2}
+  {\bfseries\normalsize #1\par}\nobreak\vskip1pt #2}
 \newcommand{\tb@waiting}{} % the number of a question whose answers are all in its parts
 \newcommand{\tb@solutionlink}[1]{\tb@link{s}{q}{#1}{#1}}
 \newcommand{\tb@solution}[3]{\par\addvspace{4pt}%
@@ -375,23 +402,33 @@
 \newcommand{\concurrent}{\mathrel{\|}}                % concurrent, in maths
 
 % ═══ Cover ══════════════════════════════════════════════════════════════
-% \cover{Title}{Subtitle}{Author}
-\newcommand{\cover}[3]{\hypersetup{pdftitle={#1}, pdfauthor={#3}}\gdef\tb@book{#1}\thispagestyle{empty}%
+% \cover{Title}{Subtitle}{Author}: messages between four processes. \cover[network]{...}: a group of machines
+\newcommand{\cover}[4][messages]{\hypersetup{pdftitle={#2}, pdfauthor={#4}}\gdef\tb@book{#2}\thispagestyle{empty}%
   \begin{tikzpicture}[remember picture, overlay, line width=1.6pt, white]
     \begin{scope}[shift={(current page.north west)}]
-      \fill[accent] (0,0) rectangle (21,-29.7);
+      \fill[night] (0,0) rectangle (21,-29.7);
       \node[anchor=north west, inner sep=0, text width=17cm, align=flush left] at (2.2,-2.4)
-        {{\sffamily\bfseries\fontsize{66}{66}\selectfont #1\par}\vspace{20pt}{\sffamily\fontsize{18}{22}\selectfont #2\par}};
-      % a group of machines: one has crashed, and the messages to it are lost
-      \coordinate (a) at (3.6,-15.6); \coordinate (b) at (9.4,-13.9); \coordinate (c) at (16.9,-15.2);
-      \coordinate (d) at (6.4,-20.3); \coordinate (e) at (12.6,-18.9); \coordinate (f) at (18.6,-20.9);
-      \coordinate (g) at (10.2,-24.4); \coordinate (h) at (16,-25.2);
-      \draw (a)--(b) (b)--(c) (a)--(d) (b)--(d) (b)--(e) (c)--(e) (c)--(f) (d)--(g) (e)--(g) (e)--(f) (d)--(e) (-1,-17.6)--(a) (c)--(22,-13.4) (-1,-23.2)--(d) (g)--(8.6,-31);
-      \draw[dash pattern=on 5pt off 6pt] (g)--(h) (e)--(h) (f)--(h);
-      \foreach \n/\r in {a/0.5, b/0.36, c/0.62, d/0.66, e/0.95, f/0.42, g/0.5} \fill (\n) circle[radius=\r];
-      \filldraw[fill=accent] (h) circle[radius=0.62];
-      \draw[line width=3pt, line cap=round] (h) ++(-0.24,-0.24) -- ++(0.48,0.48) ++(-0.48,0) -- ++(0.48,-0.48);
-      \node[anchor=base west, inner sep=0, font=\sffamily\bfseries\Large] at (2.2,-27.4) {#3};
+        {{\bfseries\fontsize{60}{66}\selectfont #2\par}\vspace{16pt}{\ttfamily\fontsize{15}{20}\selectfont\color{carelight}#3\par}};
+      \csname tb@cover@#1\endcsname
+      \node[anchor=base west, inner sep=0, font=\ttfamily\bfseries\large] at (2.2,-27.4) {#4};
     \end{scope}
   \end{tikzpicture}\clearpage}
+\newcommand{\tb@cover@messages}{% one message is lost
+  \foreach \y in {-12.8,-16.2,-19.6,-23} \draw[white!40!night, line width=1pt] (-1,\y)--(22,\y);
+  \foreach \a/\b/\c/\d in {2.4/-12.8/4.9/-16.2, 6.4/-16.2/9/-19.6, 4.2/-23/6.9/-19.6, 10.6/-19.6/13/-12.8, 12.9/-16.2/15.1/-23, 16.6/-23/19/-19.6}
+    {\draw[accentlight, line width=2.4pt, -{Stealth[length=13pt,width=11pt]}, shorten >=0.31cm] (\a,\b)--(\c,\d);
+     \fill[accentlight] (\a,\b) circle[radius=0.28]; \filldraw[draw=accentlight, fill=night, line width=2.4pt] (\c,\d) circle[radius=0.28];}
+  \fill[carelight] (15.6,-12.8) circle[radius=0.28];
+  \draw[carelight, line width=2.4pt, dash pattern=on 6pt off 5pt] (15.6,-12.8)--(17.05,-14.97);
+  \tb@cross{17.3,-15.35}}
+\newcommand{\tb@cover@network}{% one machine has crashed, and the messages to it are lost
+  \coordinate (a) at (3.6,-15.6); \coordinate (b) at (9.4,-13.9); \coordinate (c) at (16.9,-15.2);
+  \coordinate (d) at (6.4,-20.3); \coordinate (e) at (12.6,-18.9); \coordinate (f) at (18.6,-20.9);
+  \coordinate (g) at (10.2,-24.4); \coordinate (h) at (16,-25.2);
+  \draw[accentlight] (a)--(b) (b)--(c) (a)--(d) (b)--(d) (b)--(e) (c)--(e) (c)--(f) (d)--(g) (e)--(g) (e)--(f) (d)--(e) (-1,-17.6)--(a) (c)--(22,-13.4) (-1,-23.2)--(d) (g)--(8.6,-31);
+  \draw[carelight, dash pattern=on 5pt off 6pt] (g)--(h) (e)--(h) (f)--(h);
+  \foreach \n/\r in {a/0.5, b/0.36, c/0.62, d/0.66, e/0.95, f/0.42, g/0.5} \fill[accentlight] (\n) circle[radius=\r];
+  \filldraw[draw=carelight, fill=night] (h) circle[radius=0.62];
+  \tb@cross{16,-25.2}}
+\newcommand{\tb@cross}[1]{\draw[carelight, line width=3pt, line cap=round] (#1) ++(-0.24,-0.24) -- ++(0.48,0.48) ++(-0.48,0) -- ++(0.48,-0.48);}
 \endinput
