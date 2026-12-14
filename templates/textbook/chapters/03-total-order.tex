@@ -1,0 +1,44 @@
+%! TeX root = ../main.tex
+\chapter{Everyone in the same order}
+\label{ch:order}
+
+\intro{Several copies of the same data stay equal if each copy makes the same changes in the same order. This chapter is about getting
+every machine to agree on that order.}
+
+\section{Why order matters}
+
+\todo{An example with two copies of a bank account. One client adds 100 and another adds 1\,\% interest at the same moment. What does each copy hold if it applies
+them in a different order?}
+
+\diagram{\spacetime{A, B, C, D}{A sends x, also D sends y, B gets x, C gets y, B gets y, C gets x}}
+  {$B$ applies $x$ and then $y$. $C$ applies $y$ and then $x$.}[fig:disagree]
+
+\begin{definition}{Total order}
+  Messages are delivered in \emph{total order} if every process that delivers two messages delivers them in the same order.
+\end{definition}
+
+\todo{How does this differ from the order in which the messages were sent? From happened before (\cref{def:before})? Compare total, causal and FIFO order.}
+
+\section{One process decides}
+
+\todo{The sequencer: who sends what to whom, and when may a message be delivered? Draw it with \texttt{\textbackslash spacetime}.}
+
+\todo{What happens when the sequencer crashes, and when it is busy?}
+
+\section{Everyone decides together}
+
+\todo{Each process keeps a queue sorted by Lamport time and process name, and acknowledges every message to everyone. Why can the first message in the
+queue be delivered once every process has acknowledged it? Which property of the channels does this need?}
+
+\todo{What does each message cost with $n$ processes? Compare it with the sequencer. What happens if one process is silent?}
+
+\begin{summary}
+  \item \emph{To write: three or four sentences that you want to remember.}
+\end{summary}
+
+\begin{practice}{Total order}
+  \question In \cref{fig:disagree}, $x$ is ``add 100'' and $y$ is ``add 10\,\%''. Both copies start with 1000. What do $B$ and $C$ hold at the end?
+    \answer $B$: $(1000 + 100) \times 1.1 = 1210$. $C$: $1000 \times 1.1 + 100 = 1200$.
+  \question Why is the Lamport time on its own not enough to sort the queue?
+    \answer Two messages can have the same Lamport time. The name of the process breaks the tie, in the same way everywhere.
+\end{practice}

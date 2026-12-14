@@ -1,0 +1,32 @@
+%! TeX root = ../main.tex
+\chapter{Designing a delivery system}
+\label{ch:design}
+
+\intro{This chapter puts the others together. The task: deliver every message to a group of processes in the same
+order, and say exactly when that works.}
+
+\section{What may go wrong}
+
+A design can only be judged against what it has to survive, so start by writing that down:
+
+\begin{itemize}
+  \item Can messages be lost, or only delayed? Do they arrive in the order of sending?
+  \item How many processes can crash? Can they come back?
+  \item Is there a limit on how long a message can take?
+\end{itemize}
+
+\todo{The assumptions that your lectures make, and why each one is needed.}
+
+\section{A first design}
+
+\todo{Start from the sequencer or from the Lamport queue of \cref{ch:order}. Draw the messages for one delivery.}
+
+\section{Making it survive a crash}
+
+\todo{Let each process crash, one at a time. What do the others see and do? Who takes over, and how does it learn what was already delivered?}
+
+\keyidea{To write: the guarantee in one sentence, beginning ``If at most \dots''.}
+
+\begin{summary}
+  \item \emph{To write: the steps of a design answer, in the order in which you would give them.}
+\end{summary}

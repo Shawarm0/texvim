@@ -23,10 +23,12 @@
 \providecolor{bad}{HTML}{C8321F}
 \providecolor{good}{HTML}{1F7A4D}
 \providecolor{quiet}{HTML}{6B7079}
+\providecolor{dsbackground}{HTML}{FFFFFF}   % behind labels: the colour of the page or panel
+\providecolor{dsclock}{HTML}{1F7A4D}        % clock values
 \tikzset{
   ds/line/.style={ink, line width=0.7pt},
   ds/message/.style={ink, line width=0.6pt, -{Stealth[length=5pt, width=4pt]}},
-  ds/label/.style={font=\scriptsize, fill=white, inner sep=1.2pt, text=ink},
+  ds/label/.style={font=\scriptsize, fill=dsbackground, inner sep=1.2pt, text=ink},
 }
 \newcommand{\dscross}[1]{\draw[bad, line width=1.3pt, line cap=round] #1 ++(-2.6pt,-2.6pt) -- ++(5.2pt,5.2pt) ++(-5.2pt,0) -- ++(5.2pt,-5.2pt);}
 \ExplSyntaxOn
@@ -320,7 +322,7 @@
           at ([yshift=\l__ds_b_tl]\__ds_at:n {#1}) {};
       }
       {
-        \node[anchor=\l__ds_a_tl, font=\scriptsize, text=good, fill=white, inner~sep=1pt]
+        \node[anchor=\l__ds_a_tl, font=\scriptsize, text=dsclock, fill=dsbackground, inner~sep=1pt]
           at ([yshift=\l__ds_b_tl]\__ds_at:n {#1}) { $ \__ds_ev:nn {#1} { \l__ds_clocks_tl } $ };
       }
   }
@@ -359,7 +361,7 @@
         { commits } { \tl_set:Nn \l__ds_val_tl { \color{good} commit } }
         { aborts } { \tl_set:Nn \l__ds_val_tl { \color{bad} abort } }
       }
-    \node[fill=white, inner~sep=1.5pt, font=\footnotesize, text=ink] at (#1,#2) { \strut \l__ds_val_tl };
+    \node[fill=dsbackground, inner~sep=1.5pt, font=\footnotesize, text=ink] at (#1,#2) { \strut \l__ds_val_tl };
   }
 \NewDocumentCommand{\schedule}{ O{} m +m }
   {

@@ -1,0 +1,32 @@
+%! TeX program = pdflatex
+% Textbook: a study book that explains each lecture in depth.
+%
+%   New chapter   copy chapters/new-chapter.tex (it shows every command) and add an \include line below.
+%   Explaining    \keyidea, definition, example, \note, \mistake, code with numbered steps. See textbook.sty.
+%   Diagrams      are sentences: \spacetime{P, Q}{P sends m1, Q gets m1}. See distsys.sty.
+%   Questions     write each \answer straight under its \question. The answers are printed at the back.
+%   Chapters 3, 4 and 6 are laid out, with a \todo where the explanation from your lectures goes.
+\documentclass[11pt,a4paper,oneside,openany]{book}   % to print on both sides: twoside,openright
+\usepackage{textbook}
+
+% Compile only the chapter you are writing (much faster in a long book):
+% \includeonly{chapters/03-total-order}
+
+\begin{document}
+\frontmatter
+\cover{Distributed Systems}{How separate machines work as one}{@AUTHOR@}
+\tableofcontents
+
+\mainmatter
+\include{chapters/01-remote-calls}
+\include{chapters/02-time-and-order}
+\include{chapters/03-total-order}
+\include{chapters/04-transactions}
+\include{chapters/05-locking-and-commitment}
+\include{chapters/06-design}
+
+\backmatter
+\revisionpages         % the key ideas and the summary of every chapter
+\definitions
+\solutions             % leave this line out for a copy without answers
+\end{document}

@@ -181,11 +181,21 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 
 | Template | What you get |
 |---|---|
+| `textbook` | A study book that explains each lecture in depth, with numbered definitions and examples, code and diagrams explained step by step, and questions. Laid out for distributed systems. See below |
 | `problem-book` | A revision book in which each idea starts with what goes wrong without it, with practice, solutions and a mock paper. Laid out for distributed systems. See below |
 | `study-book` | A book for revising a whole module, one in-depth chapter per lecture. See below |
 | `topic-sheet` | One topic on one page: facts, formulas, picture, worked example, mistakes, self-test |
 | `flashcards` | Eight cards per A4 page from `\card{topic}{question}{answer}`; print double-sided and cut |
 | `cheatsheet` | One-page landscape cheat sheet: three columns of coloured topic boxes, Roboto Condensed |
+
+The textbook (`textbook`) is for writing up lectures in full, one chapter per topic. It opens with a red cover and large chapter numbers; the text is plain, and boxes are used only where they help.
+- **What's in it:** six chapters on distributed systems. Remote calls, time and order, and locking and commitment are written out. Total order, transactions and system design have their headings, and `\todo` notes where your lecture notes go.
+- **Explain:** `\intro`, `\keyidea{...}` in large type, numbered `definition` and `example` boxes, `\note`, `\mistake`, `\examtip`, and `\lecture{Lecture 3, slides 4--20}` to say where a section comes from.
+- **Code in steps:** write `<1>`, `<2>` at the end of a line in a `code` block, and explain them in a `steps` list below it.
+- **Diagrams in plain words:** `\diagram{\spacetime[clocks=lamport]{P, Q}{P sends m1, Q gets m1}}{Caption}` draws the diagram and works out the clocks. `\schedule` and `\precedence` work as in the problem book below.
+- **Questions:** `\question ... \answer ...` in a `practice` block, or `\part[3]` with marks in an `exam` block. Answers are printed at the back; click a number to jump between the two.
+- **At the back:** `\revisionpages` prints every key idea and chapter summary on a few pages, `\definitions` lists the definitions, `\solutions` the answers.
+- **Make it yours:** change `accent` in `textbook.sty` for another colour. `chapters/new-chapter.tex` is a blank chapter that shows every command.
 
 The problem book (`problem-book`) is a plain, practice-first book. Each section asks a question and answers it with a chain: `\problem`, `\attempt`, how it `\breaks`, the next `\attempt`, until something is `\settled` or `\impossible`.
 - **What's in it:** six chapters on distributed systems. Remote calls, clocks, and locks and votes are written out. Total order, transactions and system design have their chains, and `\todo` notes where your lecture notes go.

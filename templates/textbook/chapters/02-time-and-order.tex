@@ -1,0 +1,192 @@
+%! TeX root = ../main.tex
+\chapter{Time and order}
+\label{ch:time}
+
+\intro{When two things happen on one computer, its clock says which came first. A distributed system has no single
+clock, so even a simple question such as ``which update was first?'' needs care. This chapter explains why ordinary clocks
+can't answer it, and then builds one that can.}
+
+\section{Why ordinary clocks fail}
+
+Every computer keeps time with a quartz crystal. The crystal's speed depends on its temperature and its age, so two
+clocks that agree now slowly move apart. A typical clock drifts by about a second every eleven or twelve days. That sounds
+harmless, but a message between two machines in the same building takes less than a millisecond. The clocks can be a
+thousand times further apart than the events we want to put in order.
+
+Suppose a file is saved on machine $A$ when its clock says 10:00:05, and edited a moment later on machine $B$, whose
+clock says 10:00:03. Judged by the times, the edit came first. A backup program that keeps the newest version would
+throw the edit away.
+
+\begin{definition}{Drift and skew}
+  \emph{Drift} is how fast a clock moves away from the true time. \emph{Skew} is the difference between two clocks at one moment.
+\end{definition}
+
+\subsection{Asking a better clock}
+
+Some machines have a very accurate clock, and the others can ask them for the time. The trouble is that the answer is already old when it
+arrives. \emph{Cristian's algorithm} corrects for this. The client notes the time $T_0$ when its request leaves and the time $T_1$ when the reply comes, both on
+its own clock. The reply contains the server's time $t$.
+
+\diagram{\spacetime[unit=1.7cm]{C=Client, S=Server}{C sends {time?}, pause, S gets {time?}, S sends $t$, pause, C gets $t$}}
+  {Cristian's algorithm. The client knows how long the round trip took, but not how long each half took.}[fig:cristian]
+
+The client assumes that the reply travelled for half of the round trip, and sets its clock to
+\[ t + \frac{T_1 - T_0}{2}. \]
+If the two directions took different times, this is wrong, but not by much. When no message can travel in less than $T_{\min}$, the error is at most
+\[ \pm\left(\frac{T_1 - T_0}{2} - T_{\min}\right). \]
+
+\begin{example}{Setting a clock}
+  The request leaves when the client's clock says 30.000\,s, and the reply arrives at 30.040\,s. It says 31.018\,s. No message takes less than 15\,ms.
+
+  The round trip took 40\,ms, so the client sets its clock to $31.018 + 0.020 = 31.038$\,s. The error is at most $\pm(20 - 15) = \pm 5$\,ms.
+\end{example}
+
+A shorter round trip gives a smaller error, so a client asks several times and keeps the fastest answer. But the error is never zero.
+
+\keyidea{Clocks can be kept close, but never equal. Two events that are closer together than the error can't be ordered by their times.}
+
+\note{If a clock is fast, don't set it back. Time would repeat, and a new file could look older than the version before it. Let the
+clock run a little slower until it is right again.}
+
+\section{What ``before'' means}
+
+Leslie Lamport's answer was to stop asking \emph{when} an event happened, and to ask what it could have \emph{influenced}. An
+event can influence whatever the same process does next, and a message carries that influence to another process. Nothing else does.
+
+\begin{definition}[def:before]{Happened before}
+  An event $a$ \emph{happened before} an event $b$, written $a \before b$, if
+  \begin{itemize}
+    \item $a$ and $b$ are in the same process, and $a$ comes first; or
+    \item $a$ is the sending of a message, and $b$ is its arrival; or
+    \item there is an event $c$ with $a \before c$ and $c \before b$.
+  \end{itemize}
+\end{definition}
+
+The third line makes chains. One process can influence another that it never sends a message to, by way of a third.
+
+Two events are \emph{concurrent}, written $a \concurrent b$, if neither happened before the other. It doesn't mean that they happened at
+the same moment. It means that neither can have influenced the other, so no process could tell which came first.
+
+\diagram{\spacetime[letters]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
+  {Nine events in three processes. If you can follow the lines and arrows from one event to another, it happened before.}[fig:events]
+
+\begin{example}{Reading the diagram}
+  In \cref{fig:events}, start at $b$. $P$ sends $m_1$, which arrives at $d$, so $b \before d$. $Q$ then sends $m_2$, which arrives
+  at $f$. So $b \before f$, although $P$ never sent $R$ a message.
+
+  Now try to get from $b$ to $c$, or from $c$ to $b$. There is no path in either direction, so $b \concurrent c$.
+\end{example}
+
+\mistake{The diagram is drawn with time from left to right, so it is tempting to say that $a$ came before $c$ because it is further left.
+Only the lines and arrows count.}
+
+\section{Lamport clocks}
+
+A Lamport clock isn't really a clock. It is a counter, and each process keeps its own, $L$, which starts at 0. The counter says
+nothing about the time of day. Its only job is to grow along every chain of influence, so that a cause always has a smaller number than its
+effect.
+
+\begin{code}{A Lamport clock. Each process has its own.}
+class LamportClock:
+    time = 0
+
+    def event(self):
+        self.time = self.time + 1            <1>
+
+    def send(self, message):
+        self.event()
+        network.send(message, self.time)     <2>
+
+    def receive(self, message, t):
+        self.time = max(self.time, t) + 1    <3>
+\end{code}
+\begin{steps}
+  \item Every event gets a new number, so later events in a process always have larger ones.
+  \item The number travels with the message. This is how one process learns how far another has counted.
+  \item The arrival must come after the sending, so the process jumps ahead if it is behind.
+\end{steps}
+
+\diagram{\spacetime[clocks=lamport]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
+  {The same events with their Lamport times. Follow $m_1$: it leaves with the number 2, so it arrives at 3.}[fig:lamport]
+
+\begin{example}{Working out the times}
+  $P$ counts its first two events, 1 and 2, so $m_1$ carries the number 2. Nothing has happened at $Q$ yet. When $m_1$ arrives, $Q$ takes the larger number
+  and adds one:
+  \[ L(d) = \max(0, 2) + 1 = 3. \]
+  $R$ has already counted one event when $m_2$ arrives with the number 4, so \mbox{$L(f) = \max(1, 4) + 1 = 5$}.
+\end{example}
+
+\subsection{What the numbers can't tell you}
+
+The rule works in one direction only. If $a \before b$, then $L(a) < L(b)$. But a smaller number doesn't prove that an event happened before: here
+$L(c) = 1$ and $L(b) = 2$, although $b$ and $c$ are concurrent.
+
+\keyidea{If $a$ happened before $b$, then $L(a) < L(b)$. The reverse isn't true.}
+
+\subsection{Putting everything in one order}
+
+Sometimes we don't need the \emph{real} order, only one that everybody agrees on. Lamport times nearly give us that. Two events in different processes can
+have the same number, so ties are broken with the name of the process: $(3, P)$ comes before $(3, Q)$. Every process that sorts the events this way gets the same list, and
+no effect ever comes before its cause. \Cref{ch:order} uses this to keep copies of data the same.
+
+\section{Vector clocks}
+
+A Lamport time mixes up two things: what a process has done, and what it has heard about. A vector clock keeps them apart. Each process $P_i$ has a list $V_i$ with
+one number for \emph{every} process, which says how many of that process's events it knows about.
+
+\begin{itemize}
+  \item Before each event, $P_i$ adds 1 to its own number, $V_i[i]$.
+  \item Each message carries the whole list.
+  \item When a message arrives, $P_i$ first takes the larger number in every place, and then adds 1 to its own.
+\end{itemize}
+
+\diagram{\spacetime[clocks=vector]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
+  {The same events with vector times. The numbers are for $P$, $Q$ and $R$, in that order.}[fig:vector]
+
+Look at the event $f$ in \cref{fig:vector}. Its time $(2, 2, 2)$ says that it can have been influenced by two events of $P$, two of $Q$, and two of $R$, including $f$ itself.
+
+To compare two lists, go through them place by place. $V(a) < V(b)$ means that no number in $V(a)$ is larger than the one in the same place in $V(b)$, and at least one is
+smaller.
+
+\keyidea{With vector clocks, $a$ happened before $b$ exactly when $V(a) < V(b)$. If neither list is smaller, the events are concurrent.}
+
+\begin{example}{Are they concurrent?}
+  In \cref{fig:vector}, $b$ has $(2, 0, 0)$ and $c$ has $(0, 0, 1)$. The first number is larger in $b$, and the third is larger in $c$. Neither list is smaller, so $b \concurrent c$. The Lamport
+  times 2 and 1 couldn't show this.
+\end{example}
+
+The price is size. Every message carries one number for each process, which is a lot in a system with thousands of them.
+
+\examtip{When you compare vector times, write down the two places that decide it: ``$2 > 0$ in the first place, but $0 < 1$ in the third, so they are
+concurrent''.}
+
+\begin{summary}
+  \item Clocks drift, and correcting them over a network always leaves an error.
+  \item $a \before b$ means that $a$ could have influenced $b$. If neither could, they are concurrent.
+  \item Lamport: add 1 for each event; on arrival, take the larger number and add 1.
+  \item Lamport times never contradict $\before$, but they can't show that events are concurrent. Vector times can.
+\end{summary}
+
+\begin{practice}{Clocks}
+  \question Write the Lamport time of each event in its box.
+    \fillin{\spacetime[clocks=lamport]{P, Q, R}{Q acts, P sends m1, also R sends m2, Q gets m2, pause, Q gets m1, P acts, Q sends m3, also P acts, R gets m3, R acts}}
+  \question Now write the vector times of the same events.
+    \fillin{\spacetime[clocks=vector, unit=1.5cm]{P, Q, R}{Q acts, P sends m1, also R sends m2, Q gets m2, pause, Q gets m1, P acts, Q sends m3, also P acts, R gets m3, R acts}}
+  \question For the same diagram, write $\before$, $\leftarrow$ or $\concurrent$ in each box.
+
+    \fillin{\mbox{$a$ \blank[0.6cm]{$\concurrent$} $b$} \qquad \mbox{$b$ \blank[0.6cm]{$\before$} $e$} \qquad
+      \mbox{$c$ \blank[0.6cm]{$\before$} $i$} \qquad \mbox{$f$ \blank[0.6cm]{$\concurrent$} $g$} \qquad \mbox{$j$ \blank[0.6cm]{$\leftarrow$} $b$}}
+  \question A process has counted to 4. A message arrives with the Lamport time 2. What is the time of the arrival?
+    \answer $\max(4, 2) + 1 = 5$.
+\end{practice}
+
+\begin{exam}[label=q:equal]{Equal times}
+  Two events in different processes have the same Lamport time.
+  \part[3] Explain why they must be concurrent.
+    \answer If $a \before b$, then $L(a) < L(b)$. \marksfor{1} If $b \before a$, then $L(b) < L(a)$. \marksfor{1} The times are equal, so neither happened before the other, which is
+      what concurrent means. \marksfor{1}
+  \part[2] Describe how to put every pair of events in an order anyway.
+    \answer Compare the Lamport times first. \marksfor{1} If they are equal, compare the names of the processes, in an order that everyone uses. \marksfor{1}
+  \part[2] Two other events are concurrent. Must their Lamport times be equal? Give an example.
+    \answer No. \marksfor{1} In \cref{fig:lamport}, $b$ and $c$ are concurrent and have the times 2 and 1. \marksfor{1}
+\end{exam}

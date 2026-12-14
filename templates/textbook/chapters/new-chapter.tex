@@ -1,0 +1,84 @@
+%! TeX root = ../main.tex
+% A blank chapter that shows every command. Copy this file, rename it, and add it to main.tex.
+% Delete what you don't need.
+\chapter{Title of the chapter}
+\label{ch:new}                       % refer to it with \cref{ch:new}
+
+\intro{What is this chapter about, and why does it matter? Two or three sentences.}
+
+\section{First topic}
+\lecture{Lecture 1, slides 4--20}    % where it comes from, so that you can find it again
+
+Explain it in your own words, as if to someone who missed the lecture.
+
+\begin{definition}[def:new]{Name of the term}
+  What it means, in one or two sentences. The list at the back collects all of them.
+\end{definition}
+
+\begin{example}{What the example shows}
+  Work through one case, step by step.
+\end{example}
+
+\keyidea{The one sentence of this section that you want to remember.}
+
+\subsection{A smaller heading}
+
+\note{Something useful that isn't part of the main story.}
+
+\mistake{What people often get wrong, and what is right.}
+
+\examtip{What earns the marks.}
+
+\todo{A reminder to yourself of what is still missing here.}
+
+\section{Figures and code}
+
+% A diagram is a list of sentences. clocks = none, lamport or vector: the times are worked out for you.
+\diagram{\spacetime[clocks=lamport]{P, Q}{P sends m1, Q gets m1, Q acts, Q sends m2, P gets m2}}
+  {What to notice in the diagram.}[fig:new]
+
+% \image[0.7\linewidth]{name}{caption}[label] shows figs/name.png or .pdf (a placeholder until the file exists)
+\image[0.6\linewidth]{my-picture}{What to notice in the picture.}
+
+\beside[0.4]{Text on the left.}{Text, a picture or a drawing on the right.}
+
+\begin{code}[language=Python]{What the code does.}
+def double(x):
+    return 2 * x    <1>
+\end{code}
+\begin{steps}
+  \item Explain the line marked with the same number.
+\end{steps}
+
+\begin{table}
+  \caption{What the table compares.}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & First & Second \\
+    \midrule
+    Speed & fast & slow \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{summary}
+  \item The points to remember from this chapter.
+  \item \texttt{\textbackslash revisionpages} prints them again at the back.
+\end{summary}
+
+\begin{practice}{First topic}
+  \question A question about the topic.
+    \answer Its answer, which is printed at the back.
+  \question A question with parts.
+    \part The first part.
+      \answer The answer to the first part.
+    \part The second part.
+      \answer The answer to the second part.
+  \question \fillin{A sentence with a \blank{gap}. The solution shows the word.}
+\end{practice}
+
+\begin{exam}{A longer question}
+  What the question is about.
+  \part[2] The first part, for two marks.
+    \answer One point. \marksfor{1} Another point. \marksfor{1}
+\end{exam}

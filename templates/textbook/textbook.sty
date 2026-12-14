@@ -1,0 +1,397 @@
+% The look and the commands of the textbook. Diagrams are in distsys.sty.
+%
+% Explaining:   \intro{...}  \keyidea{...}  \note{...}  \mistake{...}  \examtip{...}  \lecture{Lecture 3, slides 4-20}
+% Boxes:        definition, example (both numbered), summary
+% Figures:      \diagram, \image, \beside, code (with <1> <2> in it) and steps
+% Questions:    practice, exam (write the \answer straight under each question)
+% At the back:  \revisionpages  \definitions  \solutions
+%
+% To change the colours, edit `accent` and `panel` below.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{textbook}[2026/12/14 Textbook]
+
+% ═══ Type ═══════════════════════════════════════════════════════════════
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amsthm,mathtools}
+\DeclareFontShape{T1}{cmr}{c}{n}{<->ssub*cmr/m/n}{} % roboto asks for this while it loads
+\RequirePackage[condensed]{roboto}                  % headings
+\renewcommand{\seriesdefault}{m}                    % (roboto makes everything condensed, also the text)
+\RequirePackage{XCharter}                           % text
+\RequirePackage[scale=0.88]{sourcecodepro}          % code
+\RequirePackage[charter,vvarbb,scaled=1.05]{newtxmath}
+\RequirePackage{microtype}
+\RequirePackage[table]{xcolor}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{D2451E}
+\definecolor{panel}{HTML}{F5F2EC}
+\definecolor{quiet}{HTML}{6A6A6A}
+\colorlet{bad}{accent}                              % in diagrams: crashes, lost messages, cycles
+\colorlet{good}{ink}
+\colorlet{dsclock}{accent}
+\AtBeginDocument{\color{ink}\abovedisplayskip9pt plus 2pt minus 2pt\belowdisplayskip\abovedisplayskip
+  \abovedisplayshortskip5pt plus 2pt\belowdisplayshortskip\abovedisplayskip}
+\linespread{1.08}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt plus 1.5pt minus 0.5pt}
+\setlength{\emergencystretch}{2.5em}
+\clubpenalty=9000 \widowpenalty=9000
+\raggedbottom
+\RequirePackage[a4paper, hmargin=2.9cm, top=2.6cm, bottom=2.5cm, headheight=14pt, footskip=1.2cm]{geometry}
+\RequirePackage{enumitem,booktabs,array,graphicx,float,multicol}
+\setlist{itemsep=2.5pt, parsep=0pt, topsep=2pt, leftmargin=1.5em}
+\setlist[itemize,1]{label=\textcolor{accent}{\rule[0.28ex]{4pt}{4pt}}, leftmargin=1.2em}
+\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*}}
+\graphicspath{{figs/}}
+\newcommand{\tb@need}[1]{\par\penalty\z@\ifdim\pagetotal>\z@\ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1\relax\newpage\fi\fi}
+
+% ═══ Headings ═══════════════════════════════════════════════════════════
+\RequirePackage{titlesec,titletoc}
+\setcounter{secnumdepth}{1}
+\newcommand{\tb@numeral}{\smash{\raisebox{-3.15cm}{\fontsize{135}{135}\selectfont\thechapter}}}
+\newsavebox{\tb@titlebox}
+\newcommand{\tb@title}[1]{\sbox\tb@titlebox{\color{ink}\parbox[t]{0.64\textwidth}{\raggedright\fontsize{32}{36}\selectfont#1\strut}}%
+  \edef\tb@gap{\ifdim\dp\tb@titlebox<2cm \the\dimexpr2.5cm-\dp\tb@titlebox\relax\else0.8cm\fi}% room for two lines, or more if needed
+  \leavevmode\usebox\tb@titlebox\par\nobreak\vskip\tb@gap{\color{ink}\hrule height 1.2pt}}
+\newcommand{\tb@plaintitle}[1]{{\fontsize{32}{36}\selectfont\color{ink}#1\strut\par}\nobreak\vskip10pt{\color{ink}\hrule height 1.2pt}}
+\titleformat{\chapter}[display]{\sffamily\bfseries}{\color{accent}\small CHAPTER \thechapter\hfill\tb@numeral}{6pt}{\tb@title}
+\titleformat{name=\chapter,numberless}[block]{\sffamily\bfseries}{}{0pt}{\tb@plaintitle}
+\titlespacing*{\chapter}{0pt}{6pt}{12pt}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{4pt}
+\titleformat{\section}[hang]{\sffamily\bfseries\fontsize{17}{20}\selectfont\raggedright}{\color{accent}\thesection}{0.55em}{}
+\titleformat{\subsection}[hang]{\sffamily\bfseries\large\color{accent}\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{22pt plus 5pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 1pt}{1pt}
+\newcommand{\sectionbreak}{\if@nobreak\else\tb@need{7\baselineskip}\fi}
+\newcommand{\subsectionbreak}{\if@nobreak\else\tb@need{5\baselineskip}\fi}
+
+\RequirePackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\tb@chaptertitle}{}\newcommand{\tb@book}{}
+\renewcommand{\chaptermark}[1]{\gdef\tb@chaptertitle{#1}\markboth{#1}{#1}}
+\renewcommand{\sectionmark}[1]{}
+\newcommand{\tb@bar}{\enspace\textcolor{accent}{\rule[-0.5ex]{0.8pt}{2.2ex}}\enspace}
+\fancyfoot[RO]{\sffamily\small\rightmark\tb@bar\textbf{\thepage}}
+\if@twoside\fancyfoot[LE]{\sffamily\small\textbf{\thepage}\tb@bar\tb@book}\fi
+\fancypagestyle{plain}{}
+
+\RequirePackage[hidelinks,bookmarksnumbered]{hyperref}
+\RequirePackage[capitalize,noabbrev,nameinlink]{cleveref}
+
+\setcounter{tocdepth}{1}
+\renewcommand{\tableofcontents}{\chapter*{\contentsname}\markboth{\contentsname}{\contentsname}%
+  \enlargethispage{\baselineskip}\begingroup\parskip\z@\@starttoc{toc}\endgroup}
+\newcommand{\tb@tocgap}[1]{\par\addvspace{#1}}
+\newcommand{\tb@toclabel}[1]{\llap{\hbox to 1.5cm{#1\hfil}}}
+\titlecontents{chapter}[1.5cm]{\tb@tocgap{10pt plus 5pt}\sffamily\bfseries\Large}
+  {\tb@toclabel{\color{accent}\thecontentslabel}}{\hskip-1.5cm}{\hfill\contentspage}[\vspace{2pt}]
+\titlecontents{section}[1.5cm]{\tb@tocgap{1.5pt plus 1pt}\normalsize}
+  {\tb@toclabel{\color{quiet}\thecontentslabel}}{}{\hfill\contentspage}
+
+% ═══ Explaining ═════════════════════════════════════════════════════════
+\RequirePackage[most]{tcolorbox}
+\newcommand{\intro}[1]{{\large #1\par}}             % the first paragraph of a chapter
+\newcommand{\lecture}[1]{\par\nobreak{\sffamily\small\color{quiet}#1\par}\nobreak}   % where this comes from
+\tcbset{tb/.style={enhanced, sharp corners, boxrule=0pt, boxsep=0pt, parbox=false, before skip=12pt plus 2pt, after skip=12pt plus 2pt}}
+\newtcolorbox{tb@aside}{tb, breakable, frame hidden, colback=white, borderline west={2pt}{0pt}{accent}, left=12pt, right=0pt, top=2pt, bottom=2pt}
+\newcommand{\aside}[2]{\begin{tb@aside}{\sffamily\bfseries\color{accent}#1}\enspace #2\end{tb@aside}}
+\newcommand{\note}[1]{\aside{Note}{#1}}
+\newcommand{\mistake}[1]{\aside{A common mistake}{#1}}
+\newcommand{\examtip}[1]{\aside{In the exam}{#1}}
+\newcommand{\todo}[1]{\par{\color{quiet}{\sffamily\bfseries To write}\enspace #1\par}}
+
+% numbered boxes: the number is in a solid cell on the left of a definition
+\newcounter{tbdefinition}[chapter]\renewcommand{\thetbdefinition}{\thechapter.\arabic{tbdefinition}}
+\newcounter{tbexample}[chapter]\renewcommand{\thetbexample}{\thechapter.\arabic{tbexample}}
+\crefname{tbdefinition}{Definition}{Definitions}\crefname{tbexample}{Example}{Examples}
+\newtcolorbox{tb@definition}{tb, frame hidden, colback=panel, left=2.75cm, right=13pt, top=10pt, bottom=11pt,
+  overlay={\fill[accent] (frame.north west) rectangle ([xshift=2.25cm]frame.south west);
+    \node[white, align=center, font=\sffamily\bfseries] at ([xshift=1.125cm]frame.west) {\small Definition\\[1pt]\Large\thetbdefinition};}}
+\newtcolorbox{tb@example}[1]{tb, breakable, enlargepage flexible=2\baselineskip, boxrule=0.6pt, colframe=accent!55, colback=white, left=13pt, right=13pt, top=9pt, bottom=10pt,
+  before upper={{\sffamily\bfseries\color{accent}Example \thetbexample}\enspace{\sffamily\bfseries #1}\par\nobreak}}
+\newenvironment{example}[2][]{\refstepcounter{tbexample}\if\relax\detokenize{#1}\relax\else\label{#1}\fi\begin{tb@example}{#2}}{\end{tb@example}}
+
+% ═══ Figures and code ═══════════════════════════════════════════════════
+\RequirePackage{caption}
+\DeclareCaptionFont{tbaccent}{\color{accent}}
+\captionsetup{font={sf,small}, labelfont={bf,tbaccent}, labelsep=quad, justification=raggedright, singlelinecheck=false, skip=8pt}
+\floatplacement{figure}{H}\floatplacement{table}{H}
+\setlength{\intextsep}{12pt plus 2pt}
+\AddToHook{env/table/after}{\tb@afterfloat}
+% the next paragraph adds \parskip, so take it off the space below a figure
+\newcommand{\tb@afterfloat}{\ifvmode\ifdim\lastskip=\intextsep\@tempskipa\lastskip\vskip-\lastskip\advance\@tempskipa-\parskip\vskip\@tempskipa\fi\fi}
+\renewcommand{\arraystretch}{1.12}
+\RequirePackage{distsys}
+\RequirePackage{pgfplots}\pgfplotsset{compat=1.18, every axis/.append style={axis lines=left, tick align=outside,
+  label style={font=\small}, tick label style={font=\footnotesize}}}
+\newtcolorbox{tb@panel}{tb, frame hidden, colback=panel, left=14pt, right=14pt, top=12pt, bottom=11pt, before skip=0pt, after skip=0pt}
+\newenvironment{tb@figure}{\figure\colorlet{dsbackground}{panel}\tb@panel}{\endtb@panel\endfigure\tb@afterfloat}
+% \diagram{\spacetime... or any drawing}{caption}[label]
+\NewDocumentCommand{\diagram}{ +m m o }{\begin{tb@figure}{\centering #1\par}\caption{#2}\IfValueT{#3}{\label{#3}}\end{tb@figure}}
+% \image[width]{file in figs/}{caption}[label]: a placeholder until the file exists
+\NewDocumentCommand{\image}{ O{\linewidth} m m o }{\begin{tb@figure}{\centering\tb@image{#1}{#2}\par}\caption{#3}\IfValueT{#4}{\label{#4}}\end{tb@figure}}
+\newcommand{\tb@image}[2]{\let\tb@found\@empty
+  \@for\tb@ext:=,.pdf,.png,.jpg,.jpeg\do{\ifx\tb@found\@empty\IfFileExists{figs/#2\tb@ext}{\let\tb@found=1}{}\fi}%
+  \ifx\tb@found\@empty\fcolorbox{quiet!60}{white}{\parbox[c][0.4\dimexpr#1\relax][c]{\dimexpr#1-2\fboxsep-2\fboxrule}{\centering\sffamily\small\color{quiet}figs/\detokenize{#2}}}%
+  \else\includegraphics[width=#1]{#2}\fi}
+% \beside[0.5]{left}{right}: the number is the share of the left one
+\newcommand{\beside}[3][0.5]{\par\addvspace{6pt}\noindent\begin{minipage}[c]{\dimexpr#1\linewidth-0.3cm}\parskip6pt #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-0.3cm}\parskip6pt #3\end{minipage}\par\addvspace{6pt}}
+
+% \step{1}: the number of a step. In code, write <1>. \begin{steps} \item ... explains them.
+\newcommand{\step}[1]{\raisebox{0.1ex}{\tikz[baseline=(n.base)]\node[circle, fill=accent, text=white, font=\sffamily\scriptsize\bfseries, inner sep=0pt, minimum size=10.5pt](n){#1};}}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label=\protect\step{\arabic*}, leftmargin=1.8em, labelsep=0.6em, itemsep=2.5pt, topsep=4pt}
+\tcbuselibrary{listings}
+\newcommand{\tb@codestep}[1]{\smash{\step{#1}}}
+\lstdefinestyle{textbook}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces, showstringspaces=false, breaklines, tabsize=4,
+  keywordstyle=\bfseries, keywordstyle=[2]{}, commentstyle=\color{quiet}, aboveskip=0pt, belowskip=0pt, language=Python,
+  literate={<1>}{{\tb@codestep{1}}}3 {<2>}{{\tb@codestep{2}}}3 {<3>}{{\tb@codestep{3}}}3 {<4>}{{\tb@codestep{4}}}3 {<5>}{{\tb@codestep{5}}}3
+    {<6>}{{\tb@codestep{6}}}3 {<7>}{{\tb@codestep{7}}}3 {<8>}{{\tb@codestep{8}}}3 {<9>}{{\tb@codestep{9}}}3}
+% \begin{code}[language=Java, ...]{caption}: a numbered figure; {} = no caption
+\newtcblisting{code}[2][]{tb, breakable, lines before break=16, frame hidden, colback=panel, left=14pt, right=14pt, top=10pt, bottom=11pt, listing only, before upper=,
+  listing options={style=textbook, #1}, after upper={\tb@codecaption{#2}}}
+\newcommand{\tb@codecaption}[1]{\if\relax\detokenize{#1}\relax\else\par\captionsetup{hypcap=false}\captionof{figure}{#1}\fi}
+
+% ═══ Questions ══════════════════════════════════════════════════════════
+\newcounter{tbquestion}[chapter]\renewcommand{\thetbquestion}{\thechapter.\arabic{tbquestion}}
+\newcounter{tbexam}
+\crefname{tbquestion}{question}{questions}\crefname{tbexam}{Question}{Questions}
+\newcommand{\tb@markright}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil{\sffamily\small[#1]}{\parfillskip\z@\finalhyphendemerits\z@\par}}
+\newenvironment{tb@item}[2]{\list{}{\leftmargin#1\labelwidth#1\labelsep\z@\topsep\z@\partopsep\z@\parsep3pt\itemsep\z@\listparindent\z@}%
+  \item[\hbox to #1{#2\hss}]\labelsep0.5em\relax}{\endlist}
+\newtcolorbox{tb@exam}[2]{tb, breakable, enlargepage flexible=2.5\baselineskip, lines before break=12, boxrule=0.8pt, colframe=accent, colback=white, left=13pt, right=13pt, top=9pt, bottom=10pt,
+  toptitle=5pt, bottomtitle=5pt, colbacktitle=white, coltitle=ink, titlerule=0pt, lefttitle=0pt, righttitle=13pt,
+  title={\setlength{\fboxsep}{0pt}\colorbox{accent}{\rule[-7pt]{0pt}{21pt}\hskip13pt{\sffamily\bfseries\color{white}#1}\hskip13pt}\hfill{\sffamily\bfseries\small\color{accent}#2}},
+  toptitle=0pt}
+
+% \blank{answer}: an empty box in a question, the answer in its solution
+\newif\iftb@blank
+\newcommand{\blank}[2][1.1cm]{\iftb@blank
+    \begingroup\setbox\z@\hbox{#2}\@tempdima\wd\z@\advance\@tempdima8pt\ifdim\@tempdima<#1\@tempdima#1\fi
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\raisebox{-3pt}{\fcolorbox{ink}{white}{\rule{\z@}{12pt}\hskip\@tempdima}}\endgroup
+  \else{\color{accent}\underline{#2}}\fi}
+\newcommand{\marksfor}[1]{\unskip~{\sffamily\small\color{accent}[#1]}}   % in an answer: what a mark is for
+
+\ExplSyntaxOn
+\tl_new:N \g__tb_solutions_tl
+\tl_new:N \g__tb_set_tl
+\tl_new:N \g__tb_fill_tl
+\tl_new:N \g__tb_revision_tl
+\tl_new:N \g__tb_chapter_tl
+\tl_new:N \g__tb_revised_tl
+\seq_new:N \g__tb_definitions_seq
+\seq_new:N \l__tb_q_seq
+\seq_new:N \l__tb_p_seq
+\seq_new:N \l__tb_a_seq
+\tl_new:N \l__tb_stem_tl
+\tl_new:N \l__tb_text_tl
+\tl_new:N \l__tb_answer_tl
+\tl_new:N \l__tb_marks_tl
+\tl_new:N \l__tb_label_tl
+\int_new:N \l__tb_total_int
+\int_new:N \l__tb_part_int
+
+% \begin{definition}[label]{Name} ... \end{definition}: also listed by \definitions
+\NewDocumentEnvironment{definition}{ O{} m +b }
+  {
+    \refstepcounter{tbdefinition}
+    \tl_if_blank:nF {#1} { \label{#1} }
+    \begin{tb@definition}{\sffamily\bfseries\large #2}\par\nobreak\vskip-2pt #3\end{tb@definition}
+    \seq_gput_right:Ne \g__tb_definitions_seq { { \exp_not:n {#2} } { \exp_not:n {#3} } { \thetbdefinition } { \arabic{page} } }
+  }
+  { }
+\NewDocumentCommand{\definitions}{}
+  {
+    \tb@backchapter{Definitions}
+    \seq_gsort:Nn \g__tb_definitions_seq
+      { \str_compare:eNeTF { \__tb_key:nnnn ##1 } > { \__tb_key:nnnn ##2 } { \sort_return_swapped: } { \sort_return_same: } }
+    \seq_map_inline:Nn \g__tb_definitions_seq { \__tb_definition:nnnn ##1 }
+  }
+\cs_new:Npn \__tb_key:nnnn #1#2#3#4 { \str_lowercase:n {#1} }
+\cs_new_protected:Npn \__tb_definition:nnnn #1#2#3#4
+  {
+    \tb@need{3\baselineskip}\addvspace{9pt}
+    \begin{tb@item}{4.6cm}{\smash{\parbox[t]{4.2cm}{\raggedright{\sffamily\bfseries #1}\\{\sffamily\small\color{quiet}Definition~#3}}}}\small #2\par\end{tb@item}
+  }
+
+% \keyidea{...} in large type, and \begin{summary} \item ... \end{summary} at the end of a chapter. \revisionpages prints both again
+\cs_new_protected:Npn \__tb_revise:n #1
+  {
+    \str_if_eq:eeF { \g__tb_revised_tl } { \thechapter }
+      {
+        \tl_gset:Ne \g__tb_revised_tl { \thechapter }
+        \tl_gput_right:Ne \g__tb_revision_tl { \exp_not:N \tb@revisionchapter { \thechapter } { \exp_not:o { \tb@chaptertitle } } }
+      }
+    \tl_gput_right:Nn \g__tb_revision_tl {#1}
+  }
+\NewDocumentCommand{\keyidea}{ +m }
+  {
+    \par\addvspace{10pt}{\leftskip0.9cm\rightskip0pt plus 5cm\parfillskip0pt plus 0.55\linewidth\hyphenpenalty\@M\sffamily\fontsize{14.5}{19.5}\selectfont\color{accent}\noindent #1\par}\addvspace{9pt}
+    \__tb_revise:n { \tb@revisionidea{#1} }
+  }
+\NewDocumentEnvironment{summary}{ +b }
+  {
+    \tb@need{5\baselineskip}
+    \begin{tb@summary}\begin{itemize}#1\end{itemize}\end{tb@summary}
+    \__tb_revise:n { \begin{itemize}#1\end{itemize} }
+  }
+  { }
+\NewDocumentCommand{\revisionpages}{} { \tb@backchapter{The~book~in~short} \tl_use:N \g__tb_revision_tl }
+
+% \fillin{...}: shown with empty boxes in the question, and again with the values in the solution
+\bool_new:N \l__tb_store_bool
+\NewDocumentCommand{\fillin}{ +m }
+  { \bool_if:NT \l__tb_store_bool { \tl_gput_right:Nn \g__tb_fill_tl { #1 \par } } #1 }
+
+% text[marks] \answer ... -> marks, text and answer
+\cs_new_protected:Npn \__tb_split:n #1
+  {
+    \seq_set_split:Nnn \l__tb_a_seq { \answer } {#1}
+    \seq_pop_left:NN \l__tb_a_seq \l__tb_text_tl
+    \tl_set:Ne \l__tb_answer_tl { \seq_use:Nn \l__tb_a_seq { \par } }
+    \tl_clear:N \l__tb_marks_tl
+    \exp_args:NV \tl_if_head_eq_charcode:nNT \l__tb_text_tl [ { \exp_after:wN \__tb_marks:w \l__tb_text_tl \q_stop }
+  }
+\cs_new_protected:Npn \__tb_marks:w [#1]#2\q_stop { \tl_set:Nn \l__tb_marks_tl {#1} \tl_set:Ne \l__tb_text_tl { \tl_trim_spaces:n {#2} } }
+\cs_new_protected:Npn \__tb_body:nn #1#2 % a number, then the question and its parts
+  {
+    \seq_set_split:Nnn \l__tb_p_seq { \part } {#2}
+    \seq_pop_left:NN \l__tb_p_seq \l__tb_stem_tl
+    \exp_args:NV \__tb_split:n \l__tb_stem_tl
+    \__tb_print:
+    \__tb_store:nn { tb@solution } {#1}
+    \int_zero:N \l__tb_part_int
+    \seq_map_inline:Nn \l__tb_p_seq
+      {
+        \int_incr:N \l__tb_part_int
+        \__tb_split:n {##1}
+        \begin{tb@item}{1.6em}{\textbf{\int_to_alph:n { \l__tb_part_int }}} \__tb_print: \end{tb@item}
+        \__tb_store:nn { tb@solutionpart } { \int_to_alph:n { \l__tb_part_int } }
+      }
+  }
+\cs_new_protected:Npn \__tb_print:
+  {
+    \tl_gclear:N \g__tb_fill_tl
+    \group_begin: \tb@blanktrue \bool_set_true:N \l_ds_blank_bool
+      \l__tb_text_tl
+      \tl_if_empty:NF \l__tb_marks_tl { \tb@markright { \l__tb_marks_tl } }
+      \par
+    \group_end:
+  }
+\cs_new_protected:Npn \__tb_store:nn #1#2
+  { \tl_gput_right:Ne \g__tb_set_tl { \exp_not:c {#1} {#2} { \exp_not:V \g__tb_fill_tl } { \exp_not:V \l__tb_answer_tl } } }
+\cs_new_protected:Npn \__tb_open:
+  {
+    \bool_set_true:N \l__tb_store_bool
+    \str_if_eq:eeF { \g__tb_chapter_tl } { \thechapter }
+      {
+        \tl_gset:Ne \g__tb_chapter_tl { \thechapter }
+        \tl_gput_right:Ne \g__tb_solutions_tl { \exp_not:N \tb@solutionchapter { \thechapter } { \exp_not:o { \tb@chaptertitle } } }
+      }
+    \tl_gclear:N \g__tb_set_tl
+  }
+\cs_new_protected:Npn \__tb_close:n #1
+  { \tl_gput_right:Ne \g__tb_solutions_tl { \exp_not:N \tb@solutionset { \exp_not:n {#1} } { \exp_not:V \g__tb_set_tl } } }
+
+% \begin{practice}{Title} \question ... \part ... \answer ... \end{practice}
+\NewDocumentEnvironment{practice}{ m +b }
+  {
+    \__tb_open:
+    \seq_set_split:Nnn \l__tb_q_seq { \question } {#2}
+    \seq_pop_left:NN \l__tb_q_seq \l__tb_text_tl
+    \subsection*{Practice\tl_if_blank:nF {#1} { :~#1 }}
+    \exp_args:NV \tl_if_blank:nF \l__tb_text_tl { \l__tb_text_tl \par }
+    \seq_map_inline:Nn \l__tb_q_seq
+      {
+        \refstepcounter{tbquestion}
+        \tb@need{3\baselineskip}
+        \begin{tb@item}{2.4em}{\tb@link{q}{s}{\thetbquestion}{\thetbquestion}}
+          \exp_args:Ne \__tb_body:nn { \thetbquestion } {##1}
+        \end{tb@item}
+        \vskip 3pt~plus~1pt \relax
+      }
+    \__tb_close:n {#1}
+    \addvspace{8pt~plus~2pt}
+  }
+  { }
+
+% \begin{exam}[label=name, marks=10]{Title} ... \part[3] ... \answer ... \end{exam}. marks= is added up from the parts if left out
+\keys_define:nn { textbook/exam } { label .tl_set:N = \l__tb_label_tl, marks .int_set:N = \l__tb_total_int }
+\NewDocumentEnvironment{exam}{ O{} m +b }
+  {
+    \int_zero:N \l__tb_total_int
+    \keys_set:nn { textbook/exam } {#1}
+    \int_compare:nNnT { \l__tb_total_int } = { 0 }
+      {
+        \seq_set_split:Nnn \l__tb_p_seq { \part } {#3}
+        \seq_map_inline:Nn \l__tb_p_seq
+          { \__tb_split:n {##1} \tl_if_empty:NF \l__tb_marks_tl { \int_add:Nn \l__tb_total_int { \l__tb_marks_tl } } }
+      }
+    \__tb_open:
+    \refstepcounter{tbexam}
+    \tl_if_empty:NF \l__tb_label_tl { \exp_args:NV \label \l__tb_label_tl }
+    \use:e
+      {
+        \exp_not:N \begin{tb@exam}
+          { \exp_not:N \tb@link{q}{s}{Q\thetbexam}{Question~\thetbexam}:~\exp_not:n {#2} }
+          { \int_compare:nNnF { \l__tb_total_int } = { 0 }
+              { \int_use:N \l__tb_total_int \c_space_tl mark \int_compare:nNnF { \l__tb_total_int } = { 1 } { s } } }
+      }
+      \exp_args:Ne \__tb_body:nn { Q\thetbexam } {#3}
+    \end{tb@exam}
+    \__tb_close:n {#2}
+  }
+  { }
+\NewDocumentCommand{\solutions}{}
+  {
+    \tb@backchapter{Solutions}
+    \tb@blankfalse \bool_set_false:N \l_ds_blank_bool \bool_set_false:N \l__tb_store_bool
+    { \small \tl_use:N \g__tb_solutions_tl \par }
+  }
+\ExplSyntaxOff
+
+\newtcolorbox{tb@summary}{tb, breakable, enlargepage flexible=2.5\baselineskip, frame hidden, colback=panel, left=14pt, right=14pt, top=11pt, bottom=12pt, before skip=20pt plus 4pt,
+  before upper={{\sffamily\bfseries\large Remember}\par\nobreak\vskip-3pt}}
+% tb@link{here}{there}{id}{text}: questions and solutions link to each other
+\newcommand{\tb@link}[4]{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{tb#1.#3}{}}\hyperlink{tb#2.#3}{\sffamily\bfseries\iftb@inexam\else\color{accent}\fi#4}}
+\newif\iftb@inexam \AddToHook{env/tb@exam/begin}{\tb@inexamtrue}
+\newif\iftb@firstheading
+\newcommand{\tb@backheading}[2]{\par\iftb@firstheading\else\addvspace{20pt}\fi\tb@firstheadingfalse\tb@need{12\baselineskip}{\sffamily\bfseries\Large{\color{accent}#1}\hskip0.55em #2\par}\nobreak}
+\newcommand{\tb@revisionchapter}[2]{\tb@backheading{#1}{#2}}
+\newcommand{\tb@revisionidea}[1]{\par\addvspace{3pt}{\sffamily\large\color{accent}\raggedright #1\par}\nobreak}
+\newif\iftb@first
+\newcommand{\tb@solutionchapter}[2]{\tb@backheading{#1}{#2}\tb@firsttrue}
+\newcommand{\tb@solutionset}[2]{\par\iftb@first\nobreak\vskip3pt\else\addvspace{11pt}\tb@need{5\baselineskip}\fi\tb@firstfalse
+  {\sffamily\bfseries\normalsize #1\par}\nobreak\vskip1pt #2}
+\newcommand{\tb@waiting}{} % the number of a question whose answers are all in its parts
+\newcommand{\tb@solutionlink}[1]{\tb@link{s}{q}{#1}{#1}}
+\newcommand{\tb@solution}[3]{\par\addvspace{4pt}%
+  \if\relax\detokenize{#2#3}\relax\gdef\tb@waiting{\tb@solutionlink{#1}}\else
+  \begin{tb@item}{2.4em}{\tb@solutionlink{#1}}\strut#2#3\par\end{tb@item}\fi}
+\newcommand{\tb@solutionpart}[3]{\if\relax\detokenize{#2#3}\relax\else
+  \begin{tb@item}{4em}{\hbox to 2.4em{\tb@waiting\hss}\textbf{#1}}#2#3\par\end{tb@item}\gdef\tb@waiting{}\fi}
+\newcommand{\tb@backchapter}[1]{\chapter*{#1}\markboth{#1}{#1}\addcontentsline{toc}{chapter}{#1}\tb@firstheadingtrue}
+
+\newcommand{\before}{\rightarrow}                     % happened before, in maths
+\newcommand{\concurrent}{\mathrel{\|}}                % concurrent, in maths
+
+% ═══ Cover ══════════════════════════════════════════════════════════════
+% \cover{Title}{Subtitle}{Author}
+\newcommand{\cover}[3]{\hypersetup{pdftitle={#1}, pdfauthor={#3}}\gdef\tb@book{#1}\thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay, line width=1.6pt, white]
+    \begin{scope}[shift={(current page.north west)}]
+      \fill[accent] (0,0) rectangle (21,-29.7);
+      \node[anchor=north west, inner sep=0, text width=17cm, align=flush left] at (2.2,-2.4)
+        {{\sffamily\bfseries\fontsize{66}{66}\selectfont #1\par}\vspace{20pt}{\sffamily\fontsize{18}{22}\selectfont #2\par}};
+      % a group of machines: one has crashed, and the messages to it are lost
+      \coordinate (a) at (3.6,-15.6); \coordinate (b) at (9.4,-13.9); \coordinate (c) at (16.9,-15.2);
+      \coordinate (d) at (6.4,-20.3); \coordinate (e) at (12.6,-18.9); \coordinate (f) at (18.6,-20.9);
+      \coordinate (g) at (10.2,-24.4); \coordinate (h) at (16,-25.2);
+      \draw (a)--(b) (b)--(c) (a)--(d) (b)--(d) (b)--(e) (c)--(e) (c)--(f) (d)--(g) (e)--(g) (e)--(f) (d)--(e) (-1,-17.6)--(a) (c)--(22,-13.4) (-1,-23.2)--(d) (g)--(8.6,-31);
+      \draw[dash pattern=on 5pt off 6pt] (g)--(h) (e)--(h) (f)--(h);
+      \foreach \n/\r in {a/0.5, b/0.36, c/0.62, d/0.66, e/0.95, f/0.42, g/0.5} \fill (\n) circle[radius=\r];
+      \filldraw[fill=accent] (h) circle[radius=0.62];
+      \draw[line width=3pt, line cap=round] (h) ++(-0.24,-0.24) -- ++(0.48,0.48) ++(-0.48,0) -- ++(0.48,-0.48);
+      \node[anchor=base west, inner sep=0, font=\sffamily\bfseries\Large] at (2.2,-27.4) {#3};
+    \end{scope}
+  \end{tikzpicture}\clearpage}
+\endinput
