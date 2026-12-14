@@ -1,1 +1,1 @@
-Put figures and screenshots of slides here, then use igureimage{name}{caption}.
+Put pictures and screenshots of slides here, then use \figureimage{name}{caption}.

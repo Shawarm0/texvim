@@ -1,5 +1,11 @@
 %! TeX root = ../main.tex
-\lecture[date=Week 1, source=Slides 1--34, confidence=4]{Gradient descent}
+\lecture[
+  date       = Week 1,
+  source     = Slides 1--34,
+  time       = 40 min,
+  confidence = 4,
+  quote      = {You can't see the valley, but you can feel which way the ground slopes.},
+]{Gradient descent}
 \label{ch:gradient-descent}
 
 \begin{objectives}
@@ -9,41 +15,40 @@
 \end{objectives}
 
 Training a model means finding the parameters that make its error as small as possible. There is
-rarely a formula for the answer, so we start from a guess and improve it a little at a time.
+rarely a formula for the answer, so we start from a guess and improve it a little at a time. This
+lecture is about the simplest way of doing that, and nearly every method used in practice is a
+refinement of it.
 
 \section{Walking downhill}
 
 \begin{plainwords}
-  You are on a hillside in thick fog and want to reach the valley. You can't see it, but you can
-  feel which way the ground slopes. So you take a step downhill, feel the slope again, and repeat.
+  You are on a hillside in thick fog and want to reach the valley. Feel which way the ground slopes,
+  take a step downhill, feel the slope again, and repeat. You never see the whole landscape, only the
+  bit under your feet.
 \end{plainwords}
 
+We measure how wrong the model is with a \term{loss function}{Measures how wrong a model is. Training
+makes it as small as possible.} $L(\theta)$, where $\theta$ stands for all the parameters. The
+\term{gradient}{The vector of partial derivatives. It points in the direction of steepest increase.}
+$\nabla L(\theta)$ tells us how the loss changes when we change each parameter a little.
+
 \begin{definition}[label=def:gd]{Gradient descent}
-  Given a differentiable \term{loss function}{A function that measures how wrong a model is;
-  training makes it as small as possible.} $L(\theta)$ and a starting point $\theta_0$, repeat
-  $\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$ until the steps become negligible.
+  Given a differentiable loss $L$ and a starting point $\theta_0$, repeat
+  $\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$ until the steps become negligible. The number
+  $\eta > 0$ is the \term{learning rate}{The factor $\eta$ that scales every step.}.
 \end{definition}
 
 \subsection{How it works}
-The \term{gradient}{The vector of partial derivatives; it points in the direction of steepest
-increase.} $\nabla L(\theta)$ points in the direction in which $L$ grows fastest. We want $L$ to
-shrink, so we move the opposite way, which is where the minus sign comes from. The
-\term{learning rate}{The step-size factor $\eta$ that multiplies the gradient in each update.}
-$\eta$ scales the step. Near a minimum the gradient itself becomes small, so the steps shrink on
-their own even when $\eta$ stays fixed.
+The gradient points in the direction in which $L$ grows fastest. We want $L$ to shrink, so we move the
+opposite way, which is where the minus sign comes from. Near a minimum the gradient itself becomes
+small, so the steps shrink on their own even when $\eta$ stays fixed.
 
-\keyformula{Gradient descent update}{\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)}
+\keyformula[eq:gd]{Gradient descent update}{\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)}
   {$\theta_t$: parameters at step $t$;\quad $\eta > 0$: learning rate;\quad $\nabla L$: gradient of the loss.}
-
-\subsection{Why it works}
-For a small step $d$, a first-order Taylor expansion gives
-$L(\theta + d) \approx L(\theta) + \nabla L(\theta)^{\top} d$. Among all steps of a fixed length, the
-inner product is most negative when $d$ points along $-\nabla L(\theta)$. With $d = -\eta\,\nabla L$ the
-loss changes by about $-\eta\,\lVert\nabla L(\theta)\rVert^2$, which is never positive. The catch is
-``for a small step'': if $\eta$ is too large, the approximation no longer holds.
 
 \begin{example}[label=ex:parabola]{Three steps on a parabola}
   Minimise $L(\theta) = \theta^2$ from $\theta_0 = 4$ with $\eta = 0.25$.
+  \solution
   \step{Find the gradient.} $L'(\theta) = 2\theta$.
   \step{Write the update.} $\theta_{t+1} = \theta_t - 0.25 \cdot 2\theta_t = 0.5\,\theta_t$, so each step
   halves $\theta$.
@@ -51,18 +56,36 @@ loss changes by about $-\eta\,\lVert\nabla L(\theta)\rVert^2$, which is never po
 \end{example}
 
 \begin{figure}[H]
-  \centering
   \begin{tikzpicture}
-    \begin{axis}[width=0.72\linewidth, height=5.6cm, xlabel={$\theta$}, ylabel={$L(\theta)$},
-        xmin=-4.6, xmax=4.8, ymin=0, ymax=19, domain=-4.3:4.3, samples=80]
-      \addplot[sbmain, thick] {x^2};
-      \addplot[sbwarn, mark=*, mark size=2pt, -{Stealth}, thick] coordinates {(4,16) (2,4) (1,1) (0.5,0.25)};
-      \node[font=\small\sffamily, anchor=west, sbwarn] at (axis cs:4.05,16) {$\theta_0$};
-      \node[font=\small\sffamily, anchor=west, sbwarn] at (axis cs:2.1,3.7) {$\theta_1$};
+    \begin{axis}[width=\linewidth, height=6.2cm, xlabel={$\theta$}, ylabel={$L(\theta)$},
+        xmin=-4.6, xmax=4.9, ymin=0, ymax=19, domain=-4.3:4.3, samples=80]
+      \addplot[sbmain, very thick] {x^2};
+      \addplot[sbaccent!90!black, mark=*, mark size=2.2pt, very thick, -{Stealth}] coordinates {(4,16) (2,4) (1,1) (0.5,0.25)};
+      \node[font=\small, anchor=west] at (axis cs:4.1,16) {$\theta_0$};
+      \node[font=\small, anchor=west] at (axis cs:2.15,3.6) {$\theta_1$};
     \end{axis}
   \end{tikzpicture}
   \caption{The steps of \cref{ex:parabola}. They get shorter as the slope flattens.}
+  \label{fig:parabola}
 \end{figure}
+
+\subsection{Why it works}
+Why is the gradient the right direction, and not just a reasonable one? For a small step $d$, a
+first-order Taylor expansion gives
+\begin{align*}
+  L(\theta + d) &\approx L(\theta) + \nabla L(\theta)^{\top} d \why{Taylor, first order} \\
+                &= L(\theta) - \eta\,\lVert\nabla L(\theta)\rVert^2 \why{put $d = -\eta\,\nabla L(\theta)$} \\
+                &\le L(\theta). \why{a square is never negative}
+\end{align*}
+\ask{Where does this argument need the step to be small?}
+So the loss goes down at every step, as long as the approximation holds.
+\idx{Taylor expansion}\idx{gradient descent!why it works}
+
+\begin{deeper}[Why no other direction is better]
+  Among all steps $d$ of a fixed length, the Cauchy--Schwarz inequality says that $\nabla L(\theta)^{\top} d$ is
+  most negative when $d$ points exactly against the gradient. That is why the method is also called
+  \emph{steepest} descent.
+\end{deeper}
 
 \section{Choosing the learning rate}
 
@@ -70,33 +93,38 @@ loss changes by about $-\eta\,\lVert\nabla L(\theta)\rVert^2$, which is never po
   Tiny steps get you there, eventually. Giant steps carry you over the valley and up the other side.
 \end{plainwords}
 
-\subsection{How it works}
 On $L(\theta) = \theta^2$ the update is $\theta_{t+1} = (1 - 2\eta)\,\theta_t$, so everything depends on the
-factor $1 - 2\eta$:
+factor $1 - 2\eta$. \Cref{tab:rates} lists the cases.\idx{learning rate!choosing}
 
-\begin{center}
-  \small
-  \begin{tabular}{@{}lll@{}}
-    \toprule
+\begin{table}[H]
+  \caption{What the learning rate does on $L(\theta) = \theta^2$.}\label{tab:rates}
+  \begin{studytable}{Q[l,m] Q[l,m] X[l,m]}
     Learning rate & Factor $1-2\eta$ & What happens \\
-    \midrule
-    $0 < \eta < 0.5$ & between $0$ and $1$ & smooth convergence \\
-    $\eta = 0.5$ & $0$ & reaches the minimum in one step \\
-    $0.5 < \eta < 1$ & between $-1$ and $0$ & overshoots, but converges \\
-    $\eta > 1$ & below $-1$ & diverges: the loss grows \\
-    \bottomrule
-  \end{tabular}
-\end{center}
+    $0 < \eta < 0.5$ & between $0$ and $1$ & Smooth convergence \\
+    $\eta = 0.5$ & $0$ & Reaches the minimum in one step \\
+    $0.5 < \eta < 1$ & between $-1$ and $0$ & Jumps from side to side, but converges \\
+    $\eta > 1$ & below $-1$ & \term*{Divergence}{The loss grows without limit instead of settling.}: the loss grows \\
+  \end{studytable}
+\end{table}
 
-\begin{code}[language=Python]
-def gradient_descent(grad, theta, lr=0.25, steps=100, tol=1e-6):
+\marginfigure{\begin{tikzpicture}
+  \begin{axis}[width=5.2cm, height=4cm, xtick=\empty, ytick=\empty, xmin=0, xmax=10, ymin=0, ymax=5.4, domain=0:9.6, samples=40]
+    \addplot[sbwarn, thick, domain=0:4.2] {2.2*exp(0.2*x)} node[pos=0.95, right, font=\scriptsize] {too large};
+    \addplot[sbmuted, thick] {4.2*exp(-0.06*x)} node[pos=0.72, above, font=\scriptsize] {too small};
+    \addplot[sbexample, thick] {4*exp(-0.7*x)+0.25} node[pos=0.75, above, font=\scriptsize] {good};
+  \end{axis}
+\end{tikzpicture}}{Loss against time for three learning rates.}
+In code, the whole method is a short loop:
+
+\begin{codefile}[language=Python]{gradient\_descent.py}
+def descend(grad, theta, lr=0.25, steps=100, tol=1e-6):
     for _ in range(steps):
         step = lr * grad(theta)
         theta = theta - step        # against the gradient
-        if abs(step) < tol:         # steps are negligible: stop
+        if abs(step) < tol:         # steps are negligible
             break
     return theta
-\end{code}
+\end{codefile}
 
 \begin{mistake}
   Blaming the model when the loss goes \emph{up}. A rising or oscillating loss usually means the
@@ -114,22 +142,36 @@ def gradient_descent(grad, theta, lr=0.25, steps=100, tol=1e-6):
   \Cref{ch:overfitting} asks whether reaching the minimum of the training loss is what we want at all.
 \end{connections}
 
+\furtherreading{\textcite{goodfellow2016}, chapter~4, on numerical optimisation.}
 \begin{keypoints}
-  Gradient descent repeatedly moves the parameters a small step against the gradient, because that is
-  the direction in which the loss falls fastest. The learning rate sets the step size: too small is
-  slow, too large diverges.
+  \begin{itemize}
+    \item Gradient descent repeats one small step against the gradient, \cref{eq:gd}.
+    \item That is the direction in which the loss falls fastest, as long as the step is small.
+    \item Too small a learning rate is slow; too large a one oscillates or diverges.
+  \end{itemize}
 \end{keypoints}
 
 \begin{selftest}
   \question{Why is there a minus sign in the update rule?}
     {The gradient points towards the steepest \emph{increase} of the loss. We want the loss to
      decrease, so we move in the opposite direction.}
-  \question{Take one step on $L(\theta) = \theta^2$ from $\theta_0 = 3$ with $\eta = 0.1$.}
-    {$L'(3) = 6$, so $\theta_1 = 3 - 0.1 \cdot 6 = 2.4$.}
-  \question{For which $\eta$ does gradient descent on $\theta^2$ diverge?}
-    {For $\eta > 1$: the factor $1 - 2\eta$ is then below $-1$, so $\lvert\theta_t\rvert$ grows at every step.}
+  \question{Why do the steps get shorter near a minimum, even with a fixed learning rate?}
+    {The step is $\eta\,\nabla L(\theta)$, and the gradient itself goes to zero near a minimum.}
 \end{selftest}
 
 \begin{unsure}
   \item How does momentum change the update?
 \end{unsure}
+
+\begin{exercises}
+  \question[level=1, marks=2]{Take one step on $L(\theta) = \theta^2$ from $\theta_0 = 3$ with $\eta = 0.1$.}
+    {$L'(3) = 6$, so $\theta_1 = 3 - 0.1 \cdot 6 = 2.4$.}
+  \question[level=2, marks=4, hint=Write the update as a factor times $\theta_t$.]
+    {For which learning rates does gradient descent on $L(\theta) = 3\theta^2$ converge?}
+    {The update is $\theta_{t+1} = (1 - 6\eta)\,\theta_t$. It converges when $\lvert 1 - 6\eta\rvert < 1$, so for
+     $0 < \eta < \tfrac13$.}
+  \question[level=3, marks=6, source=Exam style]{Show that one step with $\eta = \frac{1}{2a}$ minimises
+    $L(\theta) = a\theta^2 + b\theta + c$ with $a > 0$, whatever the starting point.}
+    {$L'(\theta) = 2a\theta + b$, so $\theta_1 = \theta_0 - \frac{1}{2a}(2a\theta_0 + b) = -\frac{b}{2a}$. That is the vertex
+     of the parabola, and it doesn't depend on $\theta_0$.}
+\end{exercises}

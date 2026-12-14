@@ -186,11 +186,15 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 | `flashcards` | Eight cards per A4 page from `\card{topic}{question}{answer}`; print double-sided and cut |
 | `cheatsheet` | One-page landscape cheat sheet: three columns of coloured topic boxes, Roboto Condensed |
 
-The study book (`study-book`):
+The study book (`study-book`) is laid out like a published textbook: cover, title page, part pages, full-width lecture openers, a margin column, tabs on the page edge, and a back cover.
 - **Add a lecture:** copy `chapters/new-lecture.tex`, fill it in, and add an `\include` line to `main.tex`. The copy has a prompt in every box.
-- **Each concept** goes from plain words to a definition, how and why it works, a worked example, common mistakes and an exam tip. Delete the boxes you don't need.
-- **Collected for you:** `\term{word}{meaning}` fills the alphabetical key terms, `\keyformula` the formula sheet, `\question{q}{a}` the answers at the back, and `\lecture[confidence=3]{...}` the revision tracker at the front.
-- **Long book?** Uncomment `\includeonly` in `main.tex` to compile only the chapter you are writing.
+- **See what you can use:** the appendix of the PDF (`chapters/formatting-guide.tex`) shows the formatting next to its source: theorems and proofs, side notes, comparisons, numbered steps, tables, picture pairs, code with output, pseudocode, case studies, quotes. Remove its `\include` line when you are done with it.
+- **Change the look:** `theme` (`ocean`, `forest`, `plum`, `ember`, `slate`) and `font` (`palatino`, `libertinus`, `times`) are options at the top of `main.tex`.
+- **Collected for you:** `\term{word}{meaning}` explains a word in the margin and adds it to the key terms and the index, `\keyformula` fills the formula sheet, `\question[level=2, marks=4]{q}{a}` the answers at the back, `\textcite` the list of sources, and `\lecture[confidence=3]{...}` the revision tracker.
+- **Pictures later:** `\figureimage{name}{caption}` shows a labelled placeholder until `figs/name` exists.
+- **Print it:** change `oneside,openany` to `twoside,openright`. Margins and tabs then mirror, and lectures start on right-hand pages.
+- **Long book?** Uncomment `\includeonly` in `main.tex` to compile only the lecture you are writing.
+- **Started a book with v0.1.7 or earlier?** Create a new study book and copy its `studybook.sty` over the one in your project. Your chapters keep working. For the new front and back pages, copy the matching lines from the new `main.tex` too, along with `refs.bib`.
 
 **Homework & exams**
 

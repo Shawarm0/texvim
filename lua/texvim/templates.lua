@@ -26,7 +26,7 @@ M.list = {
   { cat = "Lecture notes", name = "code-notes", icon = "󰠮 ", pages = "1", desc = "Programming notes · code, pseudocode, traces, complexity" },
   { cat = "Lecture notes", name = "margin-notes", icon = "󰠮 ", pages = "1", desc = "Margin notes · key words and questions beside the text" },
   { cat = "Lecture notes", name = "handout", icon = "󰠮 ", pages = "1", desc = "Tufte-style handout · side notes, margin figures" },
-  { cat = "Study & revision", name = "study-book", icon = "󰂺 ", pages = "4", desc = "Study book · one in-depth chapter per lecture, glossary, formulas, answers" },
+  { cat = "Study & revision", name = "study-book", icon = "󰂺 ", pages = "1,8", desc = "Study book · textbook design: lectures in depth, margin notes, exercises, index" },
   { cat = "Study & revision", name = "topic-sheet", icon = "󰠮 ", pages = "1", desc = "Topic summary · one topic on one page" },
   { cat = "Study & revision", name = "flashcards", icon = "󰠮 ", pages = "1,2", desc = "Flashcards · eight per page, answers on the back" },
   { cat = "Study & revision", name = "cheatsheet", icon = "󰠮 ", pages = "1", desc = "Cheat sheet · landscape, three columns of coloured boxes" },

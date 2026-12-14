@@ -1,231 +1,668 @@
-% Look and building blocks of the study book. You write in main.tex and chapters/;
-% change this file only to change colours, fonts or the boxes themselves.
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{studybook}[2026/12/14 Study book layout]
+% Design of the study book: page layout, colours, openers, boxes, and everything that is
+% collected for the front and back. You write in main.tex and chapters/; see the formatting
+% guide (chapters/formatting-guide.tex) for what is available.
+%
+%   \usepackage[theme=ocean, font=palatino]{studybook}
+%   theme = ocean | forest | plum | ember | slate        font = palatino | libertinus | times
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{studybook}[2026/12/14 v2 Study book design]
 
-% ── Typography & page ───────────────────────────────────────────────────
+\DeclareKeys[studybook]{theme.store=\sb@theme, font.store=\sb@font}
+\SetKeys[studybook]{theme=ocean, font=palatino}
+\ProcessKeyOptions[studybook]
+
+% ═══ Typography ═════════════════════════════════════════════════════════
 \RequirePackage[T1]{fontenc}
 \RequirePackage{amsmath,amsthm,mathtools}
-\RequirePackage{newpxtext}                          % Palatino text
-\RequirePackage[scaled=0.95]{sourcesans}         % headings and box titles
-\RequirePackage[scaled=0.85]{sourcecodepro}         % code
-\RequirePackage{newpxmath}
+\def\sb@tmpa{libertinus}\def\sb@tmpb{times}
+\ifx\sb@font\sb@tmpa
+  \RequirePackage{libertinus}\RequirePackage{libertinust1math}\def\sb@fontname{Libertinus}
+\else\ifx\sb@font\sb@tmpb
+  \RequirePackage{newtxtext}\RequirePackage{newtxmath}\def\sb@fontname{TeX Gyre Termes}
+\else
+  \RequirePackage{newpxtext}\RequirePackage{newpxmath}\def\sb@fontname{TeX Gyre Pagella}
+\fi\fi
+\RequirePackage[scaled=0.95]{sourcesans}             % headings, labels, margin
+\RequirePackage[scaled=0.85]{sourcecodepro}          % code
+\RequirePackage{fontawesome5}
 \RequirePackage{microtype}
-\RequirePackage[a4paper,left=2.6cm,right=2.6cm,top=2.6cm,bottom=2.5cm,headheight=15pt]{geometry}
-\RequirePackage{setspace}\setstretch{1.08}
-\RequirePackage{parskip}
-\RequirePackage{enumitem}
-\setlist{itemsep=2pt, parsep=1pt, topsep=2pt}
-\RequirePackage{booktabs,array,graphicx,float}
-\graphicspath{{figs/}}
+\RequirePackage{setspace}\setstretch{1.07}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000 \widowpenalty=9000
 \raggedbottom
 
-% ── Colours ─────────────────────────────────────────────────────────────
-\RequirePackage{xcolor}
-\definecolor{sbink}{HTML}{1C2B3A}
-\definecolor{sbmain}{HTML}{1F5FA8}    % headings, definitions
-\definecolor{sbplain}{HTML}{0F8A7E}   % in plain words
-\definecolor{sbexample}{HTML}{2E7D32} % worked examples
-\definecolor{sbwarn}{HTML}{C0392B}    % common mistakes
-\definecolor{sbexam}{HTML}{B7791F}    % exam tips
-\definecolor{sbtest}{HTML}{6A4C93}    % self-test
-\colorlet{sbmuted}{sbink!60}
+% ═══ Page: text column + margin column ══════════════════════════════════
+% Works one-sided (screen) and two-sided (print): set it in \documentclass in main.tex.
+\newlength{\sbinner}\setlength{\sbinner}{2.2cm}
+\RequirePackage[a4paper, left=\sbinner, textwidth=12.2cm, marginparsep=0.7cm,
+  marginparwidth=4.2cm, top=2.7cm, bottom=2.3cm, headheight=15pt, headsep=0.75cm, footskip=1.4cm]{geometry}
+\newlength{\sbextra}\setlength{\sbextra}{\dimexpr\marginparsep+\marginparwidth}
+\newlength{\sbtext}\setlength{\sbtext}{\textwidth}  % \textwidth itself is smaller inside boxes
+\RequirePackage{changepage}\strictpagecheck
 
-% ── Drawing, plots, code ────────────────────────────────────────────────
+% ═══ Colours ════════════════════════════════════════════════════════════
+\RequirePackage[table]{xcolor}
+\newcommand{\sb@newtheme}[4]{\@namedef{sb@theme@#1}{\definecolor{sbmain}{HTML}{#2}%
+  \definecolor{sbdark}{HTML}{#3}\definecolor{sbaccent}{HTML}{#4}}}
+%             name     main    dark    accent
+\sb@newtheme{ocean} {1F5FA8}{10294A}{E3A53B}
+\sb@newtheme{forest}{2A7A50}{12332A}{DDA63A}
+\sb@newtheme{plum}  {7B3F93}{2D1839}{E8956B}
+\sb@newtheme{ember} {B24A2B}{3A1B15}{E2B03B}
+\sb@newtheme{slate} {3F5F7A}{1D2933}{D18D5F}
+\@ifundefined{sb@theme@\sb@theme}
+  {\PackageError{studybook}{Unknown theme `\sb@theme'}{Use ocean, forest, plum, ember or slate.}\@nameuse{sb@theme@ocean}}
+  {\@nameuse{sb@theme@\sb@theme}}
+\colorlet{sbink}{sbdark!75!black}
+\colorlet{sbmuted}{sbink!62}
+\definecolor{sbplain}{HTML}{0F8A7E}
+\definecolor{sbexample}{HTML}{2E7D32}
+\definecolor{sbwarn}{HTML}{C0392B}
+\definecolor{sbexam}{HTML}{A9690F}
+\definecolor{sbtest}{HTML}{6A4C93}
+
+% ═══ Packages for content ═══════════════════════════════════════════════
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt, parsep=1pt, topsep=4pt}
+\setlist[itemize,1]{label={\color{sbmain}\footnotesize\raisebox{0.15ex}{$\blacktriangleright$}}, leftmargin=1.5em}
+\setlist[itemize,2]{label={\color{sbmain}--}}
+\setlist[enumerate,1]{label={\sffamily\bfseries\color{sbmain}\arabic*}, leftmargin=1.6em}
+\RequirePackage{booktabs,array,graphicx,float,multicol}
+\graphicspath{{figs/}}
+\RequirePackage{tabularray}
+\RequirePackage{soul}
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18, every axis/.append style={axis lines=left, tick align=outside,
   label style={font=\small\sffamily}, tick label style={font=\footnotesize\sffamily}}}
 \usetikzlibrary{arrows.meta,positioning,calc}
+\RequirePackage{algorithm}
+\RequirePackage[noend]{algpseudocode}
 \RequirePackage{listings}
 \lstdefinestyle{studybook}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces,
   keywordstyle=\color{sbmain}\bfseries, commentstyle=\color{sbmuted}\itshape,
-  stringstyle=\color{sbexample}, showstringspaces=false, breaklines, tabsize=4,
-  numbers=left, numberstyle=\scriptsize\sffamily\color{sbmuted}, numbersep=8pt, xleftmargin=18pt,
-  aboveskip=8pt, belowskip=8pt}
+  stringstyle=\color{sbexample}, showstringspaces=false, breaklines, tabsize=4}
 \lstset{style=studybook}
-% \begin{code}[language=Python] ... \end{code}
-\lstnewenvironment{code}[1][]{\lstset{style=studybook,#1}}{}
+\RequirePackage[backend=biber,style=authoryear,maxcitenames=2,dashed=false]{biblatex}
 
-% ── Headings, header, contents ──────────────────────────────────────────
-\RequirePackage{titlesec}
-\titleformat{\chapter}[display]{\sffamily\bfseries\color{sbink}}
-  {\normalsize\color{sbmain}\MakeUppercase{\chaptertitlename}\ \thechapter}{4pt}{\Huge}
-\titleformat{name=\chapter,numberless}{\sffamily\bfseries\Huge\color{sbink}}{}{0pt}{}
-\titlespacing*{\chapter}{0pt}{-6pt}{12pt}
-\titleformat{\section}{\sffamily\bfseries\Large\color{sbmain}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\sffamily\bfseries\large\color{sbink}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{22pt plus 4pt}{6pt}
-\titlespacing*{\subsection}{0pt}{14pt plus 3pt}{3pt}
+% ═══ Headings, contents, running heads ══════════════════════════════════
+\newif\ifsb@notab
+\RequirePackage[explicit]{titlesec}
+\RequirePackage{titletoc}
+\renewcommand{\chaptername}{Lecture}
 \setcounter{secnumdepth}{1}
 \setcounter{tocdepth}{1}
-\renewcommand{\chaptername}{Lecture}
+\renewcommand{\tableofcontents}{\chapter*{\contentsname}\markboth{\contentsname}{}\@starttoc{toc}}
+\renewcommand{\cleardoublepage}{\clearpage % blank pages in the print version are really blank
+  \if@twoside\ifodd\c@page\else\sb@blankpage\fi\fi}
+\newcommand{\sb@blankpage}{\global\sb@notabtrue\thispagestyle{empty}\null\clearpage}
+\titleformat{\section}{\sffamily\bfseries\Large\color{sbmain}\raggedright}
+  {\thesection}{0.7em}{#1}[\nobreak\vspace{3pt}{\color{sbmain!35}\titlerule[0.6pt]}]
+\titleformat{name=\section,numberless}{\sffamily\bfseries\Large\color{sbmain}\raggedright}
+  {}{0pt}{#1}[\nobreak\vspace{3pt}{\color{sbmain!35}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\sffamily\bfseries\large\color{sbink}\raggedright}{}{0pt}{#1}
+\titleformat{\subsubsection}[runin]{\sffamily\bfseries\color{sbmain}}{}{0pt}{#1.}
+\newcommand{\sectionbreak}{% a new page only when the heading and a few lines don't fit
+  \if@nobreak\else\par\penalty\z@
+    \ifdim\pagetotal>\z@\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip \newpage\fi\fi\fi}
+\titlespacing*{\section}{0pt}{24pt plus 5pt minus 2pt}{10pt}
+\titlespacing*{\subsection}{0pt}{15pt plus 3pt minus 1pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt}{0.6em}
+
+\titlecontents{part}[0pt]{\addvspace{20pt}\sffamily\bfseries\small\color{sbaccent!85!black}}
+  {\MakeUppercase{\partname}\ \thecontentslabel\quad}{}{}[\vspace{2pt}{\color{sbaccent}\titlerule[0.8pt]}]
+\titlecontents{chapter}[2.4em]{\addvspace{11pt}\sffamily\bfseries\color{sbink}}
+  {\contentslabel[\color{sbmain}\Large\thecontentslabel]{2.4em}}{\hspace*{-2.4em}}{\hfill\contentspage}
+\titlecontents{section}[2.4em]{\addvspace{1.5pt}\small\color{sbink}}
+  {\makebox[2.2em][l]{\color{sbmuted}\thecontentslabel}}{}{\hfill\color{sbmuted}\contentspage}
+
 \RequirePackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
-\fancyhead[L]{\small\sffamily\color{sbmuted}\leftmark}
-\fancyhead[R]{\small\sffamily\color{sbmuted}\thepage}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{sbmuted}\thepage}}
+\if@twoside \fancyhfoffset[LE,RO]{\sbextra}\else \fancyhfoffset[R]{\sbextra}\fi
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{sbink!25}\hrule height \headrulewidth width\headwidth}}
+\newcommand{\sb@headfont}{\footnotesize\sffamily\color{sbmuted}}
+\newcommand{\sb@folio}{{\normalsize\sffamily\bfseries\color{sbmain}\thepage}}
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter\enspace\textbar\enspace\fi #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\enspace #1}%
+  \sb@aux{\sbdatasection{\thechapter}{\thesection}{\unexpanded{#1}}{\noexpand\thepage}}}
+\if@twoside
+  \fancyhead[LE]{\sb@folio\qquad\sb@headfont\leftmark}\fancyhead[RO]{\sb@headfont\rightmark\qquad\sb@folio}
+\else
+  \fancyhead[L]{\sb@headfont\leftmark}\fancyhead[R]{\sb@headfont\rightmark\qquad\sb@folio}
+\fi
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \if@twoside\fancyfoot[LE,RO]{\sb@folio}\else\fancyfoot[R]{\sb@folio}\fi}
 
 \RequirePackage[colorlinks,allcolors=sbmain,bookmarksnumbered]{hyperref}
 \RequirePackage[capitalize,noabbrev]{cleveref}
 \crefname{chapter}{Lecture}{Lectures}
+\crefname{appendix}{Appendix}{Appendices}
 
-% ── Boxes ───────────────────────────────────────────────────────────────
-\RequirePackage[most]{tcolorbox}
-\tcbset{
-  studybox/.style 2 args={enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
-    borderline west={3pt}{0pt}{#1}, colback=#1!6, left=11pt, right=10pt, top=7pt, bottom=7pt,
-    before skip=11pt plus 2pt, after skip=11pt plus 2pt, parbox=false,
-    title={#2}, coltitle=#1, colbacktitle=#1!6, fonttitle=\sffamily\bfseries\small,
-    attach title to upper={\par}},
-}
-\newtcolorbox{plainwords}{studybox={sbplain}{In plain words}}
-\newtcolorbox{mistake}{studybox={sbwarn}{Common mistake}}
-\newtcolorbox{examtip}{studybox={sbexam}{In the exam}}
-\newtcolorbox{connections}{studybox={sbmuted}{How this connects}}
-\newtcolorbox{keypoints}{studybox={sbmain}{The lecture in a few lines}}
-% numbered, and \cref-able: \begin{definition}[label=def:x]{Name}
-\newtcolorbox[auto counter, number within=chapter, crefname={Definition}{Definitions}]{definition}[2][]{%
-  studybox={sbmain}{Definition \thetcbcounter\quad #2}, #1}
-\newtcolorbox[auto counter, number within=chapter, crefname={Example}{Examples}]{example}[2][]{%
-  studybox={sbexample}{Worked example \thetcbcounter\quad #2}, code={\setcounter{sbstep}{0}}, #1}
-\newcounter{sbstep}
-% \step{What you do} why and how
-\newcommand{\step}[1]{\par\smallskip\stepcounter{sbstep}%
-  {\sffamily\bfseries\small\color{sbexample}Step \arabic{sbstep}.}\ \textbf{#1}\ }
+% ═══ Remembered from the last run (through the .aux file) ═══════════════
+% titles and pages of lectures and sections, and where each margin note sits
+\newcommand{\sb@aux}[1]{\if@filesw
+  \begingroup\let\protect\noexpand \edef\sb@tmp{\write\@auxout{\sb@escape#1}}\expandafter\endgroup\sb@tmp\fi}
+\def\sb@escape#1{\string#1}
+\newcommand{\sbdatasection}[4]{\@ifundefined{sb@secs@#1}{\global\@namedef{sb@secs@#1}{}}{}%
+  \expandafter\g@addto@macro\csname sb@secs@#1\endcsname{\sb@secline{#2}{#3}{#4}}}
+\newcommand{\sbdatatitle}[2]{\global\@namedef{sb@title@#1}{#2}}
+\newcommand{\sbdatalecture}[4]{%
+  \@ifundefined{sb@lecs@#1}{\global\@namedef{sb@lecs@#1}{}}{}%
+  \expandafter\g@addto@macro\csname sb@lecs@#1\endcsname{\sb@lecline{#2}{#3}{#4}}}
+\newcommand{\sbdatanote}[5]{\global\@namedef{sb@note@#1}{{#2}{#3}{#4}{#5}}}
+\AtBeginDocument{% the .aux file is read again at the end: ignore it then
+  \AtEndDocument{\let\sbdatasection\@gobblefour\let\sbdatalecture\@gobblefour}}
+\newcommand{\sb@hyperpage}[1]{\hyperlink{page.#1}{#1}}
 
-% What you should be able to do after the lecture: \begin{objectives} \item ... \end{objectives}
-\newenvironment{objectives}
-  {\begin{tcolorbox}[studybox={sbmain}{After this chapter I can\dots}]
-   \begin{itemize}[label={\color{sbmain}$\square$}, leftmargin=1.6em]}
-  {\end{itemize}\end{tcolorbox}}
-% Things to come back to: \begin{unsure} \item ... \end{unsure}
-\newenvironment{unsure}
-  {\begin{tcolorbox}[studybox={sbwarn}{Still unsure about}]
-   \begin{itemize}[label={\color{sbwarn}$\square$}, leftmargin=1.6em]}
-  {\end{itemize}\end{tcolorbox}}
+% ═══ Margin notes ═══════════════════════════════════════════════════════
+% Like \marginpar, but they also work inside boxes and never overlap: each note's position is
+% saved in the .aux file, and on the next run notes that would collide are moved down.
+\newcounter{sbnote}[chapter]\newcommand{\sb@noteid}{\thechapter-\arabic{sbnote}}
+\newbox\sb@notebox
+\newcount\sb@lastnotepage \newdimen\sb@lastnotebottom
+\newdimen\sb@top \newdimen\sb@dx \newdimen\sb@dy \newdimen\sb@total
+\newcommand{\sb@marginfont}{\normalfont\footnotesize\sffamily\linespread{1}\selectfont\color{sbink}}
+\newcommand{\sb@placenote}[1]{%
+  \stepcounter{sbnote}%
+  \begingroup
+    \setbox\sb@notebox\vtop{\color@begingroup\hsize\marginparwidth\@parboxrestore\parindent\z@
+      \sb@marginfont\raggedright #1\par\color@endgroup}%
+    \sb@total\dimexpr\ht\sb@notebox+\dp\sb@notebox\relax
+    \pdfsavepos
+    \if@filesw\edef\sb@tmp{\write\@auxout{\string\sbdatanote{\sb@noteid}%
+      {\noexpand\the\noexpand\c@page}{\noexpand\the\noexpand\pdflastxpos}%
+      {\noexpand\the\noexpand\pdflastypos}{\the\sb@total}}}\sb@tmp\fi
+    \@ifundefined{sb@note@\sb@noteid}{}{%
+      \expandafter\expandafter\expandafter\sb@position\csname sb@note@\sb@noteid\endcsname}%
+  \endgroup}
+\newcommand{\sb@position}[4]{% page, x, y (sp), height on the last run
+  \sb@dx\dimexpr\sbinner+\sbtext+\marginparsep\relax
+  \if@twoside\ifodd#1\else \sb@dx\dimexpr\paperwidth-\sbinner-\sbtext-\sbextra\relax\fi\fi
+  \advance\sb@dx-#2sp
+  \sb@top\dimexpr#3sp+\ht\sb@notebox\relax
+  \ifnum\sb@lastnotepage=#1\relax
+    \ifdim\sb@top>\dimexpr\sb@lastnotebottom-9pt\relax \sb@top\dimexpr\sb@lastnotebottom-9pt\relax\fi
+  \fi
+  \ifdim\dimexpr\sb@top-\sb@total\relax<2.4cm % would run off the page: move up if there is room
+    \sb@dy\dimexpr2.4cm+\sb@total\relax
+    \ifnum\sb@lastnotepage=#1\relax\ifdim\sb@dy>\dimexpr\sb@lastnotebottom-9pt\relax
+      \sb@dy\dimexpr\sb@lastnotebottom-9pt\relax\fi\fi
+    \sb@top\sb@dy
+  \fi
+  \global\sb@lastnotepage#1\relax
+  \global\sb@lastnotebottom\dimexpr\sb@top-\sb@total\relax
+  \sb@dy\dimexpr\sb@top-\ht\sb@notebox-#3sp\relax
+  \hbox to\z@{\hskip\sb@dx\smash{\raise\sb@dy\box\sb@notebox}\hss}}
+\newcommand{\sb@margin}[1]{%
+  \ifvmode
+    \begingroup \skip@\lastskip \ifdim\skip@=\z@\else\vskip-\skip@\fi \dimen@\prevdepth
+      \setbox\z@\hbox{\sb@placenote{#1}}\ht\z@\z@\dp\z@\z@
+      \nobreak\nointerlineskip\box\z@\nobreak \ifdim\skip@=\z@\else\vskip\skip@\fi \prevdepth\dimen@
+    \endgroup
+  \else \@bsphack\sb@placenote{#1}\@esphack \fi}
+\newcommand{\sb@marginhead}[3]{\textcolor{#1}{\rule{\marginparwidth}{0.7pt}}\par\vspace{2pt}%
+  {\bfseries\color{#1}\if\relax\detokenize{#2}\relax\else{\scriptsize\faIcon{#2}}\enspace\fi #3\par}\vspace{1pt}}
 
-% \figureimage[width]{file in figs/}{caption}
-\newcommand{\figureimage}[3][0.75\linewidth]{%
-  \begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\end{figure}}
-\RequirePackage[font={small,sf},labelfont={bf,color=sbmain}]{caption}
+% \sidenote{text}   \sidenote[Title]{text}   \ask{question}
+\newcommand{\sidenote}[2][]{\sb@margin{\if\relax\detokenize{#1}\relax
+  \textcolor{sbmuted}{\rule{\marginparwidth}{0.7pt}}\par\vspace{2pt}\else\sb@marginhead{sbmuted}{}{#1}\fi #2}}
+\newcommand{\ask}[1]{\sb@margin{\sb@marginhead{sbtest}{question-circle}{Can I answer this?}#1}}
 
-% ── Lists collected for the front and back of the book ──────────────────
-% Every \lecture, \term, \keyformula and \question is also written to a helper file, like the
-% table of contents, and printed by \revisiontracker, \glossary..., \formulasheet and \answers.
-\newcommand{\sbcollect}[2]{\addtocontents{#1}{#2}}
-\newcommand{\sbpage}[1]{\hyperlink{page.#1}{#1}}
+% ═══ Thumb tabs on the page edge ════════════════════════════════════════
+\newcommand{\sb@tab}{%
+  \if@mainmatter\ifnum\value{chapter}>\z@\ifsb@notab\else
+    \@tempcnta\value{chapter}\advance\@tempcnta\m@ne
+    \@tempcntb\@tempcnta \divide\@tempcntb12 \multiply\@tempcntb12 \advance\@tempcnta-\@tempcntb
+    \@tempdima\dimexpr3.2cm+1.9cm*\@tempcnta\relax
+    \@tempdimb\dimexpr\paperwidth-0.75cm\relax
+    \if@twoside\ifodd\c@page\else\@tempdimb\z@\fi\fi
+    \put(\@tempdimb,-\dimexpr\@tempdima+1.6cm\relax){\color{sbmain}\rule{0.75cm}{1.6cm}}%
+    \put(\@tempdimb,-\dimexpr\@tempdima+0.95cm\relax){\makebox[0.75cm]{\sffamily\bfseries\color{white}\thechapter}}%
+  \fi\fi\fi \global\sb@notabfalse}
+\AddToHook{shipout/background}{\sb@tab}
 
-% \lecture[date=..., source=..., confidence=0..5]{Title}
-\pgfkeys{/studybook/.cd, date/.initial=, source/.initial=, confidence/.initial=0}
-\newcommand{\sbdots}[1]{%
+% ═══ Openers ════════════════════════════════════════════════════════════
+% \lecture[date=, source=, time=, confidence=0..5, image=, quote=, quoteby=]{Title}
+\pgfkeys{/studybook/.cd, date/.initial=, source/.initial=, time/.initial=, confidence/.initial=,
+  image/.initial=, quote/.initial=, quoteby/.initial=}
+\newcommand{\sb@key}[1]{\pgfkeysvalueof{/studybook/#1}}
+\newcommand{\sb@clearkeys}{\pgfkeys{/studybook/.cd, date=, source=, time=, confidence=, image=, quote=, quoteby=}}
+\newcommand{\sb@ifkey}[2]{\pgfkeysgetvalue{/studybook/#1}{\sb@tmp}%
+  \ifx\sb@tmp\@empty\else#2\fi}
+\newcommand{\sbdots}[2][sbmain]{%
   \begin{tikzpicture}[baseline=-0.6ex]
     \foreach \i in {1,...,5} {
-      \ifnum\i>#1\relax \draw[sbmain!45] (0.3*\i,0) circle (2.6pt);
-      \else \filldraw[sbmain] (0.3*\i,0) circle (2.6pt); \fi}
+      \ifnum\i>#2\relax \draw[#1!50] (0.28*\i,0) circle (2.3pt);
+      \else \filldraw[#1] (0.28*\i,0) circle (2.3pt); \fi}
   \end{tikzpicture}}
+\newcommand{\sb@pattern}[2]{% #1 centre, #2 opacity
+  \foreach \i in {1,...,9} \draw[white, opacity=#2, line width=0.6pt] (#1) circle (0.85*\i);}
+\newcommand{\sb@meta}[2]{{\footnotesize\color{sbaccent}\faIcon{#1}}\enspace #2\hspace{1.8em}}
+
+\newcommand{\sb@opener}[1]{%
+  \global\sb@notabtrue\sb@aux{\sbdatatitle{\thechapter}{\unexpanded{#1}}}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (nw) at (current page.north west);
+    \coordinate (ne) at (current page.north east);
+    \begin{scope}
+      \clip (nw) rectangle ([yshift=-8.6cm]ne);
+      \fill[sbdark] (nw) rectangle ([yshift=-8.6cm]ne);
+      \sb@ifkey{image}{\node[anchor=north, inner sep=0, opacity=0.3] at (current page.north)
+        {\includegraphics[width=\paperwidth]{\sb@key{image}}};}
+      \sb@pattern{[xshift=-2.6cm,yshift=-2.2cm]ne}{0.10}
+      \node[anchor=north east, text=white, opacity=0.16, inner sep=0, font=\sffamily\bfseries\fontsize{150}{150}\selectfont]
+        at ([xshift=-1.6cm,yshift=-1.3cm]ne) {\thechapter};
+    \end{scope}
+    \fill[sbaccent] ([yshift=-8.6cm]nw) rectangle ([yshift=-8.72cm]ne);
+    \node[anchor=south west, align=flush left, text width=15.2cm, inner sep=0, text=white, font=\sffamily]
+      at ([xshift=\sbinner,yshift=-6.9cm]nw)
+      {{\small\bfseries\color{sbaccent}\MakeUppercase{\@chapapp}\ \thechapter\par}\vspace{7pt}%
+       {\fontsize{32}{36}\selectfont\bfseries #1\par}};
+    \node[anchor=west, inner sep=0, text=white!88!sbdark, font=\small\sffamily] at ([xshift=\sbinner,yshift=-7.8cm]nw)
+      {\sb@ifkey{date}{\sb@meta{calendar-alt}{\sb@key{date}}}\sb@ifkey{source}{\sb@meta{file-alt}{\sb@key{source}}}%
+       \sb@ifkey{time}{\sb@meta{clock}{\sb@key{time}}}%
+       \sb@ifkey{confidence}{\sb@meta{signal}{Confidence\enspace\sbdots[sbaccent]{\sb@key{confidence}}}}};
+  \end{tikzpicture}%
+  \vspace*{6.35cm}%
+  \@ifundefined{sb@secs@\thechapter}{}{%
+    \par\noindent\sb@placenote{\sb@marginhead{sbmain}{list-ul}{In this \MakeLowercase{\@chapapp}}\vspace{2pt}%
+      \@nameuse{sb@secs@\thechapter}}\par\nobreak\vspace{-\baselineskip}}%
+  \sb@ifkey{quote}{\noindent\begin{minipage}{\linewidth}\raggedright
+      {\large\itshape\color{sbmain}\sb@key{quote}\par}%
+      \sb@ifkey{quoteby}{\vspace{3pt}{\small\sffamily\color{sbmuted}\textemdash\ \sb@key{quoteby}\par}}%
+    \end{minipage}\par\vspace{10pt}}%
+  }
+\newcommand{\sb@secline}[3]{\par\noindent\hangindent2.1em\makebox[2.1em][l]{\color{sbmain}\hyperlink{section.#1}{#1}}#2\par\vspace{2pt}}
+\titleformat{\chapter}[block]{}{}{0pt}{\sb@opener{#1}}
+\titlespacing*{\chapter}{0pt}{0pt}{0pt}
+\newcommand{\sb@plainopener}[1]{\global\sb@notabtrue
+  {\sffamily\bfseries\fontsize{30}{34}\selectfont\color{sbdark}\raggedright #1\par}\vspace{9pt}%
+  {\color{sbaccent}\rule{2.2cm}{3pt}}}
+\titleformat{name=\chapter,numberless}[block]{}{}{0pt}{\sb@plainopener{#1}}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{20pt}
+
 \newcommand{\lecture}[2][]{%
-  \pgfkeys{/studybook/.cd, date=, source=, confidence=0, #1}%
-  \chapter{#2}%
-  \edef\sb@conf{\pgfkeysvalueof{/studybook/confidence}}%
-  \sbcollect{prg}{\protect\sbtrackerrow{\thechapter}{\unexpanded{#2}}{\sb@conf}{\thepage}}%
-  {\noindent\small\sffamily\color{sbmuted}%
-   \pgfkeysvalueof{/studybook/date}\hfill\pgfkeysvalueof{/studybook/source}\hfill
-   Confidence\enspace\sbdots{\sb@conf}\par}%
-  \nobreak\vspace{5pt}{\color{sbmain}\hrule height 0.8pt}\nobreak\vspace{10pt}}
+  \sb@clearkeys\pgfkeys{/studybook/.cd,#1}%
+  \edef\sb@conf{\sb@key{confidence}}\ifx\sb@conf\@empty\def\sb@conf{0}\fi
+  \chapter{#2}\sb@clearkeys
+  \sb@aux{\sbdatalecture{\thepart}{\thechapter}{\unexpanded{#2}}{\noexpand\thepage}}%
+  \addtocontents{prg}{\protect\sbtrackeritem{\thechapter}{\unexpanded{#2}}{\sb@conf}{\thepage}}}
 
-% \term{word}{meaning}: the word in colour here, word + meaning in the glossary
-\newcommand{\term}[2]{\textbf{\color{sbmain}#1}%
-  \sbcollect{trm}{\protect\sbtermentry{\unexpanded{#1}}{\unexpanded{#2}}{\thepage}}}
+% \studypart{Title}{What this part is about}: a full-page divider with its lectures
+\newcommand{\sb@lecline}[3]{\par\noindent\makebox[1.1cm][l]{\bfseries\color{sbaccent}#1}%
+  \hyperlink{chapter.#1}{\color{white}#2}\hfill\color{white!65!sbdark}#3\par\vspace{7pt}}
+\newcommand{\studypart}[2]{%
+  \if@openright\cleardoublepage\else\clearpage\fi
+  \refstepcounter{part}\global\sb@notabtrue\thispagestyle{empty}%
+  \addcontentsline{toc}{part}{\protect\numberline{\thepart}#1}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[sbdark] (current page.north west) rectangle (current page.south east);
+    \sb@pattern{[xshift=-1cm,yshift=1cm]current page.south east}{0.09}
+    \fill[sbaccent] ([xshift=\sbinner,yshift=-7.2cm]current page.north west) rectangle ++(2.2cm,0.11cm);
+    \node[anchor=north west, align=flush left, text width=15cm, inner sep=0, text=white, font=\sffamily]
+      at ([xshift=\sbinner,yshift=-7.9cm]current page.north west)
+      {{\large\bfseries\color{sbaccent}\MakeUppercase{\partname}\ \thepart\par}\vspace{8pt}%
+       {\fontsize{40}{46}\selectfont\bfseries #1\par}\vspace{16pt}%
+       {\large\color{white!82!sbdark}#2\par}\vspace{34pt}%
+       \@ifundefined{sb@lecs@\thepart}{}{\@nameuse{sb@lecs@\thepart}}};
+  \end{tikzpicture}\clearpage}
 
-% \keyformula{Name}{maths}{what the symbols mean}
-\newcommand{\keyformula}[3]{%
-  \begin{tcolorbox}[enhanced, sharp corners, boxrule=0.8pt, colframe=sbmain, colback=white,
-      left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=11pt, after skip=11pt]
-    {\sffamily\bfseries\small\color{sbmain}#1}\par
-    {\centering$\displaystyle #2$\par}\smallskip
-    {\small #3\par}
+% ═══ Cover, title page, colophon, back cover ════════════════════════════
+% \bookdetails{title=..., subtitle=..., author=..., module=..., institution=..., year=..., edition=..., coverimage=...}
+\pgfkeys{/studydetails/.cd, title/.initial=Study Book, subtitle/.initial=, author/.initial=, module/.initial=,
+  institution/.initial=, year/.initial=\the\year, edition/.initial=First edition, coverimage/.initial=}
+\newcommand{\bookdetails}[1]{\pgfkeys{/studydetails/.cd,#1}%
+  \hypersetup{pdftitle={\pgfkeysvalueof{/studydetails/title}}, pdfauthor={\pgfkeysvalueof{/studydetails/author}}}}
+\newcommand{\sb@d}[1]{\pgfkeysvalueof{/studydetails/#1}}
+\newcommand{\sb@cover}{%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (nw) at (current page.north west);
+    \fill[sbdark] (nw) rectangle (current page.south east);
+    \edef\sb@tmp{\sb@d{coverimage}}\ifx\sb@tmp\@empty
+      \begin{scope}
+        \clip ([yshift=-13.2cm]nw) rectangle (current page.south east);
+        \fill[sbmain] ([yshift=-13.2cm]nw) rectangle (current page.south east);
+        \foreach \i in {0,...,15} \draw[white, opacity=0.17, line width=0.8pt]
+          ([xshift=4cm,yshift=-29.7cm]nw) circle (1.1*\i+0.6);
+        \foreach \i in {0,...,15} \draw[sbaccent, opacity=0.35, line width=0.8pt]
+          ([xshift=18.5cm,yshift=-15.5cm]nw) circle (1.1*\i+0.6);
+      \end{scope}
+    \else
+      \begin{scope}\clip ([yshift=-13.2cm]nw) rectangle (current page.south east);
+        \node[anchor=north, inner sep=0] at ([yshift=-13.2cm]current page.north)
+          {\includegraphics[width=\paperwidth,height=16.5cm,keepaspectratio=false]{\sb@d{coverimage}}};\end{scope}
+    \fi
+    \fill[sbaccent] ([yshift=-13.2cm]nw) rectangle ([xshift=\paperwidth,yshift=-13.4cm]nw);
+    \node[anchor=north west, align=flush left, text width=16cm, text=white, font=\sffamily, inner sep=0]
+      at ([xshift=2.2cm,yshift=-2.4cm]nw)
+      {{\bfseries\color{sbaccent}\MakeUppercase{\sb@d{module}}\par}};
+    \node[anchor=south west, align=flush left, text width=16.4cm, text=white, font=\sffamily, inner sep=0]
+      at ([xshift=2.2cm,yshift=-11.9cm]nw)
+      {{\fontsize{46}{50}\selectfont\bfseries \sb@d{title}\par}\vspace{14pt}{\Large\color{white!80!sbdark}\sb@d{subtitle}\par}};
+    \node[anchor=south west, fill=sbdark, text=white, font=\sffamily, inner xsep=16pt, inner ysep=13pt, align=flush left]
+      at ([yshift=2.4cm]current page.south west)
+      {\hspace*{1.64cm}{\large\bfseries\sb@d{author}}\hspace{1.2em}{\color{sbaccent}\textbar}\hspace{1.2em}\sb@d{edition}\hspace*{0.8cm}};
+  \end{tikzpicture}\clearpage}
+\newcommand{\sb@titlepage}{%
+  \thispagestyle{empty}\vspace*{4cm}%
+  {\noindent\sffamily\raggedright
+   {\fontsize{36}{42}\selectfont\bfseries\color{sbdark}\sb@d{title}\par}\vspace{10pt}%
+   {\Large\color{sbmuted}\sb@d{subtitle}\par}\vspace{16pt}{\color{sbaccent}\rule{2.2cm}{3pt}\par}\vspace{26pt}%
+   {\Large\color{sbink}\sb@d{author}\par}\vfill
+   {\color{sbink}\sb@d{module}\par}\vspace{2pt}{\color{sbmuted}\sb@d{institution}\par}}\clearpage}
+\newcommand{\sb@colophon}{%
+  \thispagestyle{empty}\null\vfill
+  {\noindent\small\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}%
+   {\sffamily\bfseries\color{sbmain}\sb@d{title}\par}\sb@d{edition}, \sb@d{year}. Last updated \number\day~\ifcase\month\or January\or February\or March\or April\or May\or June\or
+   July\or August\or September\or October\or November\or December\fi\ \number\year.\par
+   Written by \sb@d{author} as a personal study book for \sb@d{module}. It explains the lectures in the
+   author's own words; the lectures, slides and figures they are based on belong to their authors.\par
+   Set in \sb@fontname{} and Source Sans with \LaTeX.\par}\clearpage}
+\newcommand{\frontpages}{\sb@cover\if@twoside\sb@blankpage\fi\sb@titlepage\sb@colophon}
+% version 1 of this template: \studycover{Title}{Subtitle}{Author}{Details}
+\newcommand{\studycover}[4]{\bookdetails{title={#1},subtitle={#2},author={#3},module={#4}}\sb@cover}
+% \backcover{Text for the back of the book}
+\newcommand{\backcover}[1]{\clearpage\global\sb@notabtrue
+  \if@twoside\ifodd\c@page\sb@blankpage\fi\fi\global\sb@notabtrue\thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[sbdark] (current page.north west) rectangle (current page.south east);
+    \sb@pattern{[xshift=1cm,yshift=1cm]current page.south west}{0.09}
+    \fill[sbaccent] ([xshift=2.4cm,yshift=-5cm]current page.north west) rectangle ++(2.2cm,0.11cm);
+    \node[anchor=north west, align=flush left, text width=15.6cm, text=white, font=\sffamily, inner sep=0]
+      at ([xshift=2.4cm,yshift=-5.8cm]current page.north west)
+      {{\huge\bfseries\sb@d{title}\par}\vspace{16pt}{\large\color{white!86!sbdark}\setlength{\parskip}{8pt}#1\par}};
+    \node[anchor=south east, align=flush right, text=white!80!sbdark, font=\sffamily, inner sep=0]
+      at ([xshift=-2.4cm,yshift=2.6cm]current page.south east) {\sb@d{author}\\ \sb@d{module}};
+  \end{tikzpicture}\clearpage}
+
+% ═══ Boxes ══════════════════════════════════════════════════════════════
+\RequirePackage[most]{tcolorbox}
+\newcommand{\sb@label}[2]{{\footnotesize\faIcon{#1}}\enspace #2}
+\tcbset{
+  sbbase/.style={enhanced, breakable, parbox=false, sharp corners, before skip=13pt plus 3pt, after skip=13pt plus 3pt,
+    before upper={\setlength{\parindent}{1.3em}\noindent\ignorespaces}, fonttitle=\sffamily\bfseries\small},
+  % a title that is part of the text: {colour}{icon}{title}
+  sbhead/.style n args={3}{before upper={{\normalfont\sffamily\bfseries\small\color{#1}\noindent\sb@label{#2}{#3}\par}\nobreak\vspace{3pt}%
+    \setlength{\parindent}{1.3em}\noindent\ignorespaces}},
+  % tinted panel with a bar: {colour}{icon}{title}
+  sbbar/.style n args={3}{sbbase, boxrule=0pt, frame hidden, borderline west={3pt}{0pt}{#1}, colback=#1!6,
+    left=12pt, right=11pt, top=7pt, bottom=8pt, sbhead={#1}{#2}{#3}},
+  % ruled above and below, no fill
+  sbruled/.style n args={3}{sbbase, boxrule=0pt, frame hidden, borderline north={1.6pt}{0pt}{#1}, borderline south={0.5pt}{0pt}{#1},
+    colback=white, boxsep=0pt, left=0pt, right=0pt, top=9pt, bottom=10pt, sbhead={#1}{#2}{#3}},
+  % framed with a filled title strip
+  sbframed/.style n args={3}{sbbase, boxrule=0.6pt, colframe=#1!55, colback=white, left=11pt, right=11pt, top=7pt, bottom=8pt,
+    title={\sb@label{#2}{#3}}, coltitle=white, colbacktitle=#1, toptitle=3.5pt, bottomtitle=3.5pt},
+}
+\newtcolorbox{plainwords}{sbbar={sbplain}{comment-dots}{In plain words}}
+\newtcolorbox{mistake}[1][Common mistake]{sbbar={sbwarn}{exclamation-triangle}{#1}}
+\newtcolorbox{examtip}[1][In the exam]{sbbar={sbexam}{graduation-cap}{#1}}
+\newtcolorbox{connections}{sbbar={sbmuted}{link}{How this connects}}
+\newtcolorbox{note}[1][Note]{sbbar={sbmain}{info-circle}{#1}}
+\newtcolorbox{tip}[1][Tip]{sbbar={sbplain}{lightbulb}{#1}}
+\newtcolorbox{deeper}[1][Going deeper]{sbruled={sbtest}{search-plus}{#1}, fontupper=\small}
+\newtcolorbox{background}[1][Background]{sbruled={sbmuted}{landmark}{#1}, fontupper=\small}
+\newtcolorbox{casestudy}[1]{sbframed={sbdark}{briefcase}{Case study\quad\normalfont\sffamily #1}}
+\newtcolorbox{keypoints}{sbbase, boxrule=0pt, frame hidden, colback=sbdark, coltext=white, left=15pt, right=15pt, top=11pt, bottom=12pt,
+  before upper={\hypersetup{allcolors=sbaccent}\setlist[itemize,1]{label={\color{sbaccent}\footnotesize$\blacktriangleright$}, leftmargin=1.4em}%
+    {\sffamily\bfseries\small\color{sbaccent}\noindent\sb@label{bookmark}{Summary}\par}\nobreak\vspace{3pt}\setlength{\parindent}{0pt}}}
+% \begin{compare}{Left title}{Right title} left \tcblower right \end{compare}
+\newtcolorbox{compare}[2]{enhanced, sharp corners, sidebyside, sidebyside align=top, lefthand ratio=0.5, boxrule=0pt, frame hidden,
+  colback=sbmain!5, left=11pt, right=11pt, top=8pt, bottom=9pt, before skip=13pt plus 3pt, after skip=13pt plus 3pt,
+  segmentation style={sbmain!45, solid, line width=0.6pt},
+  before upper={{\sffamily\bfseries\small\color{sbmain}#1\par}\vspace{3pt}},
+  before lower={{\sffamily\bfseries\small\color{sbmain}#2\par}\vspace{3pt}}}
+
+% numbered, and \cref-able: \begin{definition}[label=def:x]{Name}
+\newcommand{\sb@num}[3]{#1 #2\if\relax\detokenize{#3}\relax\else\quad\normalfont\sffamily #3\fi}
+\newtcolorbox[auto counter, number within=chapter, crefname={Definition}{Definitions}]{definition}[2][]{%
+  sbruled={sbmain}{book}{\sb@num{Definition}{\thetcbcounter}{#2}}, #1}
+\newtcolorbox[auto counter, number within=chapter, crefname={Theorem}{Theorems}]{theorem}[2][]{%
+  sbbar={sbmain}{certificate}{\sb@num{Theorem}{\thetcbcounter}{#2}}, fontupper=\itshape, #1}
+\newtcolorbox[use counter from=theorem, crefname={Lemma}{Lemmas}]{lemma}[2][]{%
+  sbbar={sbmain}{certificate}{\sb@num{Lemma}{\thetcbcounter}{#2}}, fontupper=\itshape, #1}
+\newtcolorbox[use counter from=theorem, crefname={Proposition}{Propositions}]{proposition}[2][]{%
+  sbbar={sbmain}{certificate}{\sb@num{Proposition}{\thetcbcounter}{#2}}, fontupper=\itshape, #1}
+\newtcolorbox[use counter from=theorem, crefname={Corollary}{Corollaries}]{corollary}[2][]{%
+  sbbar={sbmain}{certificate}{\sb@num{Corollary}{\thetcbcounter}{#2}}, fontupper=\itshape, #1}
+\renewcommand{\qedsymbol}{\textcolor{sbmain}{$\blacksquare$}}
+\newtcolorbox[auto counter, number within=chapter, crefname={Example}{Examples}]{example}[2][]{%
+  sbframed={sbexample}{pencil-alt}{\sb@num{Example}{\thetcbcounter}{#2}}, code={\setcounter{sbstep}{0}}, #1}
+\newcounter{sbstep}
+% inside an example: \solution, and \step{What you do} why and how
+\newcommand{\solution}{\par\medskip\noindent{\sffamily\bfseries\small\color{sbexample}\MakeUppercase{Solution}}\par\nobreak}
+\newcommand{\step}[1]{\par\smallskip\noindent\stepcounter{sbstep}%
+  {\sffamily\bfseries\small\color{sbexample}Step \arabic{sbstep}}\enspace\textbf{#1}\ }
+
+% \begin{objectives} \item ... \end{objectives}   \begin{unsure} \item ... \end{unsure}
+\newenvironment{objectives}
+  {\begin{tcolorbox}[sbbar={sbmain}{bullseye}{After this lecture I can}]\begin{itemize}[label={\color{sbmain}$\square$}, leftmargin=1.6em, topsep=0pt]}
+  {\end{itemize}\end{tcolorbox}}
+\newenvironment{unsure}
+  {\begin{tcolorbox}[sbbar={sbwarn}{question-circle}{Still unsure about}]\begin{itemize}[label={\color{sbwarn}$\square$}, leftmargin=1.6em, topsep=0pt]}
+  {\end{itemize}\end{tcolorbox}}
+% numbered steps with round markers: \begin{steps} \item ... \end{steps}
+\NewDocumentCommand{\sbstepnumber}{m}{\tikz[baseline=(n.base)]\node[circle, fill=sbmain, text=white,
+  inner sep=0pt, minimum size=1.5em, font=\sffamily\bfseries\footnotesize] (n) {#1};}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label=\sbstepnumber{\arabic*}, leftmargin=2.3em, labelsep=0.8em, itemsep=5pt}
+
+% ═══ Text ═══════════════════════════════════════════════════════════════
+\colorlet{sbhl}{sbaccent!35}\sethlcolor{sbhl}
+\newcommand{\highlight}[1]{\hl{#1}}                                   % marker pen
+\newcommand{\keyidea}[1]{\par\if@nobreak\nobreak\fi\vspace{14pt plus 3pt}{\centering\begin{minipage}{0.88\linewidth}\centering
+  \large\sffamily\bfseries\color{sbmain}#1\end{minipage}\par}\vspace{14pt plus 3pt}}   % a sentence to remember
+\newenvironment{pullquote}[1]{\def\sb@by{#1}\par\vspace{10pt}\begin{adjustwidth}{1.4em}{1.4em}\noindent\large\itshape\color{sbmain}}
+  {\par\vspace{3pt}\noindent{\small\normalfont\sffamily\color{sbmuted}\textemdash\ \sb@by}\end{adjustwidth}\vspace{10pt}}
+\newcommand{\furtherreading}[1]{\sb@margin{\sb@marginhead{sbmain}{book-open}{Read more}#1}}
+% (keep margin notes away from it: both use the same space)
+\newenvironment{wide}{\begin{adjustwidth*}{}{-\sbextra}}{\end{adjustwidth*}}  % across text and margin
+
+% ═══ Figures and tables ═════════════════════════════════════════════════
+\RequirePackage[font={small,sf},labelfont={bf,color=sbmain},justification=raggedright,singlelinecheck=false,skip=7pt]{caption}
+\captionsetup[figure]{name=Figure}
+% the image, or a labelled placeholder until the file exists
+\newcommand{\sb@image}[2]{\begingroup
+  \let\sb@found\@empty
+  \@for\sb@ext:=,.pdf,.png,.jpg,.jpeg\do{\ifx\sb@found\@empty\IfFileExists{figs/#2\sb@ext}{\let\sb@found=1}{\IfFileExists{#2\sb@ext}{\let\sb@found=1}{}}\fi}%
+  \ifx\sb@found\@empty
+    \begin{tikzpicture}\node[draw=sbink!35, dashed, fill=sbink!4, text=sbmuted, font=\small\sffamily, inner sep=0pt,
+      minimum width=\dimexpr#1-0.4pt, minimum height=\dimexpr(#1)*9/16\relax, text width=\dimexpr(#1)*9/10\relax, align=center] {\faIcon{image}\\[3pt]\detokenize{figs/#2}};\end{tikzpicture}%
+  \else\includegraphics[width=#1]{#2}\fi\endgroup}
+% \figureimage[width]{file in figs/}{caption}[label]
+\NewDocumentCommand{\figureimage}{O{\linewidth} m m o}{\begin{figure}[H]\sb@image{#1}{#2}\caption{#3}\IfValueT{#4}{\label{#4}}\end{figure}}
+\NewDocumentCommand{\wideimage}{m m o}{\begin{figure}[H]\begin{wide}\sb@image{\linewidth}{#1}\caption{#2}\IfValueT{#3}{\label{#3}}\end{wide}\end{figure}}
+\NewDocumentCommand{\figurepair}{m m m m m o}{\begin{figure}[H]%
+  \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\sb@image{\linewidth}{#1}\par\vspace{3pt}{\small\sffamily\textbf{(a)} #2\par}\end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\sb@image{\linewidth}{#3}\par\vspace{3pt}{\small\sffamily\textbf{(b)} #4\par}\end{minipage}%
+  \caption{#5}\IfValueT{#6}{\label{#6}}\end{figure}}
+% \marginimage{file}{caption}   \marginfigure{tikzpicture or anything}{caption}
+\newcommand{\marginfigure}[2]{\sb@margin{#1\par\vspace{4pt}#2}}
+\newcommand{\marginimage}[2]{\marginfigure{\sb@image{\marginparwidth}{#1}}{#2}}
+% \begin{studytable}{llX} Head & Head & Head \\ ... \end{studytable}: first row is the heading
+\NewTblrEnviron{studytable}
+\SetTblrInner[studytable]{width=\linewidth, row{1}={bg=sbmain, fg=white, font=\sffamily\bfseries\small},
+  row{even[2]}={bg=sbmain!5}, hline{Z}={0.8pt, sbmain}, rowsep=3.5pt, cells={font=\small}}
+\SetTblrOuter[studytable]{baseline=T}
+
+% ═══ Code and algorithms ════════════════════════════════════════════════
+\tcbset{sbcode/.style={sbbase, before upper=, listing only, boxrule=0pt, frame hidden, colback=sbink!4, borderline west={3pt}{0pt}{sbmain},
+  left=26pt, right=6pt, top=0pt, bottom=0pt, coltitle=sbmuted, colbacktitle=sbink!4, toptitle=6pt, bottomtitle=-3pt, fonttitle=\ttfamily\small}}
+\lstdefinestyle{studybooknumbers}{style=studybook, numbers=left, numberstyle=\scriptsize\sffamily\color{sbmuted}, numbersep=9pt}
+% \begin{code}[language=Python] ... \end{code}   \begin{codefile}[language=Python]{name.py} ... \end{codefile}
+\newtcblisting{code}[1][]{sbcode, listing options={style=studybooknumbers,#1}}
+\newtcblisting{codefile}[2][]{sbcode, title={#2}, listing options={style=studybooknumbers,#1}}
+\newtcblisting{programoutput}{sbcode, left=12pt, borderline west={3pt}{0pt}{sbmuted}, colback=white, colbacktitle=white, title={\sffamily\bfseries\footnotesize Output}, listing options={style=studybook, language=}}
+% \begin{pseudocode}[label=alg:x]{Name} \Require ... \State ... \end{pseudocode}
+\newtcolorbox[auto counter, number within=chapter, crefname={Algorithm}{Algorithms}]{sb@algorithm}[2][]{%
+  sbruled={sbmain}{cogs}{\sb@num{Algorithm}{\thetcbcounter}{#2}}, #1}
+\newenvironment{pseudocode}[2][]{\begin{sb@algorithm}[#1]{#2}\begin{algorithmic}[1]}{\end{algorithmic}\end{sb@algorithm}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize\sffamily\color{sbmuted}#1}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill{\small\itshape\color{sbmuted}#1}}
+
+% ═══ Maths ══════════════════════════════════════════════════════════════
+\newcommand{\why}[1]{&&\text{\small\sffamily\color{sbmuted}#1}}       % reason beside a line of align*
+% \keyformula[label]{Name}{maths}{what the symbols mean}: boxed, numbered, and on the formula sheet
+\newcommand{\keyformula}[4][]{%
+  \begin{tcolorbox}[sbbase, before upper=, boxrule=0pt, frame hidden, colback=sbaccent!13, borderline={0.6pt}{0pt}{sbaccent},
+      left=12pt, right=12pt, top=7pt, bottom=8pt]
+    {\sffamily\bfseries\small\color{sbink}\sb@label{star}{#2}\par}\nobreak
+    \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{6pt}%
+    \begin{equation}#3\if\relax\detokenize{#1}\relax\else\label{#1}\fi\end{equation}%
+    \noindent{\small #4\par}%
   \end{tcolorbox}%
-  \sbcollect{fml}{\protect\sbformulaentry{\unexpanded{#1}}{\unexpanded{#2}}{\unexpanded{#3}}{\thepage}}}
+  \addtocontents{fml}{\protect\sbformulaitem{\thechapter}{\theequation}{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded{#4}}{\thepage}}}
 
-% \begin{selftest} \question{Q}{A} ... \end{selftest}: answers go to the back of the book
+% ═══ Key terms and index ════════════════════════════════════════════════
+% \term{word}{meaning}: coloured here, explained in the margin, and added to the key terms and index.
+% \term*{word}{meaning}: the same without the margin note.   \idx{entry}, \idx{entry!sub-entry}: index only
+\NewDocumentCommand{\term}{s m m}{\textbf{\color{sbmain}#2}\idx{#2}%
+  \addtocontents{trm}{\protect\sbtermitem{\unexpanded{#2}}{\unexpanded{#3}}{\thepage}}%
+  \IfBooleanF{#1}{\sb@margin{\sb@marginhead{sbmain}{}{#2}#3}}}
+\newcommand{\idx}[1]{\@bsphack\addtocontents{sbx}{\protect\sbindexentry{\unexpanded{#1}}{\thepage}}\@esphack}
+
+% ═══ Questions, with answers at the back ════════════════════════════════
+% \question[level=1..3, marks=, source=, hint=]{Question}{Answer}, inside selftest or exercises
 \newcounter{sbquestion}[chapter]
 \renewcommand{\thesbquestion}{\thechapter.\arabic{sbquestion}}
 \newenvironment{selftest}
-  {\begin{tcolorbox}[studybox={sbtest}{Check yourself \normalfont\sffamily(cover the page above; answers at the back)}]}
+  {\begin{tcolorbox}[sbbar={sbtest}{check-circle}{Check yourself\normalfont\sffamily\enspace cover the page above; answers at the back}]}
   {\end{tcolorbox}}
-\newcommand{\question}[2]{\par\smallskip\stepcounter{sbquestion}%
-  \hypertarget{sbq.\thesbquestion}{}\noindent
-  \hyperlink{sba.\thesbquestion}{\sffamily\bfseries\small\color{sbtest}\thesbquestion}\enspace #1\par
-  \sbcollect{ans}{\protect\sbanswerentry{\thesbquestion}{\unexpanded{#2}}}}
+\newenvironment{exercises}[1][Exercises]{\section*{#1}\addcontentsline{toc}{section}{\protect\numberline{}#1}\markright{#1}}{\par}
+\pgfkeys{/studyquestion/.cd, level/.initial=0, marks/.initial=, source/.initial=, hint/.initial=}
+\newcommand{\sb@q}[1]{\pgfkeysvalueof{/studyquestion/#1}}
+\newcommand{\sb@ifq}[2]{\pgfkeysgetvalue{/studyquestion/#1}{\sb@tmp}\ifx\sb@tmp\@empty\else#2\fi}
+\newcommand{\sb@level}[1]{{\tiny\color{sbaccent!90!black}\foreach \i in {1,...,#1}{\faIcon{star}}}}
+\newcommand{\question}[3][]{\par\addvspace{6pt}\refstepcounter{sbquestion}%
+  \pgfkeys{/studyquestion/.cd, level=0, marks=, source=, hint=,#1}%
+  \begin{list}{}{\leftmargin2.5em\labelwidth2em\labelsep0.5em\topsep0pt\partopsep0pt\parsep2pt\itemsep0pt\listparindent1em}%
+    \item[{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{sbq.\thesbquestion}{}}\hyperlink{sba.\thesbquestion}{\sffamily\bfseries\small\color{sbtest}\thesbquestion}\hfill}]%
+    \ifnum\sb@q{level}>\z@ \sb@level{\sb@q{level}}\enspace\fi #2%
+    \sb@ifq{marks}{\hspace*{\fill}\mbox{\small\sffamily\color{sbmuted}[\sb@q{marks} marks]}}%
+    \sb@ifq{source}{\par{\footnotesize\sffamily\color{sbmuted}\sb@q{source}}}%
+    \sb@ifq{hint}{\par{\small\color{sbmuted}\textit{Hint:} \sb@q{hint}}}%
+  \end{list}%
+  \addtocontents{ans}{\protect\sbansweritem{\thechapter}{\thesbquestion}{\unexpanded{#3}}}}
 
-\newcommand{\sbbackchapter}[1]{\chapter*{#1}\markboth{#1}{}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+% ═══ Collected pages: tracker, formulas, key terms, answers, index ══════
+\newcommand{\sb@matter}[1]{\chapter*{#1}\markboth{#1}{}\addcontentsline{toc}{chapter}{#1}}
+% full-width pages (no margin column) for the back of the book
+\newcommand{\sb@fullwidth}{\clearpage\newgeometry{left=2.2cm,right=2.2cm,top=2.7cm,bottom=2.3cm,headheight=15pt,headsep=0.75cm,footskip=1.4cm}%
+  \fancyhfoffset{0pt}\let\sb@fullwidth\relax}
+\newcommand{\sb@grouphead}[1]{% a heading each time the lecture changes
+  \def\sb@this{#1}\ifx\sb@this\sb@group\else\global\let\sb@group\sb@this
+    \par\addvspace{16pt}\noindent{\sffamily\bfseries\large\color{sbmain}#1\enspace\@ifundefined{sb@title@#1}{}{\color{sbink}\@nameuse{sb@title@#1}}\par}%
+    \nobreak\vspace{6pt}{\color{sbmain!35}\hrule height 0.6pt}\nobreak\vspace{9pt}\fi}
 
-% \revisiontracker: every lecture with its confidence and boxes to tick for each revision pass
+% \howtouse: what the boxes mean
+\newcommand{\sb@legend}[4]{\noindent\makebox[2.2em][l]{\color{#1}\faIcon{#2}}\parbox[t]{\dimexpr\linewidth-2.2em}{\textbf{\sffamily\color{#1}#3}\enspace #4}\par\vspace{7pt}}
+\newcommand{\howtouse}{\sb@matter{How to use this book}%
+  \noindent Each lecture has the same shape, so you always know where to look. Read it once from start to finish;
+  after that, use the parts below to revise.\par\vspace{12pt}
+  \sb@legend{sbmain}{bullseye}{After this lecture I can}{The goals. Tick them off when you can do them without looking.}
+  \sb@legend{sbplain}{comment-dots}{In plain words}{The idea without symbols. Start here if something doesn't make sense.}
+  \sb@legend{sbmain}{book}{Definition}{The precise version, to know word for word.}
+  \sb@legend{sbaccent!85!black}{star}{Key formula}{Collected on the formula sheet at the back.}
+  \sb@legend{sbexample}{pencil-alt}{Example}{Worked step by step. Cover the solution and try it first.}
+  \sb@legend{sbwarn}{exclamation-triangle}{Common mistake}{What goes wrong, and how to notice it.}
+  \sb@legend{sbexam}{graduation-cap}{In the exam}{How it is asked, and where the marks are.}
+  \sb@legend{sbtest}{search-plus}{Going deeper}{Extra detail. Skip it on a first reading.}
+  \sb@legend{sbtest}{check-circle}{Check yourself}{Quick questions. The answers are at the back.}
+  \sb@legend{sbdark}{bookmark}{Summary}{The whole lecture in a few lines.}
+  \vspace{4pt}\noindent New words are printed \textbf{\color{sbmain}like this} and explained in the margin; all of them are listed
+  under Key terms. Stars show how hard an exercise is, from \sb@level{1} to \sb@level{3}.}
+
+% \revisiontracker
 \newcommand{\sbticks}{$\square$\enspace$\square$\enspace$\square$}
-\newcommand{\sbtrackerline}[5]{\noindent
-  \makebox[1.1cm][l]{#1}\parbox[t]{0.50\linewidth}{\raggedright #2}\hfill
-  \makebox[2.4cm][c]{#3}\makebox[2.4cm][c]{#4}\makebox[1.2cm][r]{#5}\par}
-\newcommand{\sbtrackerrow}[4]{{\color{sbink!15}\hrule}\vspace{4pt}%
-  \sbtrackerline{\sffamily\bfseries\color{sbmain}#1}{#2}{\sbdots{#3}}{\sbticks}{\sbpage{#4}}\vspace{5pt}}
-\newcommand{\revisiontracker}{\sbbackchapter{Revision tracker}%
-  Confidence comes from \texttt{confidence=0..5} in each \texttt{\textbackslash lecture}. Tick a box
-  each time you revise the chapter: try the next day, a week later, then a month later.\par\medskip
-  {\small\sffamily\color{sbmuted}\sbtrackerline{}{Lecture}{Confidence}{Revised}{Page}}\vspace{3pt}%
-  \@starttoc{prg}}
+\newcommand{\sbtrackerline}[5]{\noindent\makebox[1cm][l]{#1}\parbox[t]{0.42\linewidth}{\raggedright #2\strut}\hfill
+  \makebox[2.1cm][c]{#3}\makebox[2.1cm][c]{#4}\makebox[1.1cm][r]{#5}\par}
+\newcommand{\sbtrackeritem}[4]{{\color{sbink!15}\hrule}\vspace{5pt}%
+  \sbtrackerline{\sffamily\bfseries\color{sbmain}#1}{\sffamily#2}{\sbdots{#3}}{\sbticks}{\sffamily\sb@hyperpage{#4}}\vspace{5pt}}
+\newcommand{\revisiontracker}{\sb@matter{Revision tracker}%
+  \noindent Set \texttt{confidence=0} to \texttt{5} in each \texttt{\textbackslash lecture}, and tick a box each time you
+  revise it: try the next day, a week later, then a month later.\par\vspace{16pt}
+  {\footnotesize\sffamily\bfseries\color{sbmuted}\sbtrackerline{}{Lecture}{Confidence}{Revised}{Page}}\vspace{4pt}%
+  \@starttoc{prg}{\color{sbink!15}\hrule}}
 
-% \formulasheet
-\newcommand{\sbformulaentry}[4]{%
+\newcommand{\sbformulaitem}[6]{\sb@grouphead{#1}%
   \noindent\begin{minipage}{\linewidth}
-    {\sffamily\bfseries\small\color{sbmain}#1}\hfill{\small\sffamily\sbpage{#4}}\par
-    {\centering$\displaystyle #2$\par}\smallskip{\small\color{sbmuted}#3\par}
-  \end{minipage}\par\medskip{\color{sbink!15}\hrule}\medskip}
-\newcommand{\formulasheet}{\sbbackchapter{Formula sheet}\@starttoc{fml}}
+    {\sffamily\bfseries\small\color{sbink}#3}\hfill{\footnotesize\sffamily\color{sbmuted}(#2)\enspace page \sb@hyperpage{#6}}\par\vspace{4pt}
+    {\centering$\displaystyle #4$\par}\vspace{4pt}{\small\color{sbmuted}#5\par}
+  \end{minipage}\par\vspace{14pt}}
+\newcommand{\formulasheet}{\sb@fullwidth\sb@matter{Formula sheet}\global\let\sb@group\@empty\@starttoc{fml}}
+\newcommand{\sbansweritem}[3]{\sb@grouphead{#1}\par\noindent\begin{list}{}{\leftmargin2.8em\labelwidth2.3em\labelsep0.5em\topsep0pt\partopsep0pt\parsep2pt\itemsep0pt}%
+  \item[{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{sba.#2}{}}\hyperlink{sbq.#2}{\sffamily\bfseries\small\color{sbtest}#2}\hfill}]#3\end{list}\vspace{5pt}}
+\newcommand{\answers}{\sb@fullwidth\sb@matter{Answers}\global\let\sb@group\@empty\@starttoc{ans}}
+\newcommand{\sources}{\sb@fullwidth\sb@matter{Sources and further reading}\begingroup\raggedright\setlength{\bibitemsep}{6pt}\printbibliography[heading=none]\endgroup}
 
-% \keyterms: the glossary, sorted alphabetically
+\newcommand{\sb@letter}[1]{\par\addvspace{11pt}\noindent{\sffamily\bfseries\large\color{sbmain}#1\par}\nobreak\vspace{3pt}}
 \ExplSyntaxOn
 \seq_new:N \g_sb_terms_seq
-\cs_new_protected:Npn \sbtermentry #1#2#3 { \seq_gput_right:Nn \g_sb_terms_seq { {#1}{#2}{#3} } }
+\seq_new:N \g_sb_index_seq
+\tl_new:N \l_sb_last_tl
+\tl_new:N \l_sb_parent_tl
+\tl_new:N \l_sb_page_tl
+\tl_new:N \l_sb_letter_tl
+\tl_new:N \l_sb_new_tl
+\tl_new:N \l_sb_entry_tl
+\seq_new:N \l_sb_parts_seq
+\cs_new_protected:Npn \sbtermitem #1#2#3 { \seq_gput_right:Nn \g_sb_terms_seq { {#1}{#2}{#3} } }
+\cs_new_protected:Npn \sbindexentry #1#2 { \seq_gput_right:Nn \g_sb_index_seq { {#1}{#2}{} } }
 \cs_new:Npn \__sb_key:nnn #1#2#3 { \str_lowercase:n {#1} }
-\cs_new_protected:Npn \__sb_print:nnn #1#2#3
-  { \item[\normalfont\sffamily\bfseries\color{sbmain}#1] #2 \enspace {\small\sffamily\sbpage{#3}} }
-\cs_new_protected:Npn \sb_print_terms:
+\cs_new_protected:Npn \__sb_sort:N #1
   {
-    \seq_gsort:Nn \g_sb_terms_seq
+    \seq_gsort:Nn #1
       {
         \str_compare:eNeTF { \__sb_key:nnn ##1 } > { \__sb_key:nnn ##2 }
           { \sort_return_swapped: } { \sort_return_same: }
       }
-    \seq_if_empty:NF \g_sb_terms_seq
-      {
-        \begin{description}[style=nextline, leftmargin=1.2em, itemsep=5pt]
-          \seq_map_inline:Nn \g_sb_terms_seq { \__sb_print:nnn ##1 }
-        \end{description}
-      }
   }
-\newcommand{\keyterms}{\sbbackchapter{Key~terms}\@starttoc{trm}\sb_print_terms:}
+\cs_new_protected:Npn \__sb_heading:n #1 % a letter heading when the first letter changes
+  {
+    \tl_set:Ne \l_sb_new_tl { \str_uppercase:f { \str_head:n {#1} } }
+    \regex_match:nVF { ^[A-Z] } \l_sb_new_tl { \tl_set:Nn \l_sb_new_tl { \# } }
+    \tl_if_eq:NNF \l_sb_new_tl \l_sb_letter_tl
+      { \tl_set_eq:NN \l_sb_letter_tl \l_sb_new_tl \sb@letter { \tl_use:N \l_sb_letter_tl } }
+  }
+\cs_new_protected:Npn \__sb_term:nnn #1#2#3
+  {
+    \__sb_heading:n {#1}
+    \par \noindent { \sffamily \bfseries \color{sbink} #1 } \enspace #2 \enspace { \small \sffamily \sb@hyperpage{#3} } \par \vspace{5pt}
+  }
+\cs_new_protected:Npn \__sb_index:nnn #1#2#3
+  {
+    \tl_set:Nn \l_sb_entry_tl {#1}
+    \tl_if_eq:NNTF \l_sb_entry_tl \l_sb_last_tl
+      { \str_if_eq:VnF \l_sb_page_tl {#2} { ,~ \sb@hyperpage{#2} } }
+      {
+        \tl_set_eq:NN \l_sb_last_tl \l_sb_entry_tl
+        \__sb_heading:n {#1}
+        \seq_set_split:Nnn \l_sb_parts_seq { ! } {#1}
+        \seq_get_left:NN \l_sb_parts_seq \l_sb_entry_tl
+        \int_compare:nNnTF { \seq_count:N \l_sb_parts_seq } > { 1 }
+          {
+            \tl_if_eq:NNF \l_sb_entry_tl \l_sb_parent_tl { \par \noindent \tl_use:N \l_sb_entry_tl }
+            \par \nobreak \noindent \hspace*{1.2em} \seq_item:Nn \l_sb_parts_seq { 2 } \enspace \sb@hyperpage{#2}
+          }
+          { \par \noindent \hangindent 1.2em #1 \enspace \sb@hyperpage{#2} }
+        \tl_set_eq:NN \l_sb_parent_tl \l_sb_entry_tl
+      }
+    \tl_set:Nn \l_sb_page_tl {#2}
+  }
+\cs_new_protected:Npn \sb_print_terms:
+  { \__sb_sort:N \g_sb_terms_seq \tl_clear:N \l_sb_letter_tl \seq_map_inline:Nn \g_sb_terms_seq { \__sb_term:nnn ##1 } }
+\cs_new_protected:Npn \sb_print_index:
+  { \__sb_sort:N \g_sb_index_seq \tl_clear:N \l_sb_letter_tl \tl_clear:N \l_sb_last_tl \tl_clear:N \l_sb_parent_tl
+    \seq_map_inline:Nn \g_sb_index_seq { \__sb_index:nnn ##1 } \par }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+\cs_generate_variant:Nn \str_if_eq:nnF { V }
+\newcommand{\keyterms}{ \sb@fullwidth \sb@matter{Key~terms} \@starttoc{trm}
+  \seq_if_empty:NF \g_sb_terms_seq { \begin{multicols}{2} \raggedcolumns \raggedright \sb_print_terms: \end{multicols} } }
+\newcommand{\bookindex}{ \sb@fullwidth \sb@matter{Index} \@starttoc{sbx}
+  \seq_if_empty:NF \g_sb_index_seq { \begin{multicols}{3} \raggedcolumns \small \raggedright \sb_print_index: \end{multicols} } }
 \ExplSyntaxOff
-
-% \answers
-\newcommand{\sbanswerentry}[2]{\par\noindent\hypertarget{sba.#1}{}%
-  \hyperlink{sbq.#1}{\sffamily\bfseries\small\color{sbtest}#1}\enspace #2\par\smallskip}
-\newcommand{\answers}{\sbbackchapter{Answers}\@starttoc{ans}}
-
-% \studycover{Module}{Subtitle}{Author}{Details}
-\newcommand{\studycover}[4]{%
-  \thispagestyle{empty}%
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[sbink] (current page.north west) rectangle (current page.south east);
-    \fill[sbmain] (current page.north west) rectangle ([xshift=1.1cm]current page.south west);
-    \foreach \i in {0,...,7} \draw[white, opacity=0.10, line width=0.7pt]
-      ([xshift=-1cm,yshift=3cm]current page.south east) circle (2+\i*1.15);
-    \node[anchor=north west, text width=14cm, align=left, text=white, font=\sffamily, inner sep=0]
-      at ([xshift=3cm,yshift=-6.5cm]current page.north west)
-      {{\large\color{sbmain!45}\MakeUppercase{Study book}\par}\vspace{10pt}%
-       {\fontsize{38}{44}\selectfont\bfseries #1\par}\vspace{14pt}{\Large\color{white!75!sbink}#2\par}};
-    \node[anchor=south west, text width=12cm, align=left, text=white, font=\sffamily, inner sep=0]
-      at ([xshift=3cm,yshift=2.6cm]current page.south west)
-      {{\large\bfseries #3\par}\vspace{4pt}{\color{white!70!sbink}#4\par}};
-  \end{tikzpicture}\clearpage}
+% entries left in .aux by version 1 of this design: skipped, and replaced on the next run
+\newcommand{\sbtrackerrow}[4]{}\newcommand{\sbformulaentry}[4]{}\newcommand{\sbtermentry}[3]{}\newcommand{\sbanswerentry}[2]{}
 \endinput

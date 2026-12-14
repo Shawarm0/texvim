@@ -1,29 +1,60 @@
 %! TeX program = pdflatex
-% Study book: one in-depth chapter per lecture, written for yourself while revising.
+% ┌─ Study book ─────────────────────────────────────────────────────────────────────────┐
+%   A textbook of your own: one in-depth chapter per lecture.
 %
-% To add a lecture: copy chapters/new-lecture.tex to e.g. chapters/03-trees.tex, fill it in,
-% and add \include{chapters/03-trees} below. Everything at the front and back of the book
-% (tracker, formula sheet, key terms, answers) is collected from the chapters automatically.
+%   Add a lecture   copy chapters/new-lecture.tex to e.g. chapters/03-trees.tex, fill it in,
+%                   and add \include{chapters/03-trees} below.
+%   Formatting      everything you can use is shown in chapters/formatting-guide.tex
+%                   (the appendix of this PDF). Remove its \include line when you're done with it.
+%   Colours, font   change the two options of \usepackage below.
+%   Printing        replace oneside,openany with twoside,openright: margins and tabs then
+%                   mirror, and lectures start on right-hand pages.
+% └──────────────────────────────────────────────────────────────────────────────────────┘
 \documentclass[11pt,a4paper,oneside,openany]{book}
-\usepackage{studybook}
+\usepackage[
+  theme = ocean,        % ocean, forest, plum, ember, slate
+  font  = palatino,     % palatino, libertinus, times
+]{studybook}
 
-\hypersetup{pdftitle={Study Book}, pdfauthor={@AUTHOR@}}
+\bookdetails{
+  title       = {Machine Learning},
+  subtitle    = {Every lecture, explained in depth},
+  author      = {@AUTHOR@},
+  module      = {Module code},
+  institution = {University Name},
+  edition     = {First edition},
+  % coverimage = cover,     % a picture in figs/ for the lower half of the cover
+}
+\addbibresource{refs.bib}
 
-% While writing, compile only the chapter you are on (much faster for a long book):
+% While writing, compile only the lecture you are on (much faster for a long book):
 % \includeonly{chapters/01-gradient-descent}
 
 \begin{document}
 \frontmatter
-\studycover{Module Name}{Every lecture, explained in depth}{@AUTHOR@}{Module code \,·\, Academic year}
+\frontpages             % cover, title page, colophon
 \tableofcontents
+\howtouse
 \revisiontracker
 
 \mainmatter
+\studypart{Optimisation}{How a model finds good parameters: start from a guess, measure the error, and improve it step by step.}
 \include{chapters/01-gradient-descent}
+
+\studypart{Generalisation}{Why doing well on the examples you have is not the goal, and what to do about it.}
 \include{chapters/02-overfitting}
+
+\appendix
+\include{chapters/formatting-guide}
 
 \backmatter
 \formulasheet
 \keyterms
 \answers
+\sources
+\bookindex
+\backcover{This book explains every lecture of the module in plain words first and precisely second,
+  with worked examples, common mistakes and exam advice.
+
+  Each lecture ends with questions, and the answers are at the back.}
 \end{document}

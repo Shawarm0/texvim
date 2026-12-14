@@ -1,0 +1,187 @@
+%! TeX root = ../main.tex
+% Everything the book can do, shown next to its source. Not part of your notes: remove its
+% \include line from main.tex when you no longer need it (you can keep the file).
+\chapter{Formatting guide}
+\label{ch:formatting}
+
+This appendix shows what you can use in a lecture. Each piece of source is followed by what it
+produces. When you no longer need it, remove its \verb|\include| line from \texttt{main.tex}.
+
+\section{Words and margin notes}
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+A \term{vector}{A quantity with a size and a direction.} is new here.
+\sidenote[Remember]{Arrows are only one way to draw one.}
+This part is \highlight{worth remembering}.
+\ask{What is the length of $(3, 4)$?}
+\end{code}
+A \term{vector}{A quantity with a size and a direction.} is new here.
+\sidenote[Remember]{Arrows are only one way to draw one.}
+This part is \highlight{worth remembering}.
+\ask{What is the length of $(3, 4)$?}
+Margin notes never overlap: if two are close together, the second moves down. \verb|\term| also adds
+the word to the key terms and the index; \verb|\term*| does the same without the margin note, and
+\verb|\idx{vector!length}| adds only an index entry, here under ``vector''.\idx{vector!length}
+
+\section{Boxes}
+
+You have seen \texttt{objectives}, \texttt{plainwords}, \texttt{definition}, \texttt{example},
+\texttt{mistake}, \texttt{examtip}, \texttt{deeper}, \texttt{connections}, \texttt{keypoints},
+\texttt{selftest} and \texttt{unsure} in the lectures. There are also these:
+
+\begin{theorem}[label=thm:pyth]{Pythagoras}
+  In a right-angled triangle with legs $a$, $b$ and hypotenuse $c$, $a^2 + b^2 = c^2$.
+\end{theorem}
+\begin{proof}
+  Four copies of the triangle fit around a square of side $c$ inside a square of side $a + b$, so
+  $(a+b)^2 = 4 \cdot \tfrac12 ab + c^2$. Expand and simplify.
+\end{proof}
+
+\begin{note}
+  For something worth knowing that fits nowhere else. Also \texttt{lemma}, \texttt{proposition} and
+  \texttt{corollary}, which share their numbering with \texttt{theorem}.
+\end{note}
+
+\begin{tip}[Give it your own title]
+  Most boxes take one: \verb|\begin{tip}[Title]|. It works with \texttt{note}, \texttt{tip},
+  \texttt{mistake}, \texttt{examtip}, \texttt{deeper} and \texttt{background}.
+\end{tip}
+
+\begin{background}
+  History and context, in smaller type. Nice to know, but not needed to follow the lecture.
+\end{background}
+
+\begin{casestudy}{Predicting house prices}
+  A longer example from the real world that ties several ideas together. It can run over several
+  paragraphs and pages.
+\end{casestudy}
+
+Numbered boxes can be referred to by their label. This gives ``\cref{thm:pyth}'':
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\begin{theorem}[label=thm:pyth]{Pythagoras} ... \end{theorem}
+By \cref{thm:pyth}, ...
+\end{code}
+
+\section{Lists, steps and comparisons}
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\begin{steps}
+  \item Read the question twice.
+  \item Write down what you know.
+\end{steps}
+
+\begin{compare}{For}{Against}
+  Fast and simple \tcblower Needs a good starting point
+\end{compare}
+\end{code}
+
+\begin{steps}
+  \item Read the question twice.
+  \item Write down what you know.
+\end{steps}
+
+\begin{compare}{For}{Against}
+  Fast and simple \tcblower Needs a good starting point
+\end{compare}
+
+\section{Pictures and tables}
+
+Save pictures in \texttt{figs/}. Until a file exists, a placeholder with its name is shown, so you can
+write first and add screenshots of the slides later.
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\figureimage[0.7\linewidth]{network}{What to notice.}[fig:net]
+\figurepair{before}{Before}{after}{After}{Two pictures side by side.}
+\wideimage{timeline}{Uses the margin as well.}
+\marginimage{portrait}{A small picture in the margin.}
+\end{code}
+
+\figurepair{before}{Before}{after}{After}{Two pictures side by side.}
+
+In a table, the first row is the heading. \texttt{X} columns share the remaining width:
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\begin{table}[H]
+  \caption{Three ways to search.}
+  \begin{studytable}{l l X}
+    Method & Cost & Needs \\
+    Linear search & $O(n)$ & Nothing \\
+    Binary search & $O(\log n)$ & A sorted list \\
+  \end{studytable}
+\end{table}
+\end{code}
+
+\begin{table}[H]
+  \caption{Three ways to search.}
+  \begin{studytable}{l l X}
+    Method & Cost & Needs \\
+    Linear search & $O(n)$ & Nothing \\
+    Binary search & $O(\log n)$ & A sorted list \\
+    Hash table & $O(1)$ on average & Extra memory \\
+  \end{studytable}
+\end{table}
+
+For anything that needs the full width, including the margin, use \verb|\begin{wide}|.
+
+\section{Maths, code and algorithms}
+
+\verb|\keyformula[label]{Name}{maths}{symbols}| boxes a formula, numbers it and adds it to the formula
+sheet. In a derivation, \verb|\why{...}| puts the reason beside a line:
+\begin{align*}
+  (a + b)^2 &= (a + b)(a + b) \why{definition of a square} \\
+            &= a^2 + 2ab + b^2 \why{multiply out}
+\end{align*}
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\begin{codefile}[language=Python]{hello.py}
+print("Hello")
+\end{codefile}
+\begin{programoutput}
+Hello
+\end{programoutput}
+\end{code}
+
+\begin{codefile}[language=Python]{hello.py}
+print("Hello")
+\end{codefile}
+\begin{programoutput}
+Hello
+\end{programoutput}
+
+\begin{pseudocode}[label=alg:max]{Largest element}
+  \Require a list $A$ of $n \ge 1$ numbers
+  \State $m \gets A[1]$
+  \For{$i \gets 2$ \textbf{to} $n$}
+    \If{$A[i] > m$} \State $m \gets A[i]$ \Comment{a new largest element} \EndIf
+  \EndFor
+  \State \Return $m$
+\end{pseudocode}
+
+\section{Emphasis}
+
+\keyidea{One sentence the reader should remember.}
+
+\begin{pullquote}{Richard Hamming}
+  The purpose of computing is insight, not numbers.
+\end{pullquote}
+
+\section{Questions}
+
+\verb|\question{Question}{Answer}| works inside \texttt{selftest} and \texttt{exercises}. The answer goes
+to the back of the book; click the number to jump between the two.
+
+\begin{code}[language={[LaTeX]TeX}, numbers=none]
+\question[level=2, marks=4, source=2024 exam,
+          hint=Draw it first.]{How long is $(3, 4)$?}{$5$.}
+\end{code}
+\question[level=2, marks=4, source=2024 exam, hint=Draw it first.]{How long is $(3, 4)$?}{$\sqrt{3^2 + 4^2} = 5$.}
+
+\section{Sources}
+
+Add books and slides to \texttt{refs.bib}, then cite them:
+\begin{itemize}
+  \item \verb|\textcite{bishop2006}| gives ``\textcite{bishop2006}''
+  \item \verb|\parencite{bishop2006}| gives ``\parencite{bishop2006}''
+\end{itemize}
+Everything you cite is listed at the back. \verb|\furtherreading{...}| puts a reading tip in the margin.

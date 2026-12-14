@@ -1,8 +1,15 @@
 %! TeX root = ../main.tex
-% A blank chapter: copy this file, then \include the copy in main.tex.
-% Delete any box you don't need. The order is: the idea first, then precision, then practice.
-\lecture[date=Date of the lecture, source=Slides 1--30, confidence=0]{Lecture title}
-\label{ch:new-lecture}
+% A blank lecture: copy this file, then \include the copy in main.tex.
+% Delete anything you don't need. The order is: the idea first, then precision, then practice.
+\lecture[
+  date       = Date of the lecture,
+  source     = Slides 1--30,
+  confidence = 0,             % 0 to 5; shown here and in the revision tracker
+  % time     = 40 min,        % how long it takes to read
+  % image    = file,          % a picture in figs/ behind the title
+  % quote    = {A line that sets the scene.}, quoteby = Who said it,
+]{Lecture title}
+\label{ch:new-lecture}        % use a different label in each lecture
 
 \begin{objectives}
   \item Explain \dots{} in my own words.
@@ -31,8 +38,11 @@ The full explanation: every step, and the reason for each one.
 \subsection{Why it works}
 Where does it come from? What would go wrong without it?
 
+% \figureimage{file-in-figs}{What to notice in the picture.}[fig:name]
+
 \begin{example}{A small case, by hand}
   State the problem with real numbers.
+  \solution
   \step{First step.} What you do and why.
   \step{Second step.} What you do and why.
 \end{example}
@@ -45,7 +55,7 @@ Where does it come from? What would go wrong without it?
   How this is usually asked, and what the marks are for.
 \end{examtip}
 
-% ── End of the chapter ──────────────────────────────────────────────────
+% ── End of the lecture ──────────────────────────────────────────────────
 \section{Review}
 
 \begin{connections}
@@ -53,13 +63,21 @@ Where does it come from? What would go wrong without it?
 \end{connections}
 
 \begin{keypoints}
-  Three to five sentences, written from memory.
+  \begin{itemize}
+    \item Three to five points, written from memory.
+  \end{itemize}
 \end{keypoints}
 
 \begin{selftest}
-  \question{A question you can answer only if you understood it?}{The answer, in full.}
+  \question{A quick question you can answer only if you understood it?}{The answer, in full.}
 \end{selftest}
 
 \begin{unsure}
   \item Something to ask about or look up.
 \end{unsure}
+
+\begin{exercises}
+  \question[level=2, marks=6, source=2024 exam\, question 3, hint=Start from the definition.]
+    {A longer, exam-style question.}
+    {A model answer.}
+\end{exercises}
