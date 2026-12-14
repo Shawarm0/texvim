@@ -1,0 +1,206 @@
+%! TeX root = ../main.tex
+\chapter{Calls that cross a network}
+\label{ch:calls}
+
+A local call either returns, or the whole program has crashed and nobody is left to worry about it.
+When the procedure is on another machine, one side can fail while the other keeps running. Most of
+this chapter is about what the caller can, and can't, find out afterwards.
+
+\section{How can a remote call look like a local one?}
+
+\problem{A client wants to run a procedure that lives on a server.}
+The programmer wants to write \texttt{balance = bank.deposit("A17", 50)} and not think about the
+network. The client and the server share no memory, and may be different kinds of machine.
+
+\define{client, server}{The client asks for something to be done; the server does it and replies. These
+are roles: a server can be the client of another server.}
+
+\attempt{Send the arguments as they are in memory}
+Copy the bytes of the arguments into a message, send it, and wait for the bytes of the result.
+
+\breaks{The two machines disagree about what the bytes mean.}
+One machine stores the low byte of an integer first, the other the high byte. Text and floating-point
+numbers can differ too. A pointer is worse: it is an address in the client's memory and means nothing
+on the server.
+
+\attempt{Put a stub on each side}
+The client calls a local procedure with the same name, the \emph{client stub}. It packs the arguments
+in a format that both sides have agreed on. The \emph{server stub} unpacks them and makes an ordinary
+local call.
+
+\define{marshalling}{Turning arguments or results into an agreed format that can be sent in a message.
+Unmarshalling is the reverse.}
+
+\diagram{\spacetime{C=Client, S=Server}{C does marshal, C sends request, S gets request, S does unmarshal,
+  S does run, S does marshal, S sends reply, C gets reply, C does unmarshal}}
+  {A remote procedure call in which nothing goes wrong. The client waits from its request until the reply.}
+
+Both stubs are generated from a description of the procedure's arguments and results, written in an
+\emph{interface definition language}. To find the server in the first place, the client asks a
+\emph{binder}: servers register their names and addresses there, and clients look them up.
+
+\settled{The call looks local, as long as nothing fails.}
+Two differences stay. Arguments are copied, so the server can't change the client's variables through a
+pointer. And the call takes far longer than a local one, because it needs two messages.
+
+\begin{practice}{Stubs}
+  \question Put these in order: server stub unmarshals, client stub marshals, procedure runs,
+    request is sent, reply is sent, client stub unmarshals, server stub marshals.
+    \answer Client stub marshals, request is sent, server stub unmarshals, procedure runs, server stub
+      marshals, reply is sent, client stub unmarshals.
+  \question Why can't a client simply pass a pointer to a list?
+    \answer The pointer is an address in the client's memory. On the server, the same address holds
+      something else or nothing. The stub has to copy the list itself into the message.
+  \question What would go wrong without a binder?
+    \answer Each client would need the server's address built in, and would stop working as soon as the
+      server moved to another machine.
+\end{practice}
+
+\section{Did my request run?}
+
+\problem{The client has sent a request, and nothing comes back.}
+The request may be lost, the server may have crashed, or the reply may be lost. It may also just be
+slow. From where the client stands, these look exactly the same.
+
+\diagram{\begin{minipage}[t]{0.33\linewidth}\spacetime[unit=0.72cm]{C, S}{C sends request, pause, pause, pause}\end{minipage}%
+  \begin{minipage}[t]{0.33\linewidth}\spacetime[unit=0.72cm]{C, S}{C sends request, S gets request, S crashes, pause}\end{minipage}%
+  \begin{minipage}[t]{0.33\linewidth}\spacetime[unit=0.72cm]{C, S}{C sends request, S gets request, S does run, S sends reply}\end{minipage}}
+  {Three different failures. The client sees the same thing in each: silence.}[fig:silence]
+
+\attempt{Send it again after a timeout}
+If no reply arrives in time, the client repeats the request until one does. A lost request no longer
+matters.
+
+\breaks{If only the reply was lost, the server does the work twice.}
+\begin{figure}[H]
+  \spacetime{C=Client, S=Server}{C sends request, S gets request, S does {$+50$}, S sends reply, C does timeout,
+    C sends request/2, S gets request/2, S does {$+50$}, S sends reply/2, C gets reply/2}
+  \caption{One deposit of 50, made twice.}\label{fig:twice}
+\end{figure}
+
+This is called \emph{at-least-once} execution. It is fine for some operations and wrong for others.
+
+\define{idempotent}{Doing it twice has the same effect as doing it once. Setting a balance to 100 is
+idempotent; adding 50 to it is not.}
+
+\attempt{Number every request}
+The client puts an identifier in each request, and uses the same one when it repeats the request. The server keeps
+a table of the identifiers it has seen, with the reply to each. For a repeated request, it
+sends the saved reply and doesn't run the procedure.
+
+\begin{protocol}{Server that filters duplicates}
+  \when{request $(\mathit{id}, \mathit{args})$ arrives}
+  \If{$\mathit{id}$ is in the table}
+    \State send the saved reply again
+  \Else
+    \State $\mathit{result} \gets$ run the procedure with $\mathit{args}$
+    \State save $(\mathit{id}, \mathit{result})$ in the table, and send $\mathit{result}$
+  \EndIf
+\end{protocol}
+
+The table doesn't have to grow for ever. A client that makes one call at a time has received the
+previous reply before it sends its next request, so the server can then delete the old entry.
+
+\breaks{A crash wipes the table.}
+After a restart, the server doesn't recognise the repeated request, and runs it again.
+
+\attempt{Keep the table on disk}
+Now the table survives a crash, but running the procedure and writing to the table are two separate steps.
+
+\breaks{The server can crash between doing the work and recording it.}
+If it works first and records second, a crash in between means the request runs again. If it records
+first, a crash in between means the request never runs, although the table says it did.
+
+\impossible{With messages and retries alone, nobody can promise that a request runs exactly once.}
+The way out is to make the work and its record \emph{one} step that happens completely or not at all. That is
+a transaction, and \cref{ch:transactions} is about how to build one. Without it, a system has to choose:
+
+\begin{table}[H]
+  \caption{What the client knows under each kind of call.}\label{tab:semantics}
+  \small\begin{tabular}{@{}llll@{}}
+    \toprule
+    Semantics & Repeats? & Filters? & The procedure ran \\
+    \midrule
+    Maybe & no & no & once or never \\
+    At least once & yes & no & once or more, if a reply came \\
+    At most once & yes & yes & once if a reply came, else once or never \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\examtip{Name the failure, say what each side knows, and only then name the semantics. ``At most once''
+on its own doesn't show that you know why.}
+
+\begin{practice}{Retries and duplicates}
+  \question Which of these are idempotent?
+    \part Read the balance of an account.
+      \answer Idempotent: nothing changes.
+    \part Add 10 to a counter.
+      \answer Not idempotent: twice adds 20.
+    \part Set the thermostat to 19 degrees.
+      \answer Idempotent: the second time changes nothing.
+    \part Append a line to a file.
+      \answer Not idempotent: the line appears twice.
+  \question Complete the sentence.
+    \fillin{Retrying without filtering gives at-\blank{least}-once execution. Filtering duplicates gives
+      at-\blank{most}-once execution.}
+  \question The client uses a \emph{new} identifier each time it repeats a request. What happens?
+    \answer The server can't recognise the repeat, so filtering does nothing, and the procedure may run twice.
+  \question A server records the identifier on disk \emph{before} it runs the procedure. It crashes in
+    between. What does the client find when it asks again?
+    \answer The identifier is in the table, so the server won't run the procedure, but there is no result
+      to send. The work was never done. The server can only report that it doesn't know what happened.
+\end{practice}
+
+\begin{exam}[label=retry]{A payment that times out}
+  A shop calls \texttt{pay(card, amount)} on a bank's server. The call times out.
+  \part[3] Give three different things that may have happened. For each, say whether the customer has paid.
+    \answer The request was lost: not paid. \marksfor{1} The server crashed, before or after the payment:
+      unknown. \marksfor{1} The reply was lost or is late: paid. \marksfor{1}
+  \part[4] The shop repeats the call until it gets a reply. Explain the danger, and how the bank and the shop
+    can remove it. Assume that the server doesn't crash.
+    \answer If only the reply was lost, the customer pays twice. \marksfor{1} The shop gives each payment an
+      identifier and keeps it when repeating. \marksfor{1} The bank saves each identifier with its reply.
+      \marksfor{1} For an identifier that it knows, it sends the saved reply and doesn't pay again. \marksfor{1}
+  \part[3] The server \emph{can} crash. Explain why saving the identifiers on disk isn't enough.
+    \answer The payment and the record are two steps, and the server can crash between them. \marksfor{1}
+      Payment first: it is made again after the restart. \marksfor{1} Record first: it is never made.
+      \marksfor{1}
+\end{exam}
+
+\section{What if the client is the one that crashes?}
+
+\problem{The server is still working for a client that no longer exists.}
+Such a call is an \emph{orphan}. It wastes time on the server and may hold locks that others are waiting for. If
+the client restarts and calls again, a reply to the old call can confuse it.
+
+\define{orphan}{A call that is still running on a server although the client that made it has crashed.}
+
+\attempt{The client cleans up when it restarts}
+It writes each call to disk before making it. After a crash it reads this log, and tells the servers to kill
+whatever is still running.
+
+\breaks{It costs a disk write for every call, and the client may never come back.}
+The orphan may also have made calls of its own, to servers that the client has never heard of.
+
+\attempt{Count restarts}
+Each client numbers its restarts, and sends that number, its \emph{epoch}, with every call. When a
+server sees a newer epoch, it ends the work from older ones.
+
+\breaks{Servers only notice when the client calls again.}
+
+\attempt{Give every call a time limit}
+A server may work on a call only for a fixed time, and then has to ask the client for more. If the client
+has crashed, there is no answer, and the call ends.
+
+\settled{Every orphan ends within a known time.}
+After a restart, the client waits that long before it makes new calls, and then knows that its orphans are gone. The price is choosing the limit: if it is short, long calls have to ask often; if it is long, orphans live longer.
+
+\begin{practice}{Orphans}
+  \question Why can an orphan be a problem for \emph{other} clients?
+    \answer It can hold locks or other resources that they are waiting for, and it uses the server's time.
+  \question With time limits, why does a restarted client have to wait before it makes new calls?
+    \answer Orphans from before the crash may run until their limit. After waiting that long, it knows they are all gone.
+\end{practice}
+
+\chaptersummary

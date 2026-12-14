@@ -1,0 +1,147 @@
+%! TeX root = ../main.tex
+\chapter{What happened first?}
+\label{ch:clocks}
+
+On one machine, two events are easy to order: look at the clock. Two machines have two clocks, and the
+clocks don't agree. This chapter first tries to make them agree. Then it finds an order that
+needs no clock at all.
+
+\section{Why not just look at the time?}
+
+\problem{Two events happen on two machines, and we want to know which came first.}
+
+\attempt{Compare the times on the two machines}
+Each machine writes its own time next to each event, and we sort by time.
+
+\breaks{Clocks drift, so a message can seem to arrive before it was sent.}
+An ordinary quartz clock drifts by about one second in eleven or twelve days. Two machines that agreed last
+month can now be seconds apart, and a message takes only milliseconds.
+
+\define{drift and skew}{Drift is how fast a clock moves away from the true time. Skew is the difference
+between two clocks at one moment.}
+
+\attempt{Ask a machine that knows the time}
+A server has an accurate clock. The client asks for the time, and notes when the request left
+($T_0$) and when the reply came back ($T_1$), both on its own clock. The reply says $t$. This is \emph{Cristian's algorithm}.
+
+\beside[0.44]{\spacetime[unit=1cm]{C=Client, S=Server}{C sends {time?}, S gets {time?}, S sends $t$, C gets $t$}}
+  {The reply is already old when it arrives. The client guesses that it travelled for half of the round trip:
+   \[ T_{\text{new}} = t + \frac{T_1 - T_0}{2} \]}
+
+\breaks{The guess is wrong when the two directions take different times.}
+If no message takes less than $T_{\min}$, the error is at most
+\[ \pm\left(\frac{T_1 - T_0}{2} - T_{\min}\right). \]
+Asking several times and keeping the fastest round trip makes this smaller, but never zero.
+
+\settled{Clocks can be kept close, but never equal.}
+So physical time can order events that are further apart than the error, and nothing closer than that.
+
+\note{If a clock is fast, don't set it back: time would repeat, and a file could be older than its previous
+version. Let it run a little slower until it is right again.}
+
+\begin{practice}{Cristian's algorithm}
+  \question A client asks for the time when its clock shows 30.000\,s. The reply says 31.018\,s and
+    arrives when its clock shows 30.040\,s.
+    \part What should the client set its clock to?
+      \answer The round trip took 0.040\,s, so $31.018 + 0.020 = 31.038$\,s.
+    \part No message takes less than 15\,ms. How large can the error be?
+      \answer $\pm(20 - 15) = \pm 5$\,ms.
+  \question Why is the fastest of several round trips the best one to use?
+    \answer The error is at most half of the round trip minus $T_{\min}$, so a shorter trip has a smaller bound.
+\end{practice}
+
+\section{What can be ordered without a clock?}
+
+\problem{We need an order that depends only on what the processes themselves can see.}
+Lamport's idea was to stop asking \emph{when} something happened, and ask whether it could have
+\emph{influenced} something else.
+
+\define{happened before}{$a \before b$ if $a$ comes before $b$ in the same process, or $a$ sends a message and $b$ is
+its arrival, or there is an event $c$ with $a \before c$ and $c \before b$.}
+
+\define{concurrent}{$a \concurrent b$ if neither $a \before b$ nor $b \before a$. It doesn't mean ``at the same
+time''. It means that neither can have influenced the other.}
+
+\attempt{Count events: Lamport clocks}
+Each process $P_i$ has a counter $L_i$, which starts at 0.
+
+\begin{protocol}{Lamport clock of process $P_i$}
+  \when{something happens in $P_i$, or it sends a message}
+  \State $L_i \gets L_i + 1$ \Comment{a message carries the new value}
+  \when{a message with time $L_m$ arrives}
+  \State $L_i \gets \max(L_i, L_m) + 1$
+\end{protocol}
+
+\diagram{\spacetime[clocks=lamport]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
+  {Lamport times. An arrival is always later than the sending of its message.}[fig:lamport]
+
+If $a \before b$, then $L(a) < L(b)$: each step along a process or a message makes the number larger.
+
+\breaks{A smaller number doesn't mean that it happened first.}
+In \cref{fig:lamport}, $L(c) = 1$ and $L(b) = 2$, but $c$ and $b$ are concurrent. The rule only works in
+one direction, so the numbers alone can't tell us that two events are unrelated.
+
+\attempt{Break ties with the name of the process}
+Two events can also have the \emph{same} Lamport time. Comparing $(L, \text{process})$ instead gives every
+pair of events an order, and every process works out the same one. That is what \cref{ch:order} needs.
+
+\breaks{It orders concurrent events too, so their real relation is still hidden.}
+
+\attempt{Keep one counter for each process: vector clocks}
+Each process $P_i$ has a list $V_i$ with a number for every process: how many events of that process it knows about.
+
+\begin{protocol}{Vector clock of process $P_i$}
+  \when{something happens in $P_i$, or it sends a message}
+  \State $V_i[i] \gets V_i[i] + 1$ \Comment{a message carries the whole list}
+  \when{a message with list $V_m$ arrives}
+  \State $V_i[k] \gets \max(V_i[k], V_m[k])$ for every $k$
+  \State $V_i[i] \gets V_i[i] + 1$
+\end{protocol}
+
+\diagram{\spacetime[clocks=vector]{P, Q, R}{P acts, P sends m1, also R acts, Q gets m1, Q sends m2, R gets m2, P acts, R sends m3, P gets m3}}
+  {The events of \cref{fig:lamport} with vector times.}[fig:vector]
+
+$V(a) < V(b)$ means that no number in $V(a)$ is larger than the one in the same place in $V(b)$, and at least one is smaller.
+
+\settled{With vector clocks, $a \before b$ exactly when $V(a) < V(b)$.}
+If neither list is smaller, the events are concurrent. In \cref{fig:vector}, $b$ has $(2,0,0)$ and $c$ has
+$(0,0,1)$, so $b \concurrent c$. The cost is that every message carries one number for each process.
+
+\examtip{When you compare vector times, write down the two places that decide it: ``$2 > 0$ in the first
+place, but $0 < 1$ in the third, so they are concurrent''.}
+
+\begin{practice}[columns=1]{Clocks}
+  \question Write the Lamport time of each event in its box.
+    \fillin{\spacetime[clocks=lamport]{P, Q, R}{Q acts, P sends m1, also R sends m2, Q gets m2, pause, Q gets m1, P acts, Q sends m3, also P acts, R gets m3, R acts}}
+  \question Now write the vector times of the same events.
+    \fillin{\spacetime[clocks=vector, unit=1.5cm]{P, Q, R}{Q acts, P sends m1, also R sends m2, Q gets m2, pause, Q gets m1, P acts, Q sends m3, also P acts, R gets m3, R acts}}
+  \question For the same diagram, write $\before$, $\leftarrow$ or $\concurrent$ in each box.
+
+    \fillin{\mbox{$a$ \blank[0.6cm]{$\concurrent$} $b$} \qquad \mbox{$b$ \blank[0.6cm]{$\before$} $e$} \qquad
+      \mbox{$c$ \blank[0.6cm]{$\before$} $i$} \qquad \mbox{$f$ \blank[0.6cm]{$\concurrent$} $g$} \qquad
+      \mbox{$j$ \blank[0.6cm]{$\leftarrow$} $b$}}
+  \question True or false? Give a reason.
+    \part If $L(a) < L(b)$, then $a \before b$.
+      \answer False. Only the other direction holds; $a$ and $b$ may be concurrent.
+    \part If $L(a) = L(b)$ for two different events, then $a \concurrent b$.
+      \answer True. If one had happened before the other, its number would be smaller.
+    \part Concurrent events happen at the same time.
+      \answer False. They may be hours apart. Neither can have influenced the other.
+\end{practice}
+
+\begin{exam}[label=lamport]{Ordering events}
+  Three processes exchange messages as shown.
+
+  \fillin{\spacetime[clocks=vector, unit=1.5cm]{P, Q, R}{P sends m1, Q gets m1, also R acts, Q sends m2, also P acts, R gets m2, R sends m3, P gets m3}}
+  \part[4] Write the vector time of each event in its box.
+    \answer The times are in the diagram above. Half a mark for each event.
+  \part[2] Find all the events that are concurrent with $c$.
+    \answer $a$, $b$, $d$ and $e$. \marksfor{1} $V(c) = (0,0,1)$ has a larger third number than each of
+      them and a smaller first number. \marksfor{1}
+  \part[3] Explain why Lamport times couldn't have answered the previous part.
+    \answer $a \before b$ implies $L(a) < L(b)$, but not the other way round. \marksfor{1} So a smaller
+      Lamport time is possible for an event that happened before \emph{and} for a concurrent one, \marksfor{1}
+      and the numbers alone can't tell the two cases apart. \marksfor{1}
+\end{exam}
+
+\chaptersummary

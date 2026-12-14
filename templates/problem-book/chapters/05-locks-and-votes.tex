@@ -1,0 +1,159 @@
+%! TeX root = ../main.tex
+\chapter{Locks and votes}
+\label{ch:locks}
+
+Transactions have two enemies: each other, and machines that fail. Locks deal with the first, and votes with
+the second.
+
+\section{How can transactions share data?}
+
+\problem{Two transactions run at the same time, and one of them overwrites the other's work.}
+Both read $x$, both add to it, and both write it back. One of the additions is lost.
+
+\begin{center}\schedule[name=lost]{T1, T2}{T1 reads x, T2 reads x, T1 writes x, T2 writes x, T1 commits, T2 commits}\end{center}
+
+Running transactions one after another would be safe but slow. The aim is to let them overlap, with a result that
+\emph{some} one-after-another order would also have given.
+
+\define{conflict}{Two operations of different transactions on the same item, of which at least one is a write.
+Swapping them can change the result.}
+
+\define{conflict serialisable}{A schedule whose conflicts all point the same way as in some serial order.}
+
+\beside[0.62]{To test a schedule, draw its \emph{precedence graph}: an arrow from $T_i$ to $T_j$ whenever an operation of
+  $T_i$ conflicts with a later one of $T_j$. The schedule is conflict serialisable exactly when the graph has no cycle. This one has a cycle.}
+  {\centering\precedence{lost}\par}
+
+\attempt{Lock each item while using it}
+A transaction takes a lock before it uses an item, and releases it straight afterwards. A shared lock $S(x)$ is enough to read,
+and several transactions can hold one at the same time. An exclusive lock $X(x)$ is needed to write, and nobody else can hold
+a lock on $x$ meanwhile.
+
+\breaks{Between two locks, another transaction can slip in.}
+\begin{center}\schedule[name=early, unit=0.94cm]{T1, T2}{T1 xlocks x, T1 writes x, T1 unlocks x, T2 xlocks x, T2 writes x, T2 xlocks y, T2 writes y, T2 unlocks x, T2 unlocks y, T1 xlocks y, T1 writes y, T1 unlocks y}\end{center}
+$T_2$ comes after $T_1$ on $x$, but before it on $y$. Every use was locked, and there is still a cycle.
+
+\attempt{Never take a lock after releasing one}
+This is \emph{two-phase locking}. In the first phase a transaction only takes locks; in the second, it only releases them. In the
+schedule above, $T_1$ would have to take the lock on $y$ before it releases $x$, so $T_2$ couldn't get in between.
+
+\define{two-phase locking (2PL)}{Each transaction takes all of its locks before it releases any. Every schedule that this
+allows is conflict serialisable.}
+
+\breaks{Others may have read data from a transaction that then aborts.}
+$T_1$ writes $x$ and releases it, $T_2$ reads $x$, and then $T_1$ aborts. $T_2$ has read a value that never
+officially existed, so it has to abort too, and so does everyone who has read from $T_2$.
+
+\attempt{Keep every lock until the end}
+In \emph{strict} two-phase locking, a transaction releases its exclusive locks only after it has committed or
+aborted. Nobody can read a value that might still be undone.
+
+\breaks{Two transactions can wait for each other for ever.}
+\begin{center}\schedule{T1, T2}{T1 xlocks x, T2 xlocks y, T1 waits y, T2 waits x}\end{center}
+This is a \emph{deadlock}. No rule about \emph{releasing} locks prevents it.
+
+\settled{Strict two-phase locking is safe, as long as deadlocks are found and broken.}
+A system can give up on a lock after a timeout, or look for a cycle in the graph of who waits for whom, and abort one
+of the transactions in it. If every transaction takes its locks in the same order, there are no deadlocks at all.
+
+\begin{practice}{Schedules and locks}
+  \question Is this schedule conflict serialisable? Draw its precedence graph.
+
+    \schedule[name=q1]{T1, T2, T3}{T1 reads x, T2 writes x, T2 reads y, T3 writes y, T1 reads z, T3 writes z}
+    \answer \precedence{q1}
+
+      \verdict{q1}
+  \question And this one?
+
+    \schedule[name=q2]{T1, T2}{T1 writes x, T2 reads x, T2 writes y, T1 reads y}
+    \answer \precedence{q2}
+
+      \verdict{q2}
+  \question Does this transaction follow two-phase locking?
+
+    \schedule[unit=0.95cm]{T1}{T1 slocks x, T1 reads x, T1 xlocks y, T1 unlocks x, T1 writes y, T1 unlocks y}
+    \answer Yes: it takes its last lock, $X(y)$, before its first release, $U(x)$.
+  \question What does strict 2PL prevent that ordinary 2PL doesn't?
+    \answer Reading a value written by a transaction that later aborts. So one abort can't force others.
+\end{practice}
+
+\section{How can several machines commit together?}
+
+\problem{One transaction changed data on several servers. All of them must commit, or none.}
+One server, the \emph{coordinator}, knows who took part. The others are the \emph{participants}.
+
+\attempt{Tell everyone to commit}
+The coordinator sends ``commit'' to every participant.
+
+\breaks{A participant that can't commit has no way to say so.}
+It may have run out of disk space, or have aborted the transaction to break a deadlock. By then, others have already committed.
+
+\attempt{Ask first, then decide}
+This is \emph{two-phase commit}. In the first phase, the coordinator asks for votes. In the second, it announces the decision: commit if
+everyone voted yes, abort otherwise.
+
+\diagram{\spacetime{C, P1, P2}{C sends prepare, P1 gets prepare, also P2 gets prepare, P1 sends yes/1, also P2 sends yes/2, C gets yes/1, C gets yes/2,
+  C sends commit, P1 gets commit, also P2 gets commit}}
+  {Two-phase commit when everyone votes yes.}[fig:2pc]
+
+A vote is a promise. Before a participant votes yes, it writes everything it needs to commit to its log on
+disk, so that it can keep the promise even after a crash. After that, it may no longer decide alone. The coordinator
+writes its decision to disk before it sends it.
+
+\begin{table}[H]
+  \caption{What to do when an expected message doesn't come.}
+  \small\begin{tabular}{@{}lll@{}}
+    \toprule
+    Who is waiting & For what & What it does \\
+    \midrule
+    Participant & prepare & aborts: it has promised nothing yet \\
+    Coordinator & a vote & decides to abort \\
+    Participant that voted yes & the decision & has to wait, and keeps its locks \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\breaks{If the coordinator crashes after the votes, everyone who voted yes is stuck.}
+\begin{figure}[H]
+  \spacetime{C, P1, P2}{C sends prepare, P1 gets prepare, also P2 gets prepare, P1 sends yes/1, also P2 sends yes/2, C gets yes/1, C gets yes/2,
+    C crashes, pause, P1 does {commit or abort?}, also P2 does {commit or abort?}}
+  \caption{Both participants have promised to commit, and neither knows the decision.}\label{fig:stuck}
+\end{figure}
+
+\attempt{Ask the other participants}
+If one of them knows the decision, everyone can follow it. If one of them hasn't voted yet, or voted no, the decision can't have been commit, so they can
+all abort.
+
+\breaks{If all of them voted yes, none of them knows more than the others.}
+
+\impossible{If the network can split, no protocol can guarantee that nobody ever has to wait.}
+Three-phase commit adds a round so that nobody is stuck when only machines crash, but it can go wrong if
+the network splits. Two-phase commit is never wrong; it can only be slow.
+
+\examtip{Two-phase \emph{locking} and two-phase \emph{commit} have nothing to do with each other. The first is about transactions
+that run at the same time, the second about one transaction on several machines.}
+
+\begin{practice}{Two-phase commit}
+  \question With $n$ participants and no failures, how many messages does two-phase commit send? Count the final acknowledgements.
+    \answer $4n$: prepare, vote, decision and acknowledgement, $n$ of each.
+  \question Why may a participant abort on its own before it votes, but not after it has voted yes?
+    \answer Before voting it has promised nothing, and without its vote the coordinator can't decide to commit. After a yes, the
+      decision may already be commit, and others may have acted on it.
+  \question The coordinator crashes \emph{before} it writes a decision to its log. What should it do when it restarts?
+    \answer Abort. No decision was sent, because the log is always written first.
+\end{practice}
+
+\begin{exam}[label=blocking]{When the coordinator disappears}
+  A transaction runs on a coordinator $C$ and participants $P_1$, $P_2$ and $P_3$, which use two-phase commit.
+  \part[4] Describe the two phases when $P_3$ votes no.
+    \answer $C$ sends prepare to all three. \marksfor{1} $P_1$ and $P_2$ write to their logs and vote yes; $P_3$ votes no and aborts.
+      \marksfor{1} $C$ decides to abort and writes the decision to its log. \marksfor{1} It tells $P_1$ and $P_2$, and they undo their changes. \marksfor{1}
+  \part[3] Now all three vote yes, and $C$ crashes before anyone receives the decision. Explain why the participants
+    can't commit, and can't abort either.
+    \answer $C$ may have decided either way: a vote may not have reached it. \marksfor{1} If they commit, $C$ may have decided to abort. \marksfor{1}
+      If they abort, $C$ may have decided to commit. \marksfor{1}
+  \part[2] What is the effect on \emph{other} transactions?
+    \answer The participants keep their locks while they wait, \marksfor{1} so every transaction that needs the same items has to wait too. \marksfor{1}
+\end{exam}
+
+\chaptersummary

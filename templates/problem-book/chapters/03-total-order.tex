@@ -1,0 +1,47 @@
+%! TeX root = ../main.tex
+\chapter{Everyone in the same order}
+\label{ch:order}
+
+Several copies of the same data stay equal if each copy makes the same changes in the same order.
+This chapter is about getting every machine to agree on that order.
+
+\section{How can every copy apply the same updates in the same order?}
+
+\problem{Two clients update two copies at the same moment, and the copies end up different.}
+\todo{An example with a bank account: one client adds 100, another adds 1\,\% interest. What does each copy hold?}
+
+\attempt{Send every update to every copy}
+\todo{Multicast: what does it guarantee, and what does it leave open?}
+
+\breaks{Messages from different senders can arrive in a different order at each copy.}
+
+\diagram{\spacetime{A, B, C, D}{A sends x, also D sends y, B gets x, C gets y, B gets y, C gets x}}
+  {$B$ applies $x$ and then $y$. $C$ applies $y$ and then $x$.}
+
+\define{total order}{Every process delivers the same messages in the same order.}
+
+\attempt{Let one process number all the messages}
+\todo{The sequencer: who sends what to whom, and when is a message delivered?}
+
+\breaks{Everything stops if that process crashes, and everything waits for it when it is busy.}
+
+\attempt{Sort by Lamport time, and wait until nothing earlier can arrive}
+\todo{Each process keeps a queue sorted by $(L, \text{process})$ and acknowledges every message to everyone.
+  Why can the first message in the queue be delivered once every process has acknowledged it?
+  Which property of the channels does this need?}
+
+\breaks{One silent process stops everyone.}
+\todo{Why can't the others simply carry on without it?}
+
+\settled{Without failures, all the copies deliver the same messages in the same order.}
+\todo{What does each message cost, with $n$ processes? Compare it with the sequencer.}
+
+\begin{practice}{Total order}
+  \question In the diagram above, $x$ is ``add 100'' and $y$ is ``add 10\,\%''. Both copies start with 1000. What do $B$ and $C$ hold at the end?
+    \answer $B$: $(1000 + 100) \times 1.1 = 1210$. $C$: $1000 \times 1.1 + 100 = 1200$.
+  \question Why is the Lamport time on its own not enough to sort the queue?
+    \answer Two messages can have the same Lamport time. The name of the process breaks the tie, in the same
+      way everywhere.
+\end{practice}
+
+\chaptersummary

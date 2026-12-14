@@ -1,0 +1,35 @@
+%! TeX program = pdflatex
+% Problem book: every idea starts with what goes wrong without it.
+%
+%   A chapter    is a list of questions (\section). Each is answered by a chain:
+%                \problem  ->  \attempt  ->  \breaks  ->  \attempt  -> ... ->  \settled or \impossible
+%   Practice     write each question and its \answer together. The answers are printed at the back.
+%   Diagrams     are sentences: \spacetime{P, Q}{P sends m1, Q gets m1}. See distsys.sty.
+%   New chapter  copy chapters/new-chapter.tex and add an \include line below.
+%   The syllabus is laid out below. Chapters 3, 4 and 6 have their chains, and \todo where the
+%   explanation from your lectures goes.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\usepackage{problembook}
+
+% Compile only the chapter you are writing (much faster in a long book):
+% \includeonly{chapters/03-total-order}
+
+\begin{document}
+\frontmatter
+\cover{Distributed Systems}{What goes wrong, and what fixes it}{@AUTHOR@}
+\tableofcontents
+
+\mainmatter
+\include{chapters/01-remote-calls}
+\include{chapters/02-clocks}
+\include{chapters/03-total-order}
+\include{chapters/04-transactions}
+\include{chapters/05-locks-and-votes}
+\include{chapters/06-design}
+
+\backmatter
+\wholebook             % every chain in one table: read it the night before
+\mockpaper[title=Mock paper, time=45 minutes]{retry, lamport, blocking}   % {} = every exam question
+\definitions
+\solutions             % leave this line out for a copy without answers
+\end{document}

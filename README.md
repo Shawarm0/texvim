@@ -181,10 +181,20 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 
 | Template | What you get |
 |---|---|
+| `problem-book` | A revision book in which each idea starts with what goes wrong without it, with practice, solutions and a mock paper. Laid out for distributed systems. See below |
 | `study-book` | A book for revising a whole module, one in-depth chapter per lecture. See below |
 | `topic-sheet` | One topic on one page: facts, formulas, picture, worked example, mistakes, self-test |
 | `flashcards` | Eight cards per A4 page from `\card{topic}{question}{answer}`; print double-sided and cut |
 | `cheatsheet` | One-page landscape cheat sheet: three columns of coloured topic boxes, Roboto Condensed |
+
+The problem book (`problem-book`) is a plain, practice-first book. Each section asks a question and answers it with a chain: `\problem`, `\attempt`, how it `\breaks`, the next `\attempt`, until something is `\settled` or `\impossible`.
+- **What's in it:** six chapters on distributed systems. Remote calls, clocks, and locks and votes are written out. Total order, transactions and system design have their chains, and `\todo` notes where your lecture notes go.
+- **Questions and answers together:** write `\question ... \answer ...` in a `practice` block, or `\part[3]` with marks in an `exam` block. Answers are collected at the back in the same order; click a number to jump between the two.
+- **Boxes to fill in:** `\fillin{... \blank{answer} ...}` shows empty boxes in the question and the answers in the solutions.
+- **Diagrams in plain words:** `\spacetime[clocks=lamport]{P, Q}{P sends m1, Q gets m1, Q crashes}` draws the diagram and works out the clocks (`lamport` or `vector`). A message that nobody gets is drawn as lost.
+- **Schedules:** `\schedule[name=s1]{T1, T2}{T1 reads x, T2 writes x}` draws a schedule, `\precedence{s1}` its precedence graph with cycles in red, and `\verdict{s1}` says whether it is conflict serialisable.
+- **Revise from it:** `\chaptersummary` and `\wholebook` print every chain as a table, `\definitions` lists the definitions, and `\mockpaper[time=45 minutes]{label, label}` makes a paper from the exam questions you name.
+- **Other subjects:** replace the chapters. `chapters/new-chapter.tex` is a blank one with a prompt in every place.
 
 The study book (`study-book`) is laid out like a published textbook: cover, title page, part pages, full-width lecture openers, a margin column, tabs on the page edge, and a back cover.
 - **Add a lecture:** copy `chapters/new-lecture.tex`, fill it in, and add an `\include` line to `main.tex`. The copy has a prompt in every box.

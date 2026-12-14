@@ -1,0 +1,466 @@
+% The look and the commands of the problem book. Diagrams are in distsys.sty.
+%
+% A chapter is a list of questions (\section). Each one is answered by a chain:
+%     \problem{What has to be solved}
+%     \attempt{Name of the idea}      explanation ...
+%     \breaks{How it goes wrong}      explanation ...        as often as needed
+%     \settled{What holds in the end}     or     \impossible{What nobody can do}
+% Colour has one meaning everywhere: red is what breaks, green is what holds or is an answer.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{problembook}[2026/12/14 Problem book]
+
+% ═══ Type ═══════════════════════════════════════════════════════════════
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage{mlmodern}
+\RequirePackage{microtype}
+\RequirePackage[table]{xcolor}
+\definecolor{ink}{HTML}{16181D}
+\definecolor{bad}{HTML}{C8321F}
+\definecolor{good}{HTML}{1F7A4D}
+\definecolor{quiet}{HTML}{6B7079}
+\definecolor{panel}{HTML}{F2F3F5}
+\AtBeginDocument{\color{ink}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2.5em}
+\clubpenalty=9000 \widowpenalty=9000
+\raggedbottom
+
+% ═══ Page: labels hang to the left of the text; questions use the full width ═
+\newlength{\pblabel}\setlength{\pblabel}{3.3cm}
+\newlength{\pbleft}\setlength{\pbleft}{5.4cm}
+\RequirePackage[a4paper, asymmetric, left=\pbleft, right=2.2cm, top=2.6cm, bottom=2.4cm, headheight=14pt, headsep=0.8cm, footskip=1.2cm]{geometry}
+\newlength{\pbtext}\setlength{\pbtext}{\textwidth}
+\newlength{\pbfull}\setlength{\pbfull}{\dimexpr\textwidth+\pblabel}
+
+\RequirePackage{enumitem,booktabs,array,graphicx,float,multicol}
+\setlist{itemsep=3pt, parsep=0pt, topsep=3pt, leftmargin=1.5em}
+\graphicspath{{figs/}}
+\RequirePackage{algorithm}\RequirePackage[noend]{algpseudocode}
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces, showstringspaces=false, breaklines, tabsize=4,
+  keywordstyle=\bfseries, commentstyle=\color{quiet}, aboveskip=8pt, belowskip=6pt}
+\lstnewenvironment{code}[1][]{\lstset{#1}}{}
+\RequirePackage{pgfplots}\pgfplotsset{compat=1.18, every axis/.append style={axis lines=left, tick align=outside,
+  label style={font=\small}, tick label style={font=\footnotesize}}}
+\RequirePackage{distsys}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=9pt]{caption}
+\setlength{\intextsep}{11pt plus 2pt}
+
+% ═══ Headings ═══════════════════════════════════════════════════════════
+\RequirePackage{titlesec,titletoc}
+\setcounter{secnumdepth}{1}
+\newcommand{\pb@hang}[1]{\llap{\hbox to \pblabel{\hfil #1\hskip 0.75cm}}} % something in the label column
+\titleformat{\chapter}[block]{\bfseries\raggedright}{\pb@hang{\fontsize{44}{44}\selectfont\mdseries\thechapter}}{0pt}{\fontsize{25}{29}\selectfont}
+\titleformat{name=\chapter,numberless}[block]{\bfseries\raggedright}{}{0pt}{\hskip-\pblabel\fontsize{25}{29}\selectfont}
+\titlespacing*{\chapter}{0pt}{34pt}{20pt}
+\titlespacing*{name=\chapter,numberless}{0pt}{4pt}{16pt}
+\titleformat{\section}[block]{\bfseries\Large\raggedright}{\pb@hang{\normalfont\Large\thesection}}{0pt}{}
+\titleformat{\subsection}[block]{\bfseries\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{26pt plus 6pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{13pt plus 3pt}{2pt}
+\newcommand{\sectionbreak}{\if@nobreak\else\pb@need{8\baselineskip}\fi}
+\newcommand{\pb@need}[1]{\par\penalty\z@\ifdim\pagetotal>\z@\ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1\relax\newpage\fi\fi}
+
+\RequirePackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\fancyhfoffset[L]{\pblabel}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\pb@chaptertitle}{}
+\renewcommand{\chaptermark}[1]{\gdef\pb@chaptertitle{#1}\markboth{\if@mainmatter\thechapter\enspace\fi #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\fancyhead[L]{\small\color{quiet}\leftmark}\fancyhead[R]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\small\thepage}}
+
+\RequirePackage[hidelinks,bookmarksnumbered]{hyperref}
+\RequirePackage[capitalize,noabbrev,nameinlink]{cleveref}
+
+% contents: the questions of each chapter, and under each one the ideas it goes through
+\setcounter{tocdepth}{1}
+\renewcommand{\tableofcontents}{\chapter*{\contentsname}\markboth{\contentsname}{}%
+  \enlargethispage{2\baselineskip}\begingroup\parskip\z@\raggedright\rightskip\z@\@plus 1fil\@starttoc{toc}\endgroup}
+\newcommand{\pb@tocgap}[1]{\par\addvspace{#1}}
+\titlecontents{chapter}[0pt]{\pb@tocgap{11pt plus 4pt}\large\bfseries}
+  {\pb@hang{\mdseries\thecontentslabel}}{}{\normalsize\hfill\mdseries\contentspage}[\vspace{2pt}]
+\titlecontents{section}[0pt]{\pb@tocgap{4pt plus 1pt}\normalsize}
+  {\pb@hang{\color{quiet}\thecontentslabel}}{}{\hfill\contentspage}
+\newcommand{\pbtocidea}[1]{\ifvmode\noindent\else{\footnotesize\color{quiet}\ $\rightarrow$ }\fi{\footnotesize\color{quiet}#1}}
+
+% ═══ Chains: the line down the left side ════════════════════════════════
+% Where each piece of the line starts and stops is saved in the .aux file and drawn on the next run.
+\newcount\pb@page \AddToHook{shipout/before}{\global\advance\pb@page\@ne}
+\newcounter{pbline}[chapter]
+\newif\ifpb@line \newif\ifpb@chain
+\newcommand{\pb@lines}{}
+\newcommand{\pb@lineid}{\thechapter-\arabic{pbline}}
+\newcommand{\pbline}[4]{% id, a(start) or z(stop), page, height
+  \global\@namedef{pb@line@#1@#2}{{#3}{#4}}\if#2a\g@addto@macro\pb@lines{\pb@drawline{#1}}\fi}
+\AtBeginDocument{\AtEndDocument{\let\pbline\@gobblefour}}
+\newcommand{\pb@savepos}[1]{\begingroup\if@filesw\pdfsavepos
+  \edef\x{\write\@auxout{\string\pbline{\pb@lineid}{#1}{\noexpand\the\pb@page}{\noexpand\the\pdflastypos}}}\x\fi\endgroup}
+\newcommand{\pb@lineon}{\ifpb@line\else\global\pb@linetrue\stepcounter{pbline}%
+  \global\@namedef{pb@used@\pb@lineid}{}\pb@savepos{a}\fi}
+\newcommand{\pb@lineoff}{\ifpb@line\pb@savepos{z}\global\pb@linefalse\fi}
+\newcommand{\pb@vlineoff}{\ifpb@line\par\nobreak\vskip-\parskip\hbox{\pb@lineoff}\nobreak\fi}
+\newcommand{\pb@closechain}{\ifpb@chain\pb@vlineoff\global\pb@chainfalse\fi}
+\newcommand{\pb@drawline}[1]{\@ifundefined{pb@used@#1}{}{\@ifundefined{pb@line@#1@z}{}{%
+  \edef\x{\csname pb@line@#1@a\endcsname\csname pb@line@#1@z\endcsname}\expandafter\pb@drawline@\x}}}
+\newcommand{\pb@drawline@}[4]{%
+  \ifnum\pb@page<#1\else\ifnum\pb@page>#3\else
+    \@tempdima\ifnum\pb@page=#1 #2sp\else\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax\fi
+    \@tempdimb\ifnum\pb@page=#3 #4sp\else\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep-\textheight\relax\fi
+    \edef\x{\noexpand\put(\the\dimexpr\pbleft-0.43cm-0.35pt\relax,\the\dimexpr\@tempdimb-\paperheight\relax)%
+      {\noexpand\color{ink}\noexpand\rule{0.7pt}{\the\dimexpr\@tempdima-\@tempdimb\relax}}}\x
+  \fi\fi}
+\AddToHook{shipout/background}{\pb@lines}
+\AddToHook{cmd/chapter/before}{\pb@closechain}
+\AddToHook{cmd/section/before}{\pb@closechain}
+
+\newcommand{\pb@symbol}[1]{\begin{tikzpicture}[baseline=-0.68ex]
+  \path (-4pt,-4pt) rectangle (4pt,4pt);
+  \csname pb@symbol@#1\endcsname\end{tikzpicture}}
+\newcommand{\pb@symbol@problem}{\filldraw[draw=ink, fill=white, line width=0.9pt] (0,0) circle[radius=3.1pt];}
+\newcommand{\pb@symbol@attempt}{\fill[ink] (0,0) circle[radius=3pt];}
+\newcommand{\pb@symbol@breaks}{\fill[white] (0,0) circle[radius=4.5pt];\dscross{(0,0)}}
+\newcommand{\pb@symbol@settled}{\fill[good] (-3.1pt,-3.1pt) rectangle (3.1pt,3.1pt);}
+\newcommand{\pb@symbol@impossible}{\draw[bad, line width=1.6pt] (-4.5pt,0) -- (4.5pt,0);}
+% {symbol}{colour}{label}{sentence}{start or stop the line here}
+\newcommand{\pb@step}[5]{\par\pb@need{4\baselineskip}\addvspace{11pt plus 3pt minus 1pt}%
+  \noindent\llap{\hbox to \pblabel{\hfil{\color{#2}#3}\hskip0.2cm \hbox to 0.46cm{\hss\pb@symbol{#1}\hss}#5\hskip0.2cm}}%
+  {\bfseries\color{#2}#4}}
+\newcommand{\problem}[1]{\global\pb@chaintrue\pb@step{problem}{ink}{Problem}{#1}{\pb@lineon}\pb@recordproblem{#1}\par\nobreak}
+\newcommand{\pb@recordproblem}[1]{\edef\x{\thesection}\expandafter\pb@record\expandafter{\expandafter\pb@sumproblem\expandafter{\x}{#1}}}
+\newcounter{pbattempt}[section]
+\newcommand{\attempt}[1]{\stepcounter{pbattempt}\pb@step{attempt}{ink}{Attempt \arabic{pbattempt}}{#1}{\ifpb@chain\pb@lineon\fi}%
+  \addtocontents{toc}{\protect\pbtocidea{#1}}\pb@record{\pb@sumattempt{#1}}\par\nobreak}
+\newcommand{\breaks}[1]{\pb@step{breaks}{bad}{Breaks}{#1}{}\pb@record{\pb@sumbreaks{#1}}\par\nobreak}
+\newcommand{\settled}[1]{\pb@step{settled}{good}{Holds}{#1}{\pb@lineoff}\global\pb@chainfalse\pb@record{\pb@sumsettled{#1}}\par\nobreak}
+\newcommand{\impossible}[1]{\pb@step{impossible}{bad}{Impossible}{#1}{\pb@lineoff}\global\pb@chainfalse\pb@record{\pb@sumimpossible{#1}}\par\nobreak}
+
+% short remarks with a label beside them
+\newcommand{\aside}[2]{\par\addvspace{8pt}\noindent\pb@hang{\small\color{quiet}#1}{\small #2\par}\addvspace{4pt}}
+\newcommand{\note}[1]{\aside{Note}{#1}}
+\newcommand{\examtip}[1]{\aside{In the exam}{#1}}
+\newcommand{\todo}[1]{\aside{To write}{\color{quiet}#1}}
+
+% ═══ The chains again, as a table ═══════════════════════════════════════
+\newcommand{\pb@chapterchain}{}\newcommand{\pb@bookchain}{}
+\newcommand{\pb@row}[3]{\par\noindent\hbox to 0.5cm{\pb@symbol{#1}\hss}%
+  \parbox[t]{\dimexpr0.42\linewidth-0.5cm}{\raggedright\strut#2\strut}\hfill\parbox[t]{0.54\linewidth}{\raggedright\strut#3\strut}\par\vspace{1pt}}
+\newif\ifpb@pending
+\newcommand{\pb@flush}{\ifpb@pending\pb@row{attempt}{\pb@idea}{}\fi\pb@pendingfalse}
+\newcommand{\pb@sumproblem}[2]{\pb@flush\pb@need{4\baselineskip}\addvspace{13pt}\noindent
+  {\color{quiet}\hbox to 0.95cm{#1\hfil}}\parbox[t]{\dimexpr\linewidth-0.95cm}{\raggedright\bfseries#2\strut}\par\nobreak\vspace{3pt}}
+\newcommand{\pb@sumattempt}[1]{\pb@flush\def\pb@idea{#1}\pb@pendingtrue}
+\newcommand{\pb@sumbreaks}[1]{\pb@sumend{breaks}{bad}{#1}}
+\newcommand{\pb@sumsettled}[1]{\pb@sumend{settled}{good}{#1}}
+\newcommand{\pb@sumimpossible}[1]{\pb@flush\pb@sumend{impossible}{bad}{#1}}
+\newcommand{\pb@sumend}[3]{% what became of the attempt, or a line of its own
+  \ifpb@pending\pb@row{attempt}{\pb@idea}{\llap{\pb@symbol{#1}\hskip4pt}\color{#2}#3}\else
+  \pb@row{none}{}{\llap{\pb@symbol{#1}\hskip4pt}\color{#2}#3}\fi\pb@pendingfalse}
+\newcommand{\pb@symbol@none}{}
+
+% ═══ Questions ══════════════════════════════════════════════════════════
+\newenvironment{pb@wide}{\par\pb@vlinepause\list{}{\leftmargin-\pblabel\rightmargin\z@\listparindent\z@\itemindent\z@\topsep\z@\partopsep\z@\parsep\parskip}\item\relax}{\endlist\pb@vlineresume}
+\newcommand{\pb@vlinepause}{\pb@vlineoff}
+\newcommand{\pb@vlineresume}{\ifpb@chain\par\nobreak\vskip-\parskip\hbox{\pb@lineon}\fi}
+\newcounter{pbquestion}[chapter]\renewcommand{\thepbquestion}{\thechapter.\arabic{pbquestion}}
+\newcounter{pbexam}\renewcommand{\thepbexam}{E\arabic{pbexam}}
+\crefname{pbquestion}{question}{questions}\crefname{pbexam}{exam question}{exam questions}
+\newcommand{\pb@rule}[1]{\noindent\rule{\linewidth}{#1}\par\nobreak}
+\newcommand{\pb@marks}[1]{{\small[#1]}}
+\newcommand{\pb@markright}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil\pb@marks{#1}{\parfillskip\z@\finalhyphendemerits\z@\par}}
+\newenvironment{pb@item}[2]{\list{}{\leftmargin#1\labelwidth#1\labelsep\z@\topsep\z@\partopsep\z@\parsep3pt\itemsep\z@\listparindent\z@}%
+  \item[\hbox to #1{#2\hss}]}{\endlist}
+\newtcolorbox{pb@exampanel}{enhanced, breakable, lines before break=14, sharp corners, boxrule=0pt, frame hidden, colback=panel, borderline north={2.2pt}{0pt}{ink},
+  left=12pt, right=12pt, top=11pt, bottom=11pt, boxsep=0pt, parbox=false, before skip=15pt plus 3pt, after skip=15pt plus 3pt}
+
+% \blank{answer}: an empty box in a question, the answer in green in its solution
+\newif\ifpb@blank
+\newcommand{\blank}[2][1.1cm]{\ifpb@blank
+    \begingroup\setbox\z@\hbox{#2}\@tempdima\wd\z@\advance\@tempdima8pt\ifdim\@tempdima<#1\@tempdima#1\fi
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\raisebox{-3pt}{\fcolorbox{ink}{white}{\rule{\z@}{11pt}\hskip\@tempdima}}\endgroup
+  \else{\color{good}\underline{#2}}\fi}
+\newcommand{\marksfor}[1]{\unskip~{\color{good}[#1]}}   % in an answer: what a mark is for
+
+\ExplSyntaxOn
+\msg_new:nnn { problembook } { label } { No~exam~question~has~label=#1. }
+\tl_new:N \g__pb_solutions_tl
+\tl_new:N \g__pb_set_tl
+\tl_new:N \g__pb_fill_tl
+\tl_new:N \g__pb_definitions_tl
+\seq_new:N \g__pb_definitions_seq
+\seq_new:N \g__pb_exam_seq
+\prop_new:N \g__pb_exam_prop
+\bool_new:N \l__pb_store_bool
+\seq_new:N \l__pb_q_seq
+\seq_new:N \l__pb_p_seq
+\seq_new:N \l__pb_a_seq
+\tl_new:N \l__pb_stem_tl
+\tl_new:N \l__pb_text_tl
+\tl_new:N \l__pb_answer_tl
+\tl_new:N \l__pb_marks_tl
+\tl_new:N \l__pb_number_tl
+\tl_new:N \g__pb_chapter_tl
+\int_new:N \l__pb_total_int
+\int_new:N \l__pb_part_int
+\int_new:N \l__pb_paper_int
+
+% each step of a chain is remembered for \chaptersummary and \wholebook
+\cs_new_protected:Npn \pb@record #1 { \tl_gput_right:Nn \pb@chapterchain {#1} \tl_gput_right:Nn \pb@bookchain {#1} }
+
+% \fillin{...}: shown with empty boxes in the question, and again with the values in the solution
+\NewDocumentCommand{\fillin}{ +m }
+  { \bool_if:NT \l__pb_store_bool { \tl_gput_right:Nn \g__pb_fill_tl { #1 \par } } #1 }
+
+% text[marks] \answer ... -> \l__pb_marks_tl, \l__pb_text_tl, \l__pb_answer_tl
+\cs_new_protected:Npn \__pb_split:n #1
+  {
+    \seq_set_split:Nnn \l__pb_a_seq { \answer } {#1}
+    \seq_pop_left:NN \l__pb_a_seq \l__pb_text_tl
+    \tl_set:Ne \l__pb_answer_tl { \seq_use:Nn \l__pb_a_seq { \par } }
+    \tl_clear:N \l__pb_marks_tl
+    \exp_args:NV \tl_if_head_eq_charcode:nNT \l__pb_text_tl [ { \exp_after:wN \__pb_marks:w \l__pb_text_tl \q_stop }
+  }
+\cs_new_protected:Npn \__pb_marks:w [#1]#2\q_stop { \tl_set:Nn \l__pb_marks_tl {#1} \tl_set:Ne \l__pb_text_tl { \tl_trim_spaces:n {#2} } }
+% one question body: stem, then parts. #1 = number, #2 = tokens
+\cs_new_protected:Npn \__pb_body:nn #1#2
+  {
+    \seq_set_split:Nnn \l__pb_p_seq { \part } {#2}
+    \seq_pop_left:NN \l__pb_p_seq \l__pb_stem_tl
+    \exp_args:NV \__pb_split:n \l__pb_stem_tl
+    \__pb_print:
+    \__pb_store:nn { pb@solution } {#1}
+    \int_zero:N \l__pb_part_int
+    \seq_map_inline:Nn \l__pb_p_seq
+      {
+        \int_incr:N \l__pb_part_int
+        \__pb_split:n {##1}
+        \begin{pb@item}{2em}{(\int_to_alph:n { \l__pb_part_int })} \__pb_print: \end{pb@item}
+        \__pb_store:nn { pb@solutionpart } { \int_to_alph:n { \l__pb_part_int } }
+      }
+  }
+\cs_new_protected:Npn \__pb_print:
+  {
+    \tl_gclear:N \g__pb_fill_tl
+    \group_begin: \pb@blanktrue \bool_set_true:N \l_ds_blank_bool
+      \l__pb_text_tl
+      \tl_if_empty:NF \l__pb_marks_tl { \pb@markright { \l__pb_marks_tl } }
+      \par
+    \group_end:
+  }
+\cs_new_protected:Npn \__pb_store:nn #1#2
+  {
+    \bool_if:NT \l__pb_store_bool
+      { \tl_gput_right:Ne \g__pb_set_tl { \exp_not:c {#1} {#2} { \exp_not:V \g__pb_fill_tl } { \exp_not:V \l__pb_answer_tl } } }
+  }
+% start a new group of solutions when the chapter changes
+\cs_new_protected:Npn \__pb_group:
+  {
+    \str_if_eq:eeF { \g__pb_chapter_tl } { \thechapter }
+      {
+        \tl_gset:Ne \g__pb_chapter_tl { \thechapter }
+        \tl_gput_right:Ne \g__pb_solutions_tl { \exp_not:N \pb@solutionchapter { \thechapter } { \exp_not:o { \pb@chaptertitle } } }
+      }
+    \tl_gclear:N \g__pb_set_tl
+  }
+\cs_new_protected:Npn \__pb_close:nn #1#2 % a finished set: how many columns, its title
+  { \tl_gput_right:Ne \g__pb_solutions_tl { \exp_not:N \pb@solutionset {#1} { \exp_not:n {#2} } { \exp_not:V \g__pb_set_tl } } }
+
+% \begin{practice}[columns=1]{Title} \question ... \part ... \answer ... \end{practice}
+\int_new:N \l__pb_columns_int
+\keys_define:nn { problembook/practice } { columns .int_set:N = \l__pb_columns_int, columns .initial:n = 2 }
+\NewDocumentEnvironment{practice}{ O{} m +b }
+  {
+    \keys_set:nn { problembook/practice } {#1}
+    \bool_set_true:N \l__pb_store_bool
+    \__pb_group:
+    \seq_set_split:Nnn \l__pb_q_seq { \question } {#3}
+    \seq_pop_left:NN \l__pb_q_seq \l__pb_text_tl
+    \pb@need{8\baselineskip}\addvspace{14pt~plus~3pt}
+    \begin{pb@wide}
+      \pb@rule{0.7pt}\vskip 1pt
+      \small \noindent \textbf{ \normalsize Practice\tl_if_blank:nF {#2} { :~ #2 } } \par \nobreak
+      \tl_if_blank:VF \l__pb_text_tl { \l__pb_text_tl \par }
+      \int_compare:nNnTF { \l__pb_columns_int } > { 1 }
+        { \setlength{\columnsep}{0.9cm} \setlength{\multicolsep}{4pt} \raggedcolumns \begin{multicols}{\l__pb_columns_int} \__pb_questions: \end{multicols} }
+        { \vskip 4pt \__pb_questions: }
+    \end{pb@wide}
+    \__pb_close:nn { \int_use:N \l__pb_columns_int } {#2}
+    \addvspace{10pt~plus~3pt}
+  }
+  { }
+\cs_generate_variant:Nn \tl_if_blank:nF { V }
+\cs_new_protected:Npn \__pb_questions:
+  {
+    \seq_map_inline:Nn \l__pb_q_seq
+      {
+        \refstepcounter{pbquestion}
+        \begin{pb@item}{2.4em}{\pb@link{q}{s}{\thepbquestion}}
+          \exp_args:Ne \__pb_body:nn { \thepbquestion } {##1}
+        \end{pb@item}
+        \vskip 5pt~plus~2pt \penalty-50\relax
+      }
+  }
+
+% \begin{exam}[label=name]{Title} ... \part[3] ... \answer ... \end{exam}
+\tl_new:N \l__pb_label_tl
+\keys_define:nn { problembook/exam } { label .tl_set:N = \l__pb_label_tl, marks .int_set:N = \l__pb_total_int }
+\cs_new_protected:Npn \__pb_total:n #1 % add up the marks of the parts unless marks= is given
+  {
+    \int_compare:nNnT { \l__pb_total_int } = { 0 }
+      {
+        \seq_set_split:Nnn \l__pb_p_seq { \part } {#1}
+        \seq_map_inline:Nn \l__pb_p_seq
+          { \__pb_split:n {##1} \tl_if_empty:NF \l__pb_marks_tl { \int_add:Nn \l__pb_total_int { \l__pb_marks_tl } } }
+      }
+  }
+\cs_new:Npn \__pb_marks_text: { \int_use:N \l__pb_total_int \c_space_tl mark \int_compare:nNnF { \l__pb_total_int } = { 1 } { s } }
+\NewDocumentEnvironment{exam}{ O{} m +b }
+  {
+    \int_zero:N \l__pb_total_int
+    \keys_set:nn { problembook/exam } {#1}
+    \__pb_total:n {#3}
+    \bool_set_true:N \l__pb_store_bool
+    \__pb_group:
+    \refstepcounter{pbexam}
+    \tl_if_empty:NF \l__pb_label_tl { \exp_args:NV \label \l__pb_label_tl }
+    \tl_if_empty:NT \l__pb_label_tl { \tl_set:Ne \l__pb_label_tl { \thepbexam } }
+    \seq_gput_right:NV \g__pb_exam_seq \l__pb_label_tl
+    \prop_gput:Nee \g__pb_exam_prop { \l__pb_label_tl } { { \exp_not:n {#2} } { \int_use:N \l__pb_total_int } { \thepbexam } { \exp_not:n {#3} } }
+    \begin{pb@wide}\begin{pb@exampanel}
+      \textbf{\pb@link{q}{s}{\thepbexam} \enspace #2} \hfill \__pb_marks_text: \par \vskip 4pt
+      \exp_args:Ne \__pb_body:nn { \thepbexam } {#3}
+    \end{pb@exampanel}\end{pb@wide}
+    \__pb_close:nn { 1 } {#2}
+  }
+  { }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nee }
+
+% \mockpaper[title=..., time=...]{labels of exam questions}: a paper made from them, without answers. {} = all
+\tl_new:N \l__pb_title_tl
+\tl_new:N \l__pb_time_tl
+\clist_new:N \l__pb_paper_clist
+\keys_define:nn { problembook/paper } { title .tl_set:N = \l__pb_title_tl, title .initial:n = Mock~paper, time .tl_set:N = \l__pb_time_tl }
+\cs_new:Npn \__pb_field:nn #1#2 { \exp_args:Ne \__pb_field_aux:nn { \prop_item:Nn \g__pb_exam_prop {#1} } {#2} }
+\cs_new:Npn \__pb_field_aux:nn #1#2 { \tl_item:nn {#1} {#2} }
+\NewDocumentCommand{\mockpaper}{ O{} m }
+  {
+    \group_begin:
+    \keys_set:nn { problembook/paper } {#1}
+    \clist_set:Nn \l__pb_paper_clist {#2}
+    \clist_if_empty:NT \l__pb_paper_clist { \clist_set_from_seq:NN \l__pb_paper_clist \g__pb_exam_seq }
+    \int_zero:N \l__pb_total_int
+    \clist_map_inline:Nn \l__pb_paper_clist
+      {
+        \prop_if_in:NnTF \g__pb_exam_prop {##1} { \int_add:Nn \l__pb_total_int { \__pb_field:nn {##1} { 2 } } }
+          { \msg_error:nnn { problembook } { label } {##1} }
+      }
+    \exp_args:NV \pb@backchapter \l__pb_title_tl
+    \begin{pb@wide}
+      \pb@rule{2.2pt}\vskip 3pt
+      \tl_if_empty:NF \l__pb_time_tl { Time~allowed:~\l__pb_time_tl \hfill } Total:~\__pb_marks_text: \par \vskip 12pt
+      \clist_map_inline:Nn \l__pb_paper_clist
+        {
+          \int_incr:N \l__pb_paper_int
+          \int_set:Nn \l__pb_total_int { \__pb_field:nn {##1} { 2 } }
+          \pb@need{6\baselineskip}
+          \noindent\textbf{Question~\int_use:N \l__pb_paper_int} \hfill \__pb_marks_text: \par \nobreak \vskip 2pt
+          \use:e { \exp_not:N \__pb_body:nn { } { \__pb_field:nn {##1} { 4 } } }
+          { \footnotesize \color{quiet} Solution:~\hyperlink{pbs.\__pb_field:nn {##1} { 3 }}{ \__pb_field:nn {##1} { 3 } } \par }
+          \vskip 20pt
+        }
+    \end{pb@wide}
+    \group_end:
+  }
+
+% \define{word}{meaning}: in the text, and in the list of definitions
+\NewDocumentCommand{\define}{ m +m }
+  { \aside{Definition}{\normalsize\textbf{#1}\enspace #2} \seq_gput_right:Ne \g__pb_definitions_seq { { \exp_not:n {#1} } { \exp_not:n {#2} } { \thesection } } }
+\NewDocumentCommand{\definitions}{}
+  {
+    \pb@backchapter{Definitions}
+    \begin{pb@wide}
+      \seq_gsort:Nn \g__pb_definitions_seq
+        { \str_compare:eNeTF { \__pb_key:nnn ##1 } > { \__pb_key:nnn ##2 } { \sort_return_swapped: } { \sort_return_same: } }
+      \setlength{\columnsep}{0.9cm}\raggedcolumns
+      \begin{multicols}{2} \small \seq_map_inline:Nn \g__pb_definitions_seq { \__pb_definition:nnn ##1 } \end{multicols}
+    \end{pb@wide}
+  }
+\cs_new:Npn \__pb_key:nnn #1#2#3 { \str_lowercase:n {#1} }
+\cs_new_protected:Npn \__pb_definition:nnn #1#2#3 { \noindent \textbf{#1} \enspace #2 \enspace { \color{quiet} #3 } \par \vskip 3pt }
+\NewDocumentCommand{\solutions}{}
+  {
+    \pb@backchapter{Solutions}
+    \begin{pb@wide}
+      \setlength{\columnsep}{0.9cm} \setlength{\multicolsep}{2pt} \raggedcolumns
+      \small \pb@blankfalse \bool_set_false:N \l_ds_blank_bool \tl_use:N \g__pb_solutions_tl
+    \end{pb@wide}
+  }
+\ExplSyntaxOff
+
+\newcommand{\pb@link}[3]{\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{pb#1.#3}{}}\hyperlink{pb#2.#3}{\textbf{#3}}}
+\newcommand{\pb@solutionchapter}[2]{\par\addvspace{20pt}\pb@need{11\baselineskip}{\bfseries\large #1\enspace #2\par}\nobreak\pb@firsttrue}
+\newif\ifpb@first
+\newcommand{\pb@solutionset}[3]{\par\ifpb@first\nobreak\vskip5pt\else\addvspace{11pt}\pb@need{6\baselineskip}\fi\pb@firstfalse{\itshape\normalsize #2\par}\nobreak
+  \ifnum#1>\@ne\begin{multicols}{#1}#3\end{multicols}\else\vskip3pt #3\fi}
+\newcommand{\pb@waiting}{} % the number of a question whose answers are all in its parts
+\newcommand{\pb@solution}[3]{\if\relax\detokenize{#1}\relax\else\par\addvspace{4pt}%
+  \if\relax\detokenize{#2#3}\relax\gdef\pb@waiting{{\color{good}\pb@link{s}{q}{#1}}}\else
+  \begin{pb@item}{2.4em}{\color{good}\pb@link{s}{q}{#1}}\strut#2#3\par\end{pb@item}\fi\fi}
+\newcommand{\pb@solutionpart}[3]{\if\relax\detokenize{#2#3}\relax\else
+  \begin{pb@item}{4.4em}{\hbox to 2.4em{\pb@waiting\hss}(#1)}#2#3\par\end{pb@item}\gdef\pb@waiting{}\fi}
+\newcommand{\pb@backchapter}[1]{\chapter*{#1}\markboth{#1}{}\addcontentsline{toc}{chapter}{#1}}
+
+% \chaptersummary at the end of a chapter; \wholebook at the back
+\newcommand{\chaptersummary}{\pb@closechain\pb@need{10\baselineskip}\addvspace{24pt}\begin{pb@wide}{\Large\bfseries The chapter in one table\par}\nobreak\small\raggedright\pb@chapterchain\pb@flush\end{pb@wide}\gdef\pb@chapterchain{}}
+\AddToHook{cmd/chapter/before}{\gdef\pb@chapterchain{}}
+\newcommand{\wholebook}{\pb@backchapter{Every chain in one table}%
+  \begin{pb@wide}\small\raggedright\pb@bookchain\pb@flush\end{pb@wide}}
+
+% ═══ Other pieces ═══════════════════════════════════════════════════════
+% \beside[0.5]{left}{right}: two things next to each other; the number is the share of the left one
+\newcommand{\beside}[3][0.5]{\par\addvspace{6pt}\noindent\begin{minipage}[c]{\dimexpr#1\linewidth-0.3cm}\parskip6pt #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-0.3cm}\parskip6pt #3\end{minipage}\par\addvspace{6pt}}
+% \diagram{\spacetime...}{caption}[label]
+\NewDocumentCommand{\diagram}{ +m m o }{\begin{figure}[H]#1\caption{#2}\IfValueT{#3}{\label{#3}}\end{figure}}
+% \picture-like: \image[width]{file in figs/}{caption}[label]; a placeholder until the file exists
+\NewDocumentCommand{\image}{ O{\linewidth} m m o }{\begin{figure}[H]\pb@image{#1}{#2}\caption{#3}\IfValueT{#4}{\label{#4}}\end{figure}}
+\newcommand{\pb@image}[2]{\let\pb@found\@empty
+  \@for\pb@ext:=,.pdf,.png,.jpg,.jpeg\do{\ifx\pb@found\@empty\IfFileExists{figs/#2\pb@ext}{\let\pb@found=1}{}\fi}%
+  \ifx\pb@found\@empty\fcolorbox{quiet}{panel}{\parbox[c][0.45\dimexpr#1\relax][c]{\dimexpr#1-2\fboxsep-2\fboxrule}{\centering\small\color{quiet}figs/\detokenize{#2}}}%
+  \else\includegraphics[width=#1]{#2}\fi}
+% \begin{protocol}{Name} \State ... \end{protocol}: numbered pseudocode. \when{something happens}
+\newcounter{pbprotocol}\renewcommand{\theHALG@line}{\arabic{pbprotocol}.\arabic{ALG@line}}
+\newenvironment{protocol}[1]{\stepcounter{pbprotocol}\par\addvspace{8pt}{\hrule height 0.7pt}\vskip5pt\noindent\textbf{#1}\par\nobreak\vskip-2pt\small\begin{algorithmic}[1]}
+  {\end{algorithmic}\vskip4pt{\hrule height 0.4pt}\addvspace{9pt}}
+\algrenewcommand{\alglinenumber}[1]{\footnotesize\color{quiet}#1}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill{\color{quiet}#1}}
+\newcommand{\when}[1]{\Statex\hskip-\algorithmicindent\textbf{when} #1}
+\newcommand{\before}{\rightarrow}                     % happened before, in maths
+\newcommand{\concurrent}{\mathrel{\|}}                % concurrent, in maths
+
+% ═══ Cover ══════════════════════════════════════════════════════════════
+% \cover{Title}{Subtitle}{Author}
+\newcommand{\cover}[3]{\hypersetup{pdftitle={#1}, pdfauthor={#3}}\thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay, line cap=round,
+      process/.style={ink, line width=1.5pt}, message/.style={ink, line width=1.5pt, -{Stealth[length=11pt, width=9pt]}, shorten >=5pt}]
+    \begin{scope}[shift={(current page.north west)}]
+      \node[anchor=north west, inner sep=0, text width=16.6cm, align=flush left] at (2.1,-2.4)
+        {{\fontsize{50}{54}\selectfont\bfseries #1\par}\vspace{14pt}{\Large #2\par}};
+      \foreach \y in {-13,-16.6,-20.2,-23.8} \draw[process] (0,\y) -- (21,\y);
+      \draw[message] (2.1,-13) -- (4.9,-16.6);
+      \draw[message] (6.4,-16.6) -- (9.2,-20.2);
+      \draw[message] (3.5,-23.8) -- (7.7,-20.2);
+      \draw[message] (9.2,-13) -- (12.7,-16.6);
+      \draw[message] (12,-20.2) -- (14.8,-23.8);
+      \draw[message] (14.8,-16.6) -- (17.6,-13);
+      \draw[bad, line width=1.5pt] (11.3,-23.8) -- (10.35,-22.2);
+      \draw[bad, line width=4pt] (10.35,-22.2) ++(-0.26,-0.26) -- ++(0.52,0.52) ++(-0.52,0) -- ++(0.52,-0.52);
+      \foreach \x/\y in {2.1/-13, 4.9/-16.6, 6.4/-16.6, 9.2/-20.2, 3.5/-23.8, 7.7/-20.2, 9.2/-13, 12.7/-16.6, 12/-20.2, 14.8/-23.8, 14.8/-16.6, 17.6/-13}
+        \fill[ink] (\x,\y) circle[radius=0.15];
+      \fill[bad] (11.3,-23.8) circle[radius=0.15];
+      \fill[good] (17.35,-20.45) rectangle ++(0.5,0.5);
+      \node[anchor=base west, inner sep=0, font=\large] at (2.1,-27.2) {#3};
+    \end{scope}
+  \end{tikzpicture}\clearpage}
+\endinput

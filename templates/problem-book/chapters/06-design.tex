@@ -1,0 +1,30 @@
+%! TeX root = ../main.tex
+\chapter{Designing a system}
+\label{ch:design}
+
+An exam question that says ``design'' wants the same thing as the rest of this book: say what goes wrong, choose
+a mechanism, and say what is still wrong afterwards.
+
+\section{How do I design a total order delivery system?}
+
+\problem{A group of processes must deliver every message in the same order, although some may crash.}
+Before choosing anything, write down what you may assume:
+\begin{itemize}
+  \item Can messages be lost, or only delayed? Do they arrive in the order in which they were sent?
+  \item How many processes can crash? Can they come back?
+  \item Is there a limit on how long a message takes?
+\end{itemize}
+
+\attempt{Start from one mechanism you know}
+\todo{Choose the sequencer or the Lamport queue from \cref{ch:order}. Draw the messages for one delivery.}
+
+\breaks{Now let each process crash, one at a time.}
+\todo{For each process and each moment: what do the others see, and what do they do?}
+
+\attempt{Repair it}
+\todo{Who notices the crash? Who takes over? How does the new one find out which messages were already delivered?}
+
+\settled{State the guarantee, and exactly when it holds.}
+\todo{One sentence that begins ``If at most \dots''.}
+
+\chaptersummary

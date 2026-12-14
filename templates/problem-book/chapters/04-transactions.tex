@@ -1,0 +1,50 @@
+%! TeX root = ../main.tex
+\chapter{All or nothing}
+\label{ch:transactions}
+
+Moving money takes two steps: take it out of one account, and put it into another. Nobody should ever
+see only one of them, whatever crashes in between.
+
+\section{How can several steps become one?}
+
+\problem{The machine crashes after taking the money out and before putting it in.}
+
+\define{transaction}{A group of operations that takes effect completely (it commits) or not at all (it aborts).}
+
+\begin{table}[H]
+  \caption{The ACID properties, and what each one protects against.}
+  \small\begin{tabular}{@{}lll@{}}
+    \toprule
+    Property & Promise & Protects against \\
+    \midrule
+    Atomicity & all of it or none of it & a crash halfway \\
+    Consistency & the rules of the data still hold & a wrong transaction \\
+    Isolation & as if it ran alone & other transactions \\
+    Durability & once committed, it stays & a crash afterwards \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\attempt{Change the data on disk directly}
+\todo{What is on the disk after a crash between the two writes?}
+
+\breaks{After a crash, nobody knows which changes were made.}
+
+\attempt{Write down each change before making it}
+\todo{The write-ahead log. What does a log record contain? When must it reach the disk? What does a commit
+  record mean?}
+
+\settled{After a crash, the log says what to undo and what to redo.}
+\todo{Why can recovery itself crash and start again safely? Which word from \cref{ch:calls} describes undo and redo?}
+
+\begin{practice}{ACID}
+  \question Which property is broken?
+    \part A committed payment is gone after a power cut.
+      \answer Durability.
+    \part A report adds up the accounts during a transfer, and 50 is missing.
+      \answer Isolation.
+    \part After a crash, the money has left one account but hasn't reached the other.
+      \answer Atomicity.
+\end{practice}
+
+\chaptersummary
