@@ -180,7 +180,7 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
   // MARK: loading
 
   private func loadDocument() -> PDFDocument? {
-    guard let data = try? Data(contentsOf: url), let d = PDFDocument(data: data), d.pageCount > 0 else { return nil }
+    guard let data = try? Data(contentsOf: url), let d = PDFDocument(data: withRealSpaceWidths(data)), d.pageCount > 0 else { return nil }
     return d
   }
 

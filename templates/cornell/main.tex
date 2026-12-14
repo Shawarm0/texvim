@@ -1,0 +1,94 @@
+%! TeX program = pdflatex
+% Cornell notes: cues and questions on the left, notes on the right, a summary below.
+% In the lecture fill in the right-hand side. Afterwards write the cues, then cover the
+% notes and answer the cues from memory.
+\documentclass[11pt,a4paper]{article}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage[sfdefault]{FiraSans}
+\usepackage{newtxsf}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.9cm,top=2.1cm,headheight=15pt]{geometry}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.3em}
+\usepackage{parskip}
+\raggedbottom
+
+% ── Colours ─────────────────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{22313F}
+\definecolor{accent}{HTML}{C8553D}
+\definecolor{cuebg}{HTML}{FBF3EE}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{ink!60}\thepage}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+
+% ── Building blocks ─────────────────────────────────────────────────────
+% \lecture{Title}{Module}{Date}: starts a new page
+\newcommand{\lecture}[3]{\clearpage
+  {\LARGE\bfseries\color{ink}#1\par}\vspace{2pt}
+  {\small\color{ink!65}#2\hfill #3\par}\vspace{4pt}
+  {\color{accent}\hrule height 1.6pt}\vspace{6pt}}
+% \cue{cue or question}{notes}: one row; it may run over the page
+\newcommand{\cue}[2]{%
+  \begin{tcolorbox}[enhanced, breakable, sidebyside=false, sharp corners, boxrule=0pt, frame hidden,
+      colback=white, left=5.1cm, right=0pt, top=6pt, bottom=8pt, before skip=0pt, after skip=0pt,
+      parbox=false, borderline south={0.4pt}{0pt}{ink!18},
+      underlay={\fill[cuebg] (interior.north west) rectangle ([xshift=4.7cm]interior.south west);
+        \draw[accent!60, line width=0.7pt] ([xshift=4.7cm]interior.north west) -- ([xshift=4.7cm]interior.south west);},
+      overlay unbroken and first={\node[anchor=north west, text width=4.1cm, align=flush left, inner sep=0,
+        font=\small\bfseries, text=ink] at ([xshift=7pt,yshift=-7pt]interior.north west) {#1};}]
+    #2
+  \end{tcolorbox}}
+% \summary{...}: in your own words, from memory
+\newcommand{\summary}[1]{%
+  \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, colback=ink, coltext=white, before skip=10pt,
+      left=10pt, right=10pt, top=8pt, bottom=8pt, parbox=false]
+    {\small\bfseries\color{accent!45!white}Summary\par}#1
+  \end{tcolorbox}}
+\newcommand{\key}[1]{\textbf{\color{accent}#1}}
+
+\begin{document}
+
+\lecture{Photosynthesis}{Biology 101 \,·\, @AUTHOR@}{Lecture 4 \,·\, 12 October}
+
+\cue{What goes in, and what comes out?}{%
+  Plants turn light energy into chemical energy stored in glucose:
+  \[ 6\,\mathrm{CO_2} + 6\,\mathrm{H_2O} \longrightarrow \mathrm{C_6H_{12}O_6} + 6\,\mathrm{O_2} \]
+  It happens in the \key{chloroplasts}, mostly in the leaves.}
+
+\cue{Where does each stage happen?}{%
+  \begin{itemize}
+    \item \key{Light-dependent reactions}: in the thylakoid membranes
+    \item \key{Calvin cycle}: in the stroma, the fluid around them
+  \end{itemize}}
+
+\cue{What do the light-dependent reactions make?}{%
+  Light excites electrons in chlorophyll. They pass along an electron transport chain, which
+  pumps protons and drives the production of \key{ATP} and \key{NADPH}. Water is split to replace
+  the electrons, and oxygen is released as a by-product.}
+
+\cue{Why does the Calvin cycle need them?}{%
+  Fixing $\mathrm{CO_2}$ into sugar takes energy (ATP) and electrons (NADPH). The enzyme
+  \key{RuBisCO} attaches $\mathrm{CO_2}$ to a five-carbon sugar. The cycle doesn't use light directly,
+  but it soon stops without the products of the first stage.}
+
+\cue{What limits the rate?}{%
+  Whichever is in shortest supply: light intensity, $\mathrm{CO_2}$ concentration or temperature.
+  On a graph, the rate rises and then levels off when something else becomes limiting.}
+
+\cue{Ask about}{%
+  \begin{itemize}
+    \item How do C4 plants avoid photorespiration?
+  \end{itemize}}
+
+\summary{Photosynthesis has two linked stages. The first uses light to make ATP and NADPH and
+  releases oxygen; the second uses them to build sugar from carbon dioxide. The rate is set by
+  whichever input is scarcest.}
+
+\end{document}

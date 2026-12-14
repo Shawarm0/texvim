@@ -6,36 +6,55 @@ local M = {}
 
 M.dir = vim.fn.stdpath("config") .. "/templates"
 
--- cat: picker category · pages: page(s) of preview.pdf shown while browsing (e.g. "1" or "1,2")
+-- The first page of :TexNew, in this order. `cat` in the list below is one of these names.
+M.categories = {
+  { name = "Lecture notes",       icon = "󰠮 ", desc = "Notes to take in a lecture or write up afterwards" },
+  { name = "Study & revision",    icon = "󰂺 ", desc = "Study book, summaries, flashcards, cheat sheet" },
+  { name = "Homework & exams",    icon = "󰏫 ", desc = "Problem sets, exams, lab reports, essays" },
+  { name = "Papers & reports",    icon = "󰈙 ", desc = "Articles, theses, proposals, books" },
+  { name = "Slides",              icon = "󰐨 ", desc = "Beamer presentations" },
+  { name = "CV & letters",        icon = "󰀉 ", desc = "Résumé, CVs, cover letter, formal letter" },
+  { name = "Posters & figures",   icon = "󰋩 ", desc = "Conference posters, standalone figures" },
+  { name = "Other",               icon = "󰈔 ", desc = "Meeting minutes, invoice, blank document" },
+}
+
+-- cat: category · pages: page(s) of preview.pdf shown while browsing (e.g. "1" or "1,2")
 M.list = {
-  { cat = "Paper",  name = "article",        icon = "󰈙 ", pages = "1", desc = "Journal-style article · Palatino, bibliography, cross-refs" },
-  { cat = "Paper",  name = "preprint",       icon = "󰈙 ", pages = "1", desc = "arXiv-style preprint · Cochineal + Source Sans, custom title" },
-  { cat = "Paper",  name = "conference",     icon = "󰈙 ", pages = "1", desc = "IEEE conference paper · two columns, algorithm, plot" },
-  { cat = "Paper",  name = "report",         icon = "󰑴 ", pages = "1", desc = "Thesis / dissertation · title page, chapters, front matter" },
-  { cat = "Paper",  name = "lab-report",     icon = "󰂖 ", pages = "1", desc = "Lab report · details box, siunitx table, fitted plot" },
-  { cat = "Paper",  name = "whitepaper",     icon = "󰈙 ", pages = "1", desc = "Business whitepaper · full-bleed cover, key figures, chart" },
-  { cat = "Paper",  name = "proposal",       icon = "󰈙 ", pages = "1", desc = "Research proposal · aims, Gantt timeline, budget" },
-  { cat = "Paper",  name = "essay",          icon = "󰈙 ", pages = "1", desc = "University essay · EB Garamond, Harvard references, word count" },
-  { cat = "Paper",  name = "book",           icon = "󰂺 ", pages = "9", desc = "Novel / book · memoir 6×9, EB Garamond, drop caps" },
-  { cat = "Slides", name = "presentation",   icon = "󰐨 ", pages = "1,2", desc = "Beamer slides · modern Moloch theme, Fira Sans, 16:9" },
+  { cat = "Lecture notes", name = "notes", icon = "󰠮 ", pages = "1", desc = "Lecture notes · coloured definition / theorem / example boxes" },
+  { cat = "Lecture notes", name = "cornell", icon = "󰠮 ", pages = "1", desc = "Cornell notes · cues on the left, notes on the right, summary" },
+  { cat = "Lecture notes", name = "slide-notes", icon = "󰠮 ", pages = "1", desc = "Slide notes · each slide of a PDF beside your explanation" },
+  { cat = "Lecture notes", name = "code-notes", icon = "󰠮 ", pages = "1", desc = "Programming notes · code, pseudocode, traces, complexity" },
+  { cat = "Lecture notes", name = "margin-notes", icon = "󰠮 ", pages = "1", desc = "Margin notes · key words and questions beside the text" },
+  { cat = "Lecture notes", name = "handout", icon = "󰠮 ", pages = "1", desc = "Tufte-style handout · side notes, margin figures" },
+  { cat = "Study & revision", name = "study-book", icon = "󰂺 ", pages = "4", desc = "Study book · one in-depth chapter per lecture, glossary, formulas, answers" },
+  { cat = "Study & revision", name = "topic-sheet", icon = "󰠮 ", pages = "1", desc = "Topic summary · one topic on one page" },
+  { cat = "Study & revision", name = "flashcards", icon = "󰠮 ", pages = "1,2", desc = "Flashcards · eight per page, answers on the back" },
+  { cat = "Study & revision", name = "cheatsheet", icon = "󰠮 ", pages = "1", desc = "Cheat sheet · landscape, three columns of coloured boxes" },
+  { cat = "Homework & exams", name = "homework", icon = "󰏫 ", pages = "1", desc = "Problem set · problem & solution boxes, Charter font" },
+  { cat = "Homework & exams", name = "exam", icon = "󰏫 ", pages = "1", desc = "Exam / quiz · points, grading table, answer-key toggle" },
+  { cat = "Homework & exams", name = "lab-report", icon = "󰂖 ", pages = "1", desc = "Lab report · details box, siunitx table, fitted plot" },
+  { cat = "Homework & exams", name = "essay", icon = "󰈙 ", pages = "1", desc = "University essay · EB Garamond, Harvard references, word count" },
+  { cat = "Papers & reports", name = "article", icon = "󰈙 ", pages = "1", desc = "Journal-style article · Palatino, bibliography, cross-refs" },
+  { cat = "Papers & reports", name = "preprint", icon = "󰈙 ", pages = "1", desc = "arXiv-style preprint · Cochineal + Source Sans, custom title" },
+  { cat = "Papers & reports", name = "conference", icon = "󰈙 ", pages = "1", desc = "IEEE conference paper · two columns, algorithm, plot" },
+  { cat = "Papers & reports", name = "report", icon = "󰑴 ", pages = "1", desc = "Thesis / dissertation · title page, chapters, front matter" },
+  { cat = "Papers & reports", name = "whitepaper", icon = "󰈙 ", pages = "1", desc = "Business whitepaper · full-bleed cover, key figures, chart" },
+  { cat = "Papers & reports", name = "proposal", icon = "󰈙 ", pages = "1", desc = "Research proposal · aims, Gantt timeline, budget" },
+  { cat = "Papers & reports", name = "book", icon = "󰂺 ", pages = "9", desc = "Novel / book · memoir 6×9, EB Garamond, drop caps" },
+  { cat = "Slides", name = "presentation", icon = "󰐨 ", pages = "1,2", desc = "Beamer slides · modern Moloch theme, Fira Sans, 16:9" },
   { cat = "Slides", name = "slides-minimal", icon = "󰐨 ", pages = "1,3", desc = "Beamer slides · minimal light theme, Inter, progress bar" },
-  { cat = "Slides", name = "slides-dark",    icon = "󰐨 ", pages = "1,4", desc = "Beamer slides · dark tech theme, Plex Sans/Mono, code" },
-  { cat = "Notes",  name = "notes",          icon = "󰠮 ", pages = "1", desc = "Lecture notes · coloured definition / theorem / example boxes" },
-  { cat = "Notes",  name = "handout",        icon = "󰠮 ", pages = "1", desc = "Tufte-style handout · side notes, margin figures" },
-  { cat = "Notes",  name = "cheatsheet",     icon = "󰠮 ", pages = "1", desc = "Cheat sheet · landscape, three columns of coloured boxes" },
-  { cat = "Notes",  name = "homework",       icon = "󰏫 ", pages = "1", desc = "Problem set · problem & solution boxes, Charter font" },
-  { cat = "Notes",  name = "exam",           icon = "󰏫 ", pages = "1", desc = "Exam / quiz · points, grading table, answer-key toggle" },
-  { cat = "Notes",  name = "minutes",        icon = "󰠮 ", pages = "1", desc = "Meeting minutes · decisions, action items collected in a table" },
-  { cat = "Career", name = "resume",         icon = "󰀉 ", pages = "1", desc = "One-page résumé · dark sidebar, skill bars, icons" },
-  { cat = "Career", name = "cover-letter",   icon = "󰇮 ", pages = "1", desc = "Cover letter · matches the résumé template" },
-  { cat = "Career", name = "cv",             icon = "󰀉 ", pages = "1", desc = "Curriculum vitae · moderncv (banking style)" },
-  { cat = "Career", name = "academic-cv",    icon = "󰀉 ", pages = "1", desc = "Academic CV · Crimson, publications, page x of y" },
-  { cat = "Career", name = "letter",         icon = "󰇮 ", pages = "1", desc = "Formal letter · KOMA-Script" },
-  { cat = "Poster", name = "poster",         icon = "󰋩 ", pages = "1", desc = "Conference poster · A0 landscape, three columns" },
-  { cat = "Poster", name = "poster-portrait", icon = "󰋩 ", pages = "1", desc = "Conference poster · A0 portrait, tcolorbox poster" },
-  { cat = "Other",  name = "standalone",     icon = "󰄨 ", pages = "1", desc = "Standalone figure · TikZ / pgfplots, cropped PDF" },
-  { cat = "Other",  name = "invoice",        icon = "󰈙 ", pages = "1", desc = "Invoice · line items with automatic subtotal, VAT and total" },
-  { cat = "Other",  name = "blank",          icon = "󰈔 ", pages = "1", desc = "Minimal article · nothing extra" },
+  { cat = "Slides", name = "slides-dark", icon = "󰐨 ", pages = "1,4", desc = "Beamer slides · dark tech theme, Plex Sans/Mono, code" },
+  { cat = "CV & letters", name = "resume", icon = "󰀉 ", pages = "1", desc = "One-page résumé · dark sidebar, skill bars, icons" },
+  { cat = "CV & letters", name = "cover-letter", icon = "󰇮 ", pages = "1", desc = "Cover letter · matches the résumé template" },
+  { cat = "CV & letters", name = "cv", icon = "󰀉 ", pages = "1", desc = "Curriculum vitae · moderncv (banking style)" },
+  { cat = "CV & letters", name = "academic-cv", icon = "󰀉 ", pages = "1", desc = "Academic CV · Crimson, publications, page x of y" },
+  { cat = "CV & letters", name = "letter", icon = "󰇮 ", pages = "1", desc = "Formal letter · KOMA-Script" },
+  { cat = "Posters & figures", name = "poster", icon = "󰋩 ", pages = "1", desc = "Conference poster · A0 landscape, three columns" },
+  { cat = "Posters & figures", name = "poster-portrait", icon = "󰋩 ", pages = "1", desc = "Conference poster · A0 portrait, tcolorbox poster" },
+  { cat = "Posters & figures", name = "standalone", icon = "󰄨 ", pages = "1", desc = "Standalone figure · TikZ / pgfplots, cropped PDF" },
+  { cat = "Other", name = "minutes", icon = "󰠮 ", pages = "1", desc = "Meeting minutes · decisions, action items collected in a table" },
+  { cat = "Other", name = "invoice", icon = "󰈙 ", pages = "1", desc = "Invoice · line items with automatic subtotal, VAT and total" },
+  { cat = "Other", name = "blank", icon = "󰈔 ", pages = "1", desc = "Minimal article · nothing extra" },
 }
 
 local function get(name)
@@ -377,12 +396,64 @@ local function preview(ctx)
   ctx.preview:set_title(tpl.name .. "/main.tex   (Ctrl-S: sample page)")
 end
 
---- Picker: browse templates (sample page on the right), <CR> create, <C-s> page/source, <C-o> open sample PDF
+local function item_title(name, count)
+  return ("%s · %d template%s"):format(name, count, count == 1 and "" or "s")
+end
+
+local ALL = "All templates"
+
+--- First page of the picker: the categories, with the templates in each on the right.
+--- Typing a template's name (e.g. "cornell") finds its category too.
 function M.pick()
   local items = {}
-  for _, t in ipairs(M.list) do
+  local function add(cat, templates)
+    local names = vim.tbl_map(function(t) return t.name end, templates)
+    local lines = { cat.desc, "" }
+    for _, t in ipairs(templates) do
+      lines[#lines + 1] = ("- **%s**: %s"):format(t.name, t.desc)
+    end
+    items[#items + 1] = {
+      text = cat.name .. " " .. (cat.name == ALL and "" or table.concat(names, " ")),
+      cat = cat, count = #templates,
+      preview = { text = table.concat(lines, "\n"), ft = "markdown" },
+    }
+  end
+  for _, cat in ipairs(M.categories) do
+    add(cat, vim.tbl_filter(function(t) return t.cat == cat.name end, M.list))
+  end
+  add({ name = ALL, icon = "󰉋 ", desc = "Every template in one list" }, M.list)
+  return Snacks.picker({
+    title = "New LaTeX project: choose a category",
+    items = items,
+    format = function(item)
+      return {
+        { item.cat.icon, "SnacksPickerIcon" },
+        { ("%-19s"):format(item.cat.name), "SnacksPickerLabel" },
+        { ("%2d  "):format(item.count), "SnacksPickerDimmed" },
+        { item.cat.desc, "SnacksPickerComment" },
+      }
+    end,
+    preview = function(ctx)
+      Snacks.picker.preview.preview(ctx)
+      ctx.preview:set_title(item_title(ctx.item.cat.name, ctx.item.count))
+    end,
+    sort = { fields = { "score:desc", "idx" } },
+    layout = { preset = "default", layout = { width = 0.9, height = 0.9 } },
+    confirm = function(picker, item)
+      picker:close()
+      if item then vim.schedule(function() M.pick_template(item.cat.name) end) end
+    end,
+  })
+end
+
+--- Second page: the templates of one category (sample page on the right).
+--- <CR> create, <BS> back to the categories, <C-s> page/source, <C-o> open the sample PDF
+---@param category string
+function M.pick_template(category)
+  local items = {}
+  for _, t in ipairs(vim.tbl_filter(function(t) return category == ALL or t.cat == category end, M.list)) do
     table.insert(items, {
-      text = t.cat .. " " .. t.name .. " " .. t.desc,
+      text = t.name .. " " .. t.desc,
       file = M.dir .. "/" .. t.name .. "/main.tex",
       tpl = t,
     })
@@ -390,13 +461,12 @@ function M.pick()
   show_source = false
   local viewer = require("texvim.viewer")
   if not viewer.up_to_date() then viewer.build() end -- page previews need a current TexView
-  Snacks.picker({
-    title = "New LaTeX project  (Enter: create · Ctrl-S: page / source · Ctrl-O: open sample PDF)",
+  return Snacks.picker({
+    title = category .. "  (Enter: create · Backspace: categories · Ctrl-S: page / source · Ctrl-O: PDF)",
     items = items,
     format = function(item)
       return {
         { item.tpl.icon, "SnacksPickerIcon" },
-        { ("%-7s"):format(item.tpl.cat), "SnacksPickerDimmed" },
         { ("%-16s"):format(item.tpl.name), "SnacksPickerLabel" },
         { item.tpl.desc, "SnacksPickerComment" },
       }
@@ -409,6 +479,13 @@ function M.pick()
       if item then vim.schedule(function() ask_folder(item.tpl) end) end
     end,
     actions = {
+      categories = function(picker)
+        if picker.input:get() ~= "" then -- still deleting what you typed
+          return vim.api.nvim_feedkeys(vim.keycode("<BS>"), "n", false)
+        end
+        picker:close()
+        vim.schedule(M.pick)
+      end,
       sample_pdf = function(_, item) if item then open_preview(item.tpl) end end,
       toggle_source = function(picker)
         show_source = not show_source
@@ -419,10 +496,11 @@ function M.pick()
     },
     win = {
       input = { keys = {
+        ["<BS>"] = { "categories", mode = { "n", "i" } },
         ["<C-o>"] = { "sample_pdf", mode = { "n", "i" } },
         ["<C-s>"] = { "toggle_source", mode = { "n", "i" } },
       } },
-      list = { keys = { ["<C-o>"] = "sample_pdf", ["<C-s>"] = "toggle_source" } },
+      list = { keys = { ["<BS>"] = "categories", ["<C-o>"] = "sample_pdf", ["<C-s>"] = "toggle_source" } },
     },
   })
 end

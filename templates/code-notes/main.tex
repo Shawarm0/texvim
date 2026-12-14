@@ -1,0 +1,146 @@
+%! TeX program = pdflatex
+% Lecture notes for programming and algorithms: code beside its explanation, pseudocode,
+% traces and complexity tables.
+\documentclass[11pt,a4paper]{article}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{plex-sans}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{plex-mono}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm,headheight=15pt]{geometry}
+\usepackage{enumitem}
+\setlist{itemsep=2pt}
+\usepackage{parskip}
+\usepackage{booktabs,array}
+
+% ── Colours & headings ──────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{161B26}
+\definecolor{accent}{HTML}{0F62FE}
+\definecolor{good}{HTML}{198038}
+\definecolor{bad}{HTML}{DA1E28}
+\definecolor{codebg}{HTML}{F4F6FA}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{}{0pt}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color{ink!55}Module Name}
+\fancyhead[R]{\small\color{ink!55}\thepage}
+
+% ── Code ────────────────────────────────────────────────────────────────
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings}
+\lstdefinestyle{notes}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces, breaklines,
+  keywordstyle=\color{accent}\bfseries, commentstyle=\color{ink!55}\itshape, stringstyle=\color{good},
+  showstringspaces=false, tabsize=4}
+% \begin{code}{language=Python}{Title} ... \end{code}
+\newtcblisting{code}[2]{enhanced, breakable, listing only, listing options={style=notes,#1},
+  colback=codebg, colframe=codebg, sharp corners, boxrule=0pt, borderline west={3pt}{0pt}{accent},
+  title={#2}, coltitle=ink!70, colbacktitle=codebg, fonttitle=\small\bfseries, left=10pt, top=0pt, bottom=2pt}
+\newtcolorbox{idea}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden, parbox=false,
+  colback=accent!6, borderline west={3pt}{0pt}{accent}, left=10pt}
+\newtcolorbox{watchout}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden, parbox=false,
+  colback=bad!6, borderline west={3pt}{0pt}{bad}, left=10pt, before upper={\textbf{\color{bad}Watch out.}\ }}
+\newcommand{\bigO}[1]{O(#1)}
+
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\begin{document}
+
+{\color{accent}\small\bfseries LECTURE 5\par}
+{\Huge\bfseries\color{ink}Binary search\par}\vspace{4pt}
+{\color{ink!60}Module Name \,·\, @AUTHOR@ \,·\, \today\par}
+\vspace{8pt}{\color{ink!20}\hrule}\vspace{6pt}
+
+\section{The idea}
+
+\begin{idea}
+  Look at the middle element of a \emph{sorted} list. It tells you which half the target must be in,
+  so you can throw the other half away. Repeat until one element is left.
+\end{idea}
+
+\begin{algorithm}[H]
+  \caption{Binary search}\label{alg:bs}
+  \begin{algorithmic}[1]
+    \Require sorted array $A[0..n-1]$, target $x$
+    \State $lo \gets 0$, \ $hi \gets n - 1$
+    \While{$lo \le hi$}
+      \State $mid \gets \lfloor (lo + hi)/2 \rfloor$
+      \If{$A[mid] = x$} \State \Return $mid$
+      \ElsIf{$A[mid] < x$} \State $lo \gets mid + 1$ \Comment{$x$ is in the right half}
+      \Else \State $hi \gets mid - 1$ \Comment{$x$ is in the left half}
+      \EndIf
+    \EndWhile
+    \State \Return not found
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Trace: search for 23}
+
+\newcommand{\tracerow}[5]{% {step}{lo}{mid}{hi}{comment}
+  \begin{tikzpicture}[x=0.95cm, y=0.62cm, font=\small\ttfamily, baseline]
+    \foreach \v [count=\i from 0] in {4,8,15,16,23,42,57,61} {
+      \ifnum\i<#2 \def\shade{ink!4}\def\txt{ink!30}\else\ifnum\i>#4 \def\shade{ink!4}\def\txt{ink!30}\else
+        \ifnum\i=#3 \def\shade{accent}\def\txt{white}\else \def\shade{accent!12}\def\txt{ink}\fi\fi\fi
+      \node[draw=white, line width=1pt, fill=\shade, text=\txt, minimum width=0.95cm, minimum height=0.62cm] at (\i,0) {\v};}
+    \node[anchor=east, font=\small] at (-0.8,0) {#1};
+    \node[anchor=west, font=\small] at (7.8,0) {#5};
+  \end{tikzpicture}\par}
+\tracerow{1}{0}{3}{7}{$16 < 23$: go right}
+\tracerow{2}{4}{5}{7}{$42 > 23$: go left}
+\tracerow{3}{4}{4}{4}{found at index 4}
+
+\section{In code}
+
+\begin{code}{language=Python}{binary\_search.py}
+def binary_search(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:              # one element left still counts
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] < x:
+            lo = mid + 1         # never just mid: that can loop forever
+        else:
+            hi = mid - 1
+    return None
+\end{code}
+
+\begin{watchout}
+  In languages with fixed-size integers, \texttt{lo + hi} can overflow. Use
+  \texttt{lo + (hi - lo) / 2} there.
+\end{watchout}
+
+\section{Why it is fast}
+
+Each comparison halves the range, so after $k$ steps at most $n/2^k$ elements are left. The search ends
+once that drops below one, which takes about $\log_2 n$ steps: a million elements need only 20.
+
+\begin{center}
+  \begin{tabular}{@{}lccl@{}}
+    \toprule
+    & Best & Worst & Needs \\
+    \midrule
+    Linear search & $\bigO{1}$ & $\bigO{n}$ & nothing \\
+    Binary search & $\bigO{1}$ & $\bigO{\log n}$ & a sorted array \\
+    Hash table & $\bigO{1}$ & $\bigO{n}$ & extra memory, a good hash \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\section{Practice}
+\begin{enumerate}
+  \item Trace \cref{alg:bs} when the target is missing. Which condition ends the loop?
+  \item Change it to return the \emph{first} occurrence when there are duplicates.
+\end{enumerate}
+
+\end{document}

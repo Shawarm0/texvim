@@ -41,6 +41,10 @@ local ok, err = pcall(function()
   log("picker_recent", items_of(Snacks.picker.recent()))
   log("picker_smart", items_of(Snacks.picker.smart({ cwd = dir .. "/article" })))
   log("picker_grep", items_of(Snacks.picker.grep({ cwd = dir .. "/article", search = "section" })))
+  -- new project: categories first, then the templates in one
+  local T = require("texvim.templates")
+  log("new_categories", items_of(T.pick()))
+  log("new_category_templates", items_of(T.pick_template("Lecture notes")))
   -- open project: listed, opened, and the folder browser (up to the drive list) works
   local P, S = require("texvim.projects"), require("texvim.settings")
   local old_file = S.file

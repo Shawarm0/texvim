@@ -1,0 +1,81 @@
+%! TeX program = pdflatex
+% Flashcards: eight per A4 page, with the answers on the following page.
+% Print double-sided, flipping on the LONG edge, then cut along the lines.
+% (The answer page is mirrored, so each answer lands behind its question.)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[default]{lato}
+\usepackage{microtype}
+\usepackage[a4paper,margin=0pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{263238}
+\definecolor{accent}{HTML}{00897B}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ── The deck: \card{Topic}{Question}{Answer} ────────────────────────────
+% Cards are stored as they are read, then \printcards lays them out.
+\newcounter{cards}
+\newcommand{\card}[3]{\stepcounter{cards}%
+  \expandafter\gdef\csname topic\arabic{cards}\endcsname{#1}%
+  \expandafter\gdef\csname front\arabic{cards}\endcsname{#2}%
+  \expandafter\gdef\csname back\arabic{cards}\endcsname{#3}}
+
+\newcommand{\cuttinglines}{%
+  \draw[ink!35, dashed] (10.5,0) -- (10.5,-29.7);
+  \foreach \y in {1,2,3} \draw[ink!35, dashed] (0,-7.425*\y) -- (21,-7.425*\y);}
+% one page of eight: #1 = number of cards before this page, #2 = front or back
+\newcommand{\cardpage}[2]{%
+  \begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}]
+    \foreach \k in {1,...,8} {
+      \pgfmathtruncatemacro{\n}{#1+\k}
+      \pgfmathtruncatemacro{\row}{(\k-1)/2}
+      \pgfmathtruncatemacro{\col}{mod(\k-1,2)}
+      \ifnum\n>\value{cards}\else
+        \ifx#2f% question side
+          \node[font=\small\bfseries, text=accent, anchor=north west] at (10.5*\col+0.7,-7.425*\row-0.6) {\csname topic\n\endcsname};
+          \node[font=\small, text=ink!45, anchor=north east] at (10.5*\col+9.8,-7.425*\row-0.6) {\n};
+          \node[font=\Large, text=ink, text width=8.6cm, align=flush center] at (10.5*\col+5.25,-7.425*\row-3.8) {\csname front\n\endcsname};
+        \else % answer side, columns swapped
+          \fill[accent!7] (10.5-10.5*\col,-7.425*\row) rectangle ++(10.5,-7.425);
+          \node[font=\small, text=ink!45, anchor=north east] at (20.3-10.5*\col,-7.425*\row-0.6) {\n};
+          \node[font=\large, text=ink, text width=8.8cm, align=flush center] at (15.75-10.5*\col,-7.425*\row-3.8) {\csname back\n\endcsname};
+        \fi
+      \fi}
+    \cuttinglines
+  \end{tikzpicture}\null\clearpage}
+\newcounter{done}
+\newcommand{\printcards}{%
+  \setcounter{done}{0}%
+  \loop\ifnum\value{done}<\value{cards}%
+    \edef\start{\arabic{done}}%
+    \cardpage{\start}{f}\cardpage{\start}{b}%
+    \addtocounter{done}{8}%
+  \repeat}
+
+\usepackage[hidelinks,pdftitle={Flashcards},pdfauthor={@AUTHOR@}]{hyperref}
+
+\begin{document}
+
+\card{Calculus}{What does the derivative $f'(a)$ tell you?}
+  {The slope of the graph of $f$ at $x = a$: how fast $f$ changes there.}
+\card{Calculus}{State the product rule.}
+  {$(fg)' = f'g + fg'$}
+\card{Linear algebra}{When is a square matrix invertible?}
+  {Exactly when $\det A \neq 0$. Equivalently: its columns are linearly independent.}
+\card{Linear algebra}{What is an eigenvector of $A$?}
+  {A vector $v \neq 0$ that $A$ only stretches or shrinks: $Av = \lambda v$.}
+\card{Probability}{State Bayes' theorem.}
+  {$\displaystyle P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}$}
+\card{Probability}{What does it mean for $A$ and $B$ to be independent?}
+  {$P(A \cap B) = P(A)\,P(B)$: knowing one tells you nothing about the other.}
+\card{Algorithms}{Why is binary search $O(\log n)$?}
+  {Every comparison halves the range, so about $\log_2 n$ comparisons are enough.}
+\card{Algorithms}{What does a hash table do when two keys collide?}
+  {It keeps both, for example in a list in that slot (chaining) or in the next free slot (open addressing).}
+
+\printcards
+\end{document}

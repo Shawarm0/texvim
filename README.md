@@ -84,7 +84,7 @@ It comes in two forms, with the same keys and features:
 - `?` (or Help → TexView Shortcuts) lists every key.
 
 **Text.** Drag to select text, then ⌘C to copy. Lines in a paragraph are joined, and words hyphenated across lines are put back together, so pasted text reads normally (⌥⌘C keeps the PDF's line breaks).
-Copying needs real spaces in the PDF. The `latexmkrc` here makes pdfLaTeX write them, so recompile older PDFs once.
+pdfLaTeX doesn't store the spaces between words, so TexView works them out when it opens the PDF. This needs a PDF compiled with the `latexmkrc` here; with others, some fonts may copy without spaces.
 
 **Highlights.** Select text and press `h`, or right-click → Highlight to pick a colour.
 - They're stored in `~/Library/Application Support/TexView`, never in your project or the PDF.
@@ -142,7 +142,8 @@ Start a new project with any of these:
 - `:TexNew`
 - `n` on the dashboard
 
-They all open a picker grouped by category. As you move through it, the right-hand side shows a
+First choose a category (the right-hand side lists what's in it), then a template. You can also type a
+template's name straight away. As you move through the templates, the right-hand side shows a
 sample page of the highlighted template. In iTerm2 it is a sharp image (iTerm2's inline-image
 protocol); kitty, Ghostty and WezTerm also show the real page. Other terminals get a coloured-block
 version drawn by TexView. On Windows and Linux the picture is each template's `preview.png`: as an image in kitty, Ghostty or WezTerm, as text art with `chafa`, otherwise the source.
@@ -150,6 +151,7 @@ version drawn by TexView. On Windows and Linux the picture is each template's `p
 | Key in the picker | Action |
 |---|---|
 | **Enter** | Choose the template, then name the project folder |
+| **Backspace** | Back to the categories |
 | **Ctrl-S** | Switch the preview between the sample page and the template's `main.tex` |
 | **Ctrl-O** | Open the full sample PDF in TexView |
 
@@ -164,6 +166,41 @@ New projects go in your projects folder, `Documents/LaTeX` unless you change it.
 
 Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don't reset them. The Windows app also opens in the projects folder.
 
+**Lecture notes**
+
+| Template | What you get |
+|---|---|
+| `notes` | Lecture notes: coloured boxes for definitions, theorems, examples and remarks, contents, TikZ figure |
+| `cornell` | Cornell notes: `\cue{question}{notes}` puts the question on the left and the notes on the right; dark summary box at the end |
+| `slide-notes` | Slides beside your explanation: save the lecture as `figs/slides.pdf`, then `\slide{page}{notes}` |
+| `code-notes` | Programming and algorithms: highlighted code, pseudocode, array traces, complexity table, IBM Plex |
+| `margin-notes` | Notes with a wide margin for key words (`\keyword`), questions (`\ask`) and reminders (`\remind`) |
+| `handout` | Tufte-style handout: wide margin with side notes and a margin figure, Palatino |
+
+**Study & revision**
+
+| Template | What you get |
+|---|---|
+| `study-book` | A book for revising a whole module, one in-depth chapter per lecture. See below |
+| `topic-sheet` | One topic on one page: facts, formulas, picture, worked example, mistakes, self-test |
+| `flashcards` | Eight cards per A4 page from `\card{topic}{question}{answer}`; print double-sided and cut |
+| `cheatsheet` | One-page landscape cheat sheet: three columns of coloured topic boxes, Roboto Condensed |
+
+The study book (`study-book`):
+- **Add a lecture:** copy `chapters/new-lecture.tex`, fill it in, and add an `\include` line to `main.tex`. The copy has a prompt in every box.
+- **Each concept** goes from plain words to a definition, how and why it works, a worked example, common mistakes and an exam tip. Delete the boxes you don't need.
+- **Collected for you:** `\term{word}{meaning}` fills the alphabetical key terms, `\keyformula` the formula sheet, `\question{q}{a}` the answers at the back, and `\lecture[confidence=3]{...}` the revision tracker at the front.
+- **Long book?** Uncomment `\includeonly` in `main.tex` to compile only the chapter you are writing.
+
+**Homework & exams**
+
+| Template | What you get |
+|---|---|
+| `homework` | Problem set: boxed numbered problems, solution blocks with ∎, course/name header, Charter font |
+| `exam` | Exam or quiz: points per question, automatic grading table, tick boxes, answer lines. Uncomment `\printanswers` for the answer key |
+| `lab-report` | Lab report: experiment details box, siunitx results table, plot with error bars and a fit |
+| `essay` | University essay: EB Garamond, cover block with module, tutor and word count, Harvard (author–year) references, footnotes, block quotes |
+
 **Papers & reports**
 
 | Template | What you get |
@@ -172,10 +209,8 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 | `preprint` | arXiv-style preprint: Cochineal + Source Sans, custom title block, author–year citations |
 | `conference` | IEEE two-column conference paper: algorithm, pgfplots figure, IEEE-style references |
 | `report` | Thesis / dissertation: title page, abstract, contents, lists of figures and tables, big chapter numbers, one file per chapter in `chapters/`, appendix, author–year bibliography |
-| `lab-report` | Lab report: experiment details box, siunitx results table, plot with error bars and a fit |
 | `whitepaper` | Business whitepaper: full-bleed cover, executive summary, key-figure cards, pull quote, bar chart |
 | `proposal` | Research / grant proposal: summary panel, numbered aims, Gantt timeline, budget table, references |
-| `essay` | University essay: EB Garamond, cover block with module, tutor and word count, Harvard (author–year) references, footnotes, block quotes |
 | `book` | Novel or book: memoir class at 6×9 in, EB Garamond, drop caps, epigraphs, scene breaks, front matter |
 
 **Slides**
@@ -185,17 +220,6 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 | `presentation` | Beamer slides: Moloch theme (modern Metropolis), Fira Sans, 16:9, blocks, two columns, a pgfplots plot, a "Questions?" slide |
 | `slides-minimal` | Light, minimal beamer theme: Inter, big type, progress bar, section pages |
 | `slides-dark` | Dark tech theme: IBM Plex Sans and Mono, syntax-highlighted code, chart, callouts |
-
-**Notes & teaching**
-
-| Template | What you get |
-|---|---|
-| `notes` | Lecture notes: coloured boxes for definitions, theorems, examples and remarks, contents, TikZ figure |
-| `handout` | Tufte-style handout: wide margin with side notes and a margin figure, Palatino |
-| `cheatsheet` | One-page landscape cheat sheet: three columns of coloured topic boxes, Roboto Condensed |
-| `homework` | Problem set: boxed numbered problems, solution blocks with ∎, course/name header, Charter font |
-| `minutes` | Meeting minutes: details panel, attendees, numbered agenda items, highlighted decisions; every `\action{...}` is also collected into an action table at the end |
-| `exam` | Exam or quiz: points per question, automatic grading table, tick boxes, answer lines. Uncomment `\printanswers` for the answer key |
 
 **CV & letters**
 
@@ -214,6 +238,12 @@ Both are kept in `texvim-settings.json` in Neovim's data folder, so updates don'
 | `poster` | A0 landscape conference poster: three columns, boxed blocks, plot, highlight boxes |
 | `poster-portrait` | A0 portrait poster (tcolorbox): title band with QR code, key-result box, plots, heat map |
 | `standalone` | Cropped figures for other documents: each `tikzpicture` is one PDF page (a plot and a diagram) |
+
+**Other**
+
+| Template | What you get |
+|---|---|
+| `minutes` | Meeting minutes: details panel, attendees, numbered agenda items, highlighted decisions; every `\action{...}` is also collected into an action table at the end |
 | `invoice` | Invoice: add lines with `\lineitem{description}{qty}{price}`; amounts, subtotal, VAT and total are calculated for you |
 | `blank` | A minimal article with nothing extra |
 
@@ -359,7 +389,7 @@ Inside math:
 | `lua/texvim/web.lua`, `viewer/web/` | TexView Web (Windows, Linux): the server in Neovim, and the viewer page with PDF.js bundled |
 | `lua/texvim/health.lua` | `:checkhealth texvim` |
 | `viewer/*.swift` | TexView source (`viewer/build.sh` builds it): `Viewer` window, `PagesView` drawing and mouse, `Sidebar`, `Highlights`, `Presentation`, `Render`, `App` menus |
-| `latexmkrc` | Passed to latexmk: makes pdfLaTeX write real spaces so copy and search work |
+| `latexmkrc` | Passed to latexmk: settings that make copy and search work, without changing how pages look |
 | `luasnippets/tex.lua` | Your snippets |
 | `templates/<name>/` | Project templates; `preview.pdf` is the compiled sample shown in the picker, `preview.png` its picture for Windows/Linux (remake with `texview --preview-png preview.pdf preview.png 1 760 1050 1f2335`) |
 | `lua/texvim/templates.lua` | Template list, picker, `:TexNew` |

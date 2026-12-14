@@ -1,0 +1,103 @@
+%! TeX program = pdflatex
+% Topic summary: everything about one topic on a single page. Copy the page (from \topic to
+% \clearpage) for the next topic, so a module becomes a stack of one-page summaries.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[default]{sourcesans}
+\usepackage{sansmathfonts}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.2em}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{20263A}
+\definecolor{c1}{HTML}{3056D3}
+\definecolor{c2}{HTML}{0E9F6E}
+\definecolor{c3}{HTML}{C2410C}
+\definecolor{c4}{HTML}{7E3AF2}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\tcbset{panel/.style 2 args={enhanced, colback=#1!5, colframe=#1!5, boxrule=0pt, arc=3pt, left=9pt,
+  right=9pt, top=4pt, bottom=7pt, title={#2}, coltitle=#1, colbacktitle=#1!5, fonttitle=\bfseries,
+  toptitle=6pt, bottomtitle=0pt}}
+\usepackage[hidelinks,pdftitle={Topic summaries},pdfauthor={@AUTHOR@}]{hyperref}
+
+% \topic{Topic}{Module, lecture}{the whole topic in one sentence}
+\newcommand{\topic}[3]{%
+  \begin{tcolorbox}[enhanced, colback=ink, colframe=ink, arc=3pt, coltext=white, left=14pt, right=14pt,
+      top=10pt, bottom=10pt, after skip=8pt]
+    {\small\color{white!65!ink}#2\par}\vspace{2pt}{\Huge\bfseries #1\par}\vspace{5pt}{\large #3\par}
+  \end{tcolorbox}}
+
+\begin{document}
+
+\topic{The normal distribution}{Statistics \,·\, Lecture 6}
+  {The bell curve that sums and averages of many small, independent effects tend towards.}
+
+\begin{tcbraster}[raster columns=2, raster equal height=rows, raster column skip=8pt, raster row skip=8pt]
+  \begin{tcolorbox}[panel={c1}{Key facts}]
+    \begin{itemize}
+      \item Symmetric about the mean $\mu$, so mean, median and mode agree
+      \item The standard deviation $\sigma$ sets the width
+      \item About 68\,\% lies within $1\sigma$, 95\,\% within $2\sigma$ and 99.7\,\% within $3\sigma$
+      \item A sum of independent normal variables is normal
+    \end{itemize}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel={c1}{Formulas}]
+    \textbf{Density}\quad $\displaystyle f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(x-\mu)^2}{2\sigma^2}}$
+    \par\medskip
+    \textbf{Standardise}\quad $\displaystyle z = \frac{x - \mu}{\sigma}$
+    \par\medskip
+    \textbf{Mean of $n$ values}\quad $\bar{X} \sim N\!\left(\mu, \sigma^2/n\right)$
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel={c2}{Picture it}]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[width=\linewidth, height=4.6cm, axis x line=bottom, axis y line=none, ymin=0, ymax=0.45,
+          xmin=-3.6, xmax=3.6, xtick={-2,-1,0,1,2}, samples=80, domain=-3.5:3.5, tick align=outside,
+          xticklabels={$-2\sigma$,$-\sigma$,$\mu$,$\sigma$,$2\sigma$}, tick label style={font=\small}]
+        \addplot[draw=none, fill=c2!15, domain=-2:2] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+        \addplot[draw=none, fill=c2!35, domain=-1:1] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+        \addplot[c2, thick] {exp(-x^2/2)/sqrt(2*pi)};
+        \node at (axis cs:0,0.16) {68\,\%};
+      \end{axis}
+    \end{tikzpicture}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel={c2}{Worked example}]
+    Heights follow $N(170, 10^2)$ in cm. What fraction of people are taller than 190?
+    \begin{enumerate}
+      \item Standardise: $z = (190 - 170)/10 = 2$.
+      \item About 95\,\% lie within $2\sigma$, so 5\,\% lie outside.
+      \item By symmetry, half of those are above: about \textbf{2.5\,\%}.
+    \end{enumerate}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel={c3}{Common mistakes}]
+    \begin{itemize}
+      \item Dividing by the variance $\sigma^2$ instead of $\sigma$ when standardising
+      \item Reading $N(170, 100)$ as $\sigma = 100$: the second number is the variance
+      \item Assuming that any large data set is normal
+    \end{itemize}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel={c4}{Test yourself}]
+    \begin{enumerate}
+      \item Why do mean and median agree?
+      \item What happens to the curve if $\sigma$ doubles?
+      \item What is the standard deviation of the mean of 25 values if $\sigma = 10$?
+    \end{enumerate}
+    \medskip{\scriptsize\color{ink!65}1.~It is symmetric.\quad 2.~Twice as wide, half as tall.\quad 3.~$10/\sqrt{25} = 2$.\par}
+  \end{tcolorbox}
+\end{tcbraster}
+
+\begin{tcolorbox}[panel={ink}{How it connects}, before skip=8pt]
+  \textbf{Builds on} mean, variance and continuous random variables.\quad
+  \textbf{Needed for} confidence intervals, hypothesis tests and the central limit theorem.
+\end{tcolorbox}
+
+\clearpage
+\end{document}

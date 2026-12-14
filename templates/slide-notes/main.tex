@@ -1,0 +1,88 @@
+%! TeX program = pdflatex
+% Slide notes: each slide on the left, your explanation of it on the right.
+%
+% 1. Export the lecture's slides as a PDF and save it as figs/slides.pdf.
+% 2. Write \slide{page number}{your notes} for each slide you want to keep.
+% Until the file is there, a grey placeholder is shown in place of each slide.
+\documentclass[10pt,a4paper]{article}
+
+\newcommand{\SlidesFile}{figs/slides.pdf}
+\newcommand{\LectureTitle}{Lecture Title}
+\newcommand{\LectureInfo}{Module Name \,·\, Lecture 1 \,·\, @AUTHOR@}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[sfdefault]{inter}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.7cm,top=2cm,bottom=2cm,headheight=14pt]{geometry}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.3em}
+\usepackage{parskip}
+\usepackage{graphicx}
+\raggedbottom
+
+% ── Colours ─────────────────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{accent}{HTML}{4457C0}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{ink!55}\LectureTitle}
+\fancyfoot[R]{\footnotesize\color{ink!55}\thepage}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+
+% ── Building blocks ─────────────────────────────────────────────────────
+\newlength{\slidewidth}\setlength{\slidewidth}{0.45\textwidth}
+\newcommand{\slidepicture}[1]{%
+  \IfFileExists{\SlidesFile}
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+     \fcolorbox{ink!25}{white}{\includegraphics[page=#1,width=\dimexpr\slidewidth-0.8pt]{\SlidesFile}}}
+    {\begin{tikzpicture}
+       \draw[ink!25, fill=ink!4] (0,0) rectangle (\slidewidth-0.4pt, 0.5625\slidewidth);
+       \node[ink!45] at (0.5\slidewidth, 0.28125\slidewidth) {Slide #1};
+     \end{tikzpicture}}}
+% \slide{page}{notes}
+\newcommand{\slide}[2]{%
+  \par\noindent
+  \begin{minipage}[t]{\slidewidth}\vspace{0pt}\slidepicture{#1}\par
+    \vspace{3pt}{\footnotesize\color{ink!55}Slide #1}\end{minipage}\hfill
+  \begin{minipage}[t]{0.51\textwidth}\vspace{0pt}\setlength{\parskip}{5pt}#2\end{minipage}\par
+  \vspace{9pt}{\color{ink!15}\hrule}\vspace{11pt}}
+\newcommand{\topic}[1]{\par\vspace{2pt}{\large\bfseries\color{accent}#1\par}\vspace{6pt}}
+\newcommand{\key}[1]{\textbf{\color{accent}#1}}
+% a short labelled line inside the notes: \note{Why}{...}
+\newcommand{\note}[2]{\par{\bfseries\color{accent}#1:} #2\par}
+
+\begin{document}
+
+{\LARGE\bfseries\color{ink}\LectureTitle\par}\vspace{3pt}
+{\color{ink!60}\LectureInfo\par}\vspace{8pt}
+{\color{accent}\hrule height 1.4pt}\vspace{14pt}
+
+\topic{Hash tables}
+
+\slide{3}{%
+  A \key{hash table} stores key--value pairs in an array. A \key{hash function} turns the key into an
+  index, so we can jump straight to the right place instead of searching.
+  \note{In short}{an array you can index with anything, not only integers.}}
+
+\slide{4}{%
+  Two keys can land on the same index: a \key{collision}. There are more possible keys than slots, so
+  collisions can't be avoided, only handled.
+  \note{Not on the slide}{with 23 keys and 365 slots, a collision is already more likely than not
+  (the birthday problem).}}
+
+\slide{6}{%
+  \key{Chaining} keeps a short list in each slot. With $n$ keys in $m$ slots, the load factor is
+  $\alpha = n/m$, and a lookup takes $O(1 + \alpha)$ on average.
+  \note{Why}{the hash is computed once, then we scan a list of average length $\alpha$.}}
+
+\slide{7}{%
+  When $\alpha$ gets too large, the table is \key{resized}: make a bigger array and insert every key
+  again.
+  \note{Careful}{one resize costs $O(n)$, but if the size doubles each time, the average cost per
+  insertion stays constant.}}
+
+\end{document}

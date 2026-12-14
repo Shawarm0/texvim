@@ -77,6 +77,8 @@ Check ([int]$r.picker_files -gt 0) "find files lists the project ($($r.picker_fi
 Check ([int]$r.picker_recent -gt 0) "recent files ($($r.picker_recent))"
 Check ([int]$r.picker_smart -gt 0) "smart find ($($r.picker_smart))"
 Check ([int]$r.picker_grep -gt 0) "grep ($($r.picker_grep) matches)"
+Check ([int]$r.new_categories -ge 8) "new project shows categories ($($r.new_categories))"
+Check ([int]$r.new_category_templates -ge 5) "a category lists its templates ($($r.new_category_templates))"
 Check ($r.projects_article -eq "1") "open project lists a project once ($($r.projects_article))"
 Check ($r.project_opened -eq "true") "opening a project sets the folder and opens main.tex"
 Check ([int]$r.browse_items -gt 5) "folder browser ($($r.browse_items) entries)"

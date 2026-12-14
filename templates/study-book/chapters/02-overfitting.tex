@@ -1,0 +1,69 @@
+%! TeX root = ../main.tex
+\lecture[date=Week 2, source=Slides 1--28, confidence=2]{Overfitting}
+\label{ch:overfitting}
+
+\begin{objectives}
+  \item Tell underfitting from overfitting using training and validation error.
+  \item Explain how a penalty on the weights reduces overfitting.
+\end{objectives}
+
+\section{Fitting the noise}
+
+\begin{plainwords}
+  A student who memorises past papers scores full marks on those papers and badly on a new one. An
+  overfitted model has done the same: it learned the examples, not the pattern behind them.
+\end{plainwords}
+
+\begin{definition}{Overfitting}
+  A model \term{overfits}{Fits the training data much better than new data, because it has learned
+  noise.} when its training error is low but its \term{validation error}{The error on data held back
+  from training; it estimates the error on new data.} is clearly higher.
+\end{definition}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.72\linewidth, height=5.4cm, xlabel={Model complexity}, ylabel={Error},
+        xtick=\empty, ytick=\empty, xmin=0, xmax=10.5, ymin=0, ymax=6.2, domain=0.4:9.5, samples=60]
+      \addplot[sbmain, thick] {5.2*exp(-0.42*x)+0.2} node[pos=0.9, above, font=\small\sffamily] {training};
+      \addplot[sbwarn, thick] {5.2*exp(-0.42*x)+0.2+0.045*x^2} node[pos=0.86, above left, font=\small\sffamily] {validation};
+      \draw[dashed, sbmuted] (axis cs:4.03,0) -- (axis cs:4.03,5.4) node[above, font=\small\sffamily] {best model};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Training error keeps falling, but validation error turns upwards.}
+\end{figure}
+
+\section{Regularisation}
+
+\begin{plainwords}
+  Make complicated explanations cost something, so the model uses one only when the data pays for it.
+\end{plainwords}
+
+\keyformula{L2-regularised loss}{L_{\lambda}(\theta) = L(\theta) + \lambda \lVert\theta\rVert_2^2}
+  {$\lambda \ge 0$: strength of the penalty;\quad $\lVert\theta\rVert_2^2$: sum of the squared weights.}
+
+\begin{example}{What the penalty does to the update}
+  Apply \cref{def:gd} to $L_\lambda$.
+  \step{Differentiate.} $\nabla L_\lambda(\theta) = \nabla L(\theta) + 2\lambda\theta$.
+  \step{Substitute.} $\theta_{t+1} = (1 - 2\eta\lambda)\,\theta_t - \eta\,\nabla L(\theta_t)$.
+  \step{Interpret.} Each step first shrinks the weights a little, which is why this is also called
+  \term{weight decay}{Shrinking the weights slightly at each step; for plain gradient descent it is
+  the same as an L2 penalty.}.
+\end{example}
+
+\begin{mistake}
+  Choosing $\lambda$ on the training set. The training loss is always best with $\lambda = 0$; use the
+  validation set.
+\end{mistake}
+
+\section{Review}
+
+\begin{keypoints}
+  Low training error alone says little. Compare it with the validation error, and if the gap is large,
+  simplify the model, regularise it, or collect more data.
+\end{keypoints}
+
+\begin{selftest}
+  \question{Training error 2\,\%, validation error 19\,\%. What is happening, and what would you try?}
+    {The model overfits. Try a stronger penalty, a simpler model, or more training data.}
+\end{selftest}

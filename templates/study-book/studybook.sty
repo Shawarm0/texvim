@@ -1,0 +1,231 @@
+% Look and building blocks of the study book. You write in main.tex and chapters/;
+% change this file only to change colours, fonts or the boxes themselves.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{studybook}[2026/12/14 Study book layout]
+
+% ── Typography & page ───────────────────────────────────────────────────
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amsthm,mathtools}
+\RequirePackage{newpxtext}                          % Palatino text
+\RequirePackage[scaled=0.95]{sourcesans}         % headings and box titles
+\RequirePackage[scaled=0.85]{sourcecodepro}         % code
+\RequirePackage{newpxmath}
+\RequirePackage{microtype}
+\RequirePackage[a4paper,left=2.6cm,right=2.6cm,top=2.6cm,bottom=2.5cm,headheight=15pt]{geometry}
+\RequirePackage{setspace}\setstretch{1.08}
+\RequirePackage{parskip}
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt, parsep=1pt, topsep=2pt}
+\RequirePackage{booktabs,array,graphicx,float}
+\graphicspath{{figs/}}
+\raggedbottom
+
+% ── Colours ─────────────────────────────────────────────────────────────
+\RequirePackage{xcolor}
+\definecolor{sbink}{HTML}{1C2B3A}
+\definecolor{sbmain}{HTML}{1F5FA8}    % headings, definitions
+\definecolor{sbplain}{HTML}{0F8A7E}   % in plain words
+\definecolor{sbexample}{HTML}{2E7D32} % worked examples
+\definecolor{sbwarn}{HTML}{C0392B}    % common mistakes
+\definecolor{sbexam}{HTML}{B7791F}    % exam tips
+\definecolor{sbtest}{HTML}{6A4C93}    % self-test
+\colorlet{sbmuted}{sbink!60}
+
+% ── Drawing, plots, code ────────────────────────────────────────────────
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18, every axis/.append style={axis lines=left, tick align=outside,
+  label style={font=\small\sffamily}, tick label style={font=\footnotesize\sffamily}}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\RequirePackage{listings}
+\lstdefinestyle{studybook}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces,
+  keywordstyle=\color{sbmain}\bfseries, commentstyle=\color{sbmuted}\itshape,
+  stringstyle=\color{sbexample}, showstringspaces=false, breaklines, tabsize=4,
+  numbers=left, numberstyle=\scriptsize\sffamily\color{sbmuted}, numbersep=8pt, xleftmargin=18pt,
+  aboveskip=8pt, belowskip=8pt}
+\lstset{style=studybook}
+% \begin{code}[language=Python] ... \end{code}
+\lstnewenvironment{code}[1][]{\lstset{style=studybook,#1}}{}
+
+% ── Headings, header, contents ──────────────────────────────────────────
+\RequirePackage{titlesec}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{sbink}}
+  {\normalsize\color{sbmain}\MakeUppercase{\chaptertitlename}\ \thechapter}{4pt}{\Huge}
+\titleformat{name=\chapter,numberless}{\sffamily\bfseries\Huge\color{sbink}}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-6pt}{12pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{sbmain}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{sbink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{22pt plus 4pt}{6pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt}{3pt}
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+\renewcommand{\chaptername}{Lecture}
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\sffamily\color{sbmuted}\leftmark}
+\fancyhead[R]{\small\sffamily\color{sbmuted}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{sbmuted}\thepage}}
+
+\RequirePackage[colorlinks,allcolors=sbmain,bookmarksnumbered]{hyperref}
+\RequirePackage[capitalize,noabbrev]{cleveref}
+\crefname{chapter}{Lecture}{Lectures}
+
+% ── Boxes ───────────────────────────────────────────────────────────────
+\RequirePackage[most]{tcolorbox}
+\tcbset{
+  studybox/.style 2 args={enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+    borderline west={3pt}{0pt}{#1}, colback=#1!6, left=11pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=11pt plus 2pt, after skip=11pt plus 2pt, parbox=false,
+    title={#2}, coltitle=#1, colbacktitle=#1!6, fonttitle=\sffamily\bfseries\small,
+    attach title to upper={\par}},
+}
+\newtcolorbox{plainwords}{studybox={sbplain}{In plain words}}
+\newtcolorbox{mistake}{studybox={sbwarn}{Common mistake}}
+\newtcolorbox{examtip}{studybox={sbexam}{In the exam}}
+\newtcolorbox{connections}{studybox={sbmuted}{How this connects}}
+\newtcolorbox{keypoints}{studybox={sbmain}{The lecture in a few lines}}
+% numbered, and \cref-able: \begin{definition}[label=def:x]{Name}
+\newtcolorbox[auto counter, number within=chapter, crefname={Definition}{Definitions}]{definition}[2][]{%
+  studybox={sbmain}{Definition \thetcbcounter\quad #2}, #1}
+\newtcolorbox[auto counter, number within=chapter, crefname={Example}{Examples}]{example}[2][]{%
+  studybox={sbexample}{Worked example \thetcbcounter\quad #2}, code={\setcounter{sbstep}{0}}, #1}
+\newcounter{sbstep}
+% \step{What you do} why and how
+\newcommand{\step}[1]{\par\smallskip\stepcounter{sbstep}%
+  {\sffamily\bfseries\small\color{sbexample}Step \arabic{sbstep}.}\ \textbf{#1}\ }
+
+% What you should be able to do after the lecture: \begin{objectives} \item ... \end{objectives}
+\newenvironment{objectives}
+  {\begin{tcolorbox}[studybox={sbmain}{After this chapter I can\dots}]
+   \begin{itemize}[label={\color{sbmain}$\square$}, leftmargin=1.6em]}
+  {\end{itemize}\end{tcolorbox}}
+% Things to come back to: \begin{unsure} \item ... \end{unsure}
+\newenvironment{unsure}
+  {\begin{tcolorbox}[studybox={sbwarn}{Still unsure about}]
+   \begin{itemize}[label={\color{sbwarn}$\square$}, leftmargin=1.6em]}
+  {\end{itemize}\end{tcolorbox}}
+
+% \figureimage[width]{file in figs/}{caption}
+\newcommand{\figureimage}[3][0.75\linewidth]{%
+  \begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\end{figure}}
+\RequirePackage[font={small,sf},labelfont={bf,color=sbmain}]{caption}
+
+% ── Lists collected for the front and back of the book ──────────────────
+% Every \lecture, \term, \keyformula and \question is also written to a helper file, like the
+% table of contents, and printed by \revisiontracker, \glossary..., \formulasheet and \answers.
+\newcommand{\sbcollect}[2]{\addtocontents{#1}{#2}}
+\newcommand{\sbpage}[1]{\hyperlink{page.#1}{#1}}
+
+% \lecture[date=..., source=..., confidence=0..5]{Title}
+\pgfkeys{/studybook/.cd, date/.initial=, source/.initial=, confidence/.initial=0}
+\newcommand{\sbdots}[1]{%
+  \begin{tikzpicture}[baseline=-0.6ex]
+    \foreach \i in {1,...,5} {
+      \ifnum\i>#1\relax \draw[sbmain!45] (0.3*\i,0) circle (2.6pt);
+      \else \filldraw[sbmain] (0.3*\i,0) circle (2.6pt); \fi}
+  \end{tikzpicture}}
+\newcommand{\lecture}[2][]{%
+  \pgfkeys{/studybook/.cd, date=, source=, confidence=0, #1}%
+  \chapter{#2}%
+  \edef\sb@conf{\pgfkeysvalueof{/studybook/confidence}}%
+  \sbcollect{prg}{\protect\sbtrackerrow{\thechapter}{\unexpanded{#2}}{\sb@conf}{\thepage}}%
+  {\noindent\small\sffamily\color{sbmuted}%
+   \pgfkeysvalueof{/studybook/date}\hfill\pgfkeysvalueof{/studybook/source}\hfill
+   Confidence\enspace\sbdots{\sb@conf}\par}%
+  \nobreak\vspace{5pt}{\color{sbmain}\hrule height 0.8pt}\nobreak\vspace{10pt}}
+
+% \term{word}{meaning}: the word in colour here, word + meaning in the glossary
+\newcommand{\term}[2]{\textbf{\color{sbmain}#1}%
+  \sbcollect{trm}{\protect\sbtermentry{\unexpanded{#1}}{\unexpanded{#2}}{\thepage}}}
+
+% \keyformula{Name}{maths}{what the symbols mean}
+\newcommand{\keyformula}[3]{%
+  \begin{tcolorbox}[enhanced, sharp corners, boxrule=0.8pt, colframe=sbmain, colback=white,
+      left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=11pt, after skip=11pt]
+    {\sffamily\bfseries\small\color{sbmain}#1}\par
+    {\centering$\displaystyle #2$\par}\smallskip
+    {\small #3\par}
+  \end{tcolorbox}%
+  \sbcollect{fml}{\protect\sbformulaentry{\unexpanded{#1}}{\unexpanded{#2}}{\unexpanded{#3}}{\thepage}}}
+
+% \begin{selftest} \question{Q}{A} ... \end{selftest}: answers go to the back of the book
+\newcounter{sbquestion}[chapter]
+\renewcommand{\thesbquestion}{\thechapter.\arabic{sbquestion}}
+\newenvironment{selftest}
+  {\begin{tcolorbox}[studybox={sbtest}{Check yourself \normalfont\sffamily(cover the page above; answers at the back)}]}
+  {\end{tcolorbox}}
+\newcommand{\question}[2]{\par\smallskip\stepcounter{sbquestion}%
+  \hypertarget{sbq.\thesbquestion}{}\noindent
+  \hyperlink{sba.\thesbquestion}{\sffamily\bfseries\small\color{sbtest}\thesbquestion}\enspace #1\par
+  \sbcollect{ans}{\protect\sbanswerentry{\thesbquestion}{\unexpanded{#2}}}}
+
+\newcommand{\sbbackchapter}[1]{\chapter*{#1}\markboth{#1}{}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+
+% \revisiontracker: every lecture with its confidence and boxes to tick for each revision pass
+\newcommand{\sbticks}{$\square$\enspace$\square$\enspace$\square$}
+\newcommand{\sbtrackerline}[5]{\noindent
+  \makebox[1.1cm][l]{#1}\parbox[t]{0.50\linewidth}{\raggedright #2}\hfill
+  \makebox[2.4cm][c]{#3}\makebox[2.4cm][c]{#4}\makebox[1.2cm][r]{#5}\par}
+\newcommand{\sbtrackerrow}[4]{{\color{sbink!15}\hrule}\vspace{4pt}%
+  \sbtrackerline{\sffamily\bfseries\color{sbmain}#1}{#2}{\sbdots{#3}}{\sbticks}{\sbpage{#4}}\vspace{5pt}}
+\newcommand{\revisiontracker}{\sbbackchapter{Revision tracker}%
+  Confidence comes from \texttt{confidence=0..5} in each \texttt{\textbackslash lecture}. Tick a box
+  each time you revise the chapter: try the next day, a week later, then a month later.\par\medskip
+  {\small\sffamily\color{sbmuted}\sbtrackerline{}{Lecture}{Confidence}{Revised}{Page}}\vspace{3pt}%
+  \@starttoc{prg}}
+
+% \formulasheet
+\newcommand{\sbformulaentry}[4]{%
+  \noindent\begin{minipage}{\linewidth}
+    {\sffamily\bfseries\small\color{sbmain}#1}\hfill{\small\sffamily\sbpage{#4}}\par
+    {\centering$\displaystyle #2$\par}\smallskip{\small\color{sbmuted}#3\par}
+  \end{minipage}\par\medskip{\color{sbink!15}\hrule}\medskip}
+\newcommand{\formulasheet}{\sbbackchapter{Formula sheet}\@starttoc{fml}}
+
+% \keyterms: the glossary, sorted alphabetically
+\ExplSyntaxOn
+\seq_new:N \g_sb_terms_seq
+\cs_new_protected:Npn \sbtermentry #1#2#3 { \seq_gput_right:Nn \g_sb_terms_seq { {#1}{#2}{#3} } }
+\cs_new:Npn \__sb_key:nnn #1#2#3 { \str_lowercase:n {#1} }
+\cs_new_protected:Npn \__sb_print:nnn #1#2#3
+  { \item[\normalfont\sffamily\bfseries\color{sbmain}#1] #2 \enspace {\small\sffamily\sbpage{#3}} }
+\cs_new_protected:Npn \sb_print_terms:
+  {
+    \seq_gsort:Nn \g_sb_terms_seq
+      {
+        \str_compare:eNeTF { \__sb_key:nnn ##1 } > { \__sb_key:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_if_empty:NF \g_sb_terms_seq
+      {
+        \begin{description}[style=nextline, leftmargin=1.2em, itemsep=5pt]
+          \seq_map_inline:Nn \g_sb_terms_seq { \__sb_print:nnn ##1 }
+        \end{description}
+      }
+  }
+\newcommand{\keyterms}{\sbbackchapter{Key~terms}\@starttoc{trm}\sb_print_terms:}
+\ExplSyntaxOff
+
+% \answers
+\newcommand{\sbanswerentry}[2]{\par\noindent\hypertarget{sba.#1}{}%
+  \hyperlink{sbq.#1}{\sffamily\bfseries\small\color{sbtest}#1}\enspace #2\par\smallskip}
+\newcommand{\answers}{\sbbackchapter{Answers}\@starttoc{ans}}
+
+% \studycover{Module}{Subtitle}{Author}{Details}
+\newcommand{\studycover}[4]{%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[sbink] (current page.north west) rectangle (current page.south east);
+    \fill[sbmain] (current page.north west) rectangle ([xshift=1.1cm]current page.south west);
+    \foreach \i in {0,...,7} \draw[white, opacity=0.10, line width=0.7pt]
+      ([xshift=-1cm,yshift=3cm]current page.south east) circle (2+\i*1.15);
+    \node[anchor=north west, text width=14cm, align=left, text=white, font=\sffamily, inner sep=0]
+      at ([xshift=3cm,yshift=-6.5cm]current page.north west)
+      {{\large\color{sbmain!45}\MakeUppercase{Study book}\par}\vspace{10pt}%
+       {\fontsize{38}{44}\selectfont\bfseries #1\par}\vspace{14pt}{\Large\color{white!75!sbink}#2\par}};
+    \node[anchor=south west, text width=12cm, align=left, text=white, font=\sffamily, inner sep=0]
+      at ([xshift=3cm,yshift=2.6cm]current page.south west)
+      {{\large\bfseries #3\par}\vspace{4pt}{\color{white!70!sbink}#4\par}};
+  \end{tikzpicture}\clearpage}
+\endinput

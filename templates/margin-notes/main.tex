@@ -1,0 +1,117 @@
+%! TeX program = pdflatex
+% Lecture notes with a wide margin: key words, questions and small reminders sit beside
+% the text they belong to, so the margin alone works as a quick revision pass.
+\documentclass[11pt,a4paper]{article}
+
+% ── Typography & page ───────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage[sb]{libertinus}
+\usepackage{libertinust1math}
+\usepackage{microtype}
+\usepackage[a4paper,left=2.1cm,textwidth=11.6cm,marginparsep=0.8cm,marginparwidth=4.7cm,
+  top=2.4cm,bottom=2.4cm,headheight=15pt]{geometry}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist{itemsep=2pt}
+
+% ── Colours & headings ──────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{2B2D42}
+\definecolor{accent}{HTML}{00707A}
+\definecolor{ask}{HTML}{B4552D}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.7em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\sffamily\color{ink!55}Module Name}
+\fancyfoot[R]{\small\sffamily\color{ink!55}\thepage}
+
+% ── Margin notes ────────────────────────────────────────────────────────
+\usepackage{marginnote}
+\renewcommand*{\raggedleftmarginnote}{}
+\renewcommand*{\marginfont}{\footnotesize\sffamily\color{ink}}
+\newcommand{\sidebox}[3]{\marginnote{%
+  \setlength{\parskip}{0pt}%
+  \textcolor{#1}{\rule{\marginparwidth}{0.8pt}}\par\vspace{1pt}{\bfseries\color{#1}#2}\par #3}}
+\newcommand{\keyword}[2]{\textbf{\color{accent}#1}\sidebox{accent}{#1}{#2}}  % \keyword{word}{meaning}
+\newcommand{\ask}[1]{\sidebox{ask}{Can I answer this?}{#1}}                  % \ask{question}
+\newcommand{\remind}[2]{\sidebox{ink!55}{#1}{#2}}                            % \remind{title}{text}
+
+\usepackage{aliascnt}
+\newcommand{\sharedtheorem}[2]{\newaliascnt{#1}{definition}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\sharedtheorem{example}{Example}
+\theoremstyle{plain}
+\sharedtheorem{theorem}{Theorem}
+
+\usepackage{tikz}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+
+\begin{document}
+
+\noindent{\sffamily\small\bfseries\color{accent}LECTURE 3}\\[3pt]
+{\sffamily\Huge\bfseries\color{ink}Conditional probability}\\[6pt]
+{\sffamily\color{ink!60}Module Name \,·\, @AUTHOR@ \,·\, \today}\par
+\vspace{10pt}
+
+\section{Updating what we know}
+
+Learning that something has happened changes how likely other things are. The
+\keyword{conditional probability}{The probability of $A$ once we know that $B$ happened.} makes this
+precise: we keep only the outcomes in which $B$ happened, and ask how many of them are also in $A$.
+
+\begin{definition}
+  For events $A$ and $B$ with $P(B) > 0$,
+  \[ P(A \mid B) = \frac{P(A \cap B)}{P(B)}. \]
+\end{definition}
+
+\ask{Why do we divide by $P(B)$?}
+Dividing by $P(B)$ rescales the probabilities, so that those inside $B$ add up to one again.
+
+\begin{center}
+  \begin{tikzpicture}[font=\small\sffamily]
+    \draw[ink!40] (-2.9,-1.6) rectangle (3.9,1.6);
+    \fill[accent!18] (1.1,0) circle (1.25);
+    \begin{scope}\clip (1.1,0) circle (1.25);\fill[accent!60] (-0.6,0) circle (1.25);\end{scope}
+    \draw[ink] (-0.6,0) circle (1.25); \draw[accent, thick] (1.1,0) circle (1.25);
+    \node at (-1.2,0) {$A$}; \node at (1.75,0) {$B$}; \node[white] at (0.25,0) {$A\cap B$};
+  \end{tikzpicture}
+\end{center}
+
+\begin{example}
+  Roll a fair die. Given that the result is even, the probability of a six is
+  $\frac{1/6}{1/2} = \frac13$.
+\end{example}
+
+Two events are \keyword{independent}{Knowing one tells you nothing about the other:
+$P(A \mid B) = P(A)$.} when the extra information makes no difference.
+
+\section{Turning it around}
+
+We often know $P(B \mid A)$ but want $P(A \mid B)$: a test tells us how often ill people test positive,
+but a patient wants to know how likely it is that they are ill.
+
+\begin{theorem}[Bayes]
+  If $P(A), P(B) > 0$, then $\displaystyle P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}$.
+\end{theorem}
+
+\begin{proof}
+  \remind{Vocabulary}{$P(A)$ is the \emph{prior}, $P(B \mid A)$ the \emph{likelihood} and
+  $P(A \mid B)$ the \emph{posterior}.}%
+  Write $P(A \cap B)$ in two ways: $P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$. Divide by $P(B)$.
+\end{proof}
+
+\begin{example}
+  One person in 100 has a disease. A test finds 99\,\% of cases and gives a false positive for 5\,\% of
+  healthy people. After a positive test,
+  \[ P(\text{ill} \mid +) = \frac{0.99 \cdot 0.01}{0.99 \cdot 0.01 + 0.05 \cdot 0.99} = \frac16 . \]
+\end{example}
+
+\ask{The test finds 99\,\% of cases. Why is the answer only one in six?}
+Most people are healthy, so even a small false-positive rate produces more false alarms than there
+are real cases.
+
+\end{document}

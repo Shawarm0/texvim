@@ -1,0 +1,29 @@
+%! TeX program = pdflatex
+% Study book: one in-depth chapter per lecture, written for yourself while revising.
+%
+% To add a lecture: copy chapters/new-lecture.tex to e.g. chapters/03-trees.tex, fill it in,
+% and add \include{chapters/03-trees} below. Everything at the front and back of the book
+% (tracker, formula sheet, key terms, answers) is collected from the chapters automatically.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\usepackage{studybook}
+
+\hypersetup{pdftitle={Study Book}, pdfauthor={@AUTHOR@}}
+
+% While writing, compile only the chapter you are on (much faster for a long book):
+% \includeonly{chapters/01-gradient-descent}
+
+\begin{document}
+\frontmatter
+\studycover{Module Name}{Every lecture, explained in depth}{@AUTHOR@}{Module code \,·\, Academic year}
+\tableofcontents
+\revisiontracker
+
+\mainmatter
+\include{chapters/01-gradient-descent}
+\include{chapters/02-overfitting}
+
+\backmatter
+\formulasheet
+\keyterms
+\answers
+\end{document}
