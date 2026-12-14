@@ -77,6 +77,10 @@ Check ([int]$r.picker_files -gt 0) "find files lists the project ($($r.picker_fi
 Check ([int]$r.picker_recent -gt 0) "recent files ($($r.picker_recent))"
 Check ([int]$r.picker_smart -gt 0) "smart find ($($r.picker_smart))"
 Check ([int]$r.picker_grep -gt 0) "grep ($($r.picker_grep) matches)"
+Check ($r.projects_article -eq "1") "open project lists a project once ($($r.projects_article))"
+Check ($r.project_opened -eq "true") "opening a project sets the folder and opens main.tex"
+Check ([int]$r.browse_items -gt 5) "folder browser ($($r.browse_items) entries)"
+Check ([int]$r.browse_drive_items -gt 2) "folder browser at the drive root ($($r.browse_drive_items) entries)"
 Check ($r.picker_errors -eq "") "no errors from the pickers $($r.picker_errors)"
 if ($tl) {
   Check ($r.vimtex_compile -eq "true") "VimTeX compiles a document in a folder with a space"

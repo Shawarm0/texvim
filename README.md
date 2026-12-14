@@ -131,6 +131,10 @@ On Windows and Linux, Neovim runs the viewer itself. A tiny web server inside Ne
 - A viewer window left open reconnects by itself when you open the document again.
 - To use the web viewer on macOS as well, add `vim.g.texvim_viewer = "web"` at the top of `init.lua`. `vim.g.texview_browser = "/path/to/browser"` picks the browser.
 
+## Opening a project
+
+Press `p` on the start screen, or `Space f p` at any time, and type part of the project's name. The list has every folder with `.tex` files in your projects folder, those directly in your home folder, and wherever you recently edited one. Enter makes that folder the working folder and opens `main.tex` (or the only document in it; if there are several, the file tree opens so you can choose). For a folder that isn't listed, press `Ctrl-O` there to browse the whole computer.
+
 ## Templates
 
 Start a new project with any of these:
@@ -312,6 +316,8 @@ Inside math:
 ### Files, search, git
 | Key | Action |
 |---|---|
+| `Space f p` | Open a project: search your projects by name (`p` on the start screen, or `:TexOpen [folder]`) |
+| `Space f o` | Browse to any folder and open it (`o` on the start screen). Enter goes in, Backspace goes up, "Open this folder" opens it |
 | `Space Space` | Find file |
 | `Space e` | File explorer |
 | `Space /` | Search the whole project |
@@ -328,7 +334,7 @@ Inside math:
 | `s` + 2 chars | Jump anywhere on screen (flash) |
 | `gsa` / `gsd` / `gsr` | Add / delete / replace surrounding brackets or quotes |
 | `gcc` | Comment / uncomment a line with `%` |
-| `Ctrl+/` | Terminal |
+| `Space t` or `Ctrl+/` | Terminal, in the current project's folder (`t` on the start screen). `Ctrl+/` hides it |
 | `Space q s` | Restore last session |
 | `Space q q` | Quit |
 

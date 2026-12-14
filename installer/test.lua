@@ -41,6 +41,23 @@ local ok, err = pcall(function()
   log("picker_recent", items_of(Snacks.picker.recent()))
   log("picker_smart", items_of(Snacks.picker.smart({ cwd = dir .. "/article" })))
   log("picker_grep", items_of(Snacks.picker.grep({ cwd = dir .. "/article", search = "section" })))
+  -- open project: listed, opened, and the folder browser (up to the drive list) works
+  local P, S = require("texvim.projects"), require("texvim.settings")
+  local old_file = S.file
+  S.file = vim.env.TEST_OUT .. ".settings.json"
+  local old_dir = S.get("projects_dir")
+  S.set("projects_dir", dir)
+  local listed = {}
+  for _, p in ipairs(P.list()) do listed[p.dir:lower()] = (listed[p.dir:lower()] or 0) + 1 end
+  log("projects_article", listed[vim.fs.normalize(dir .. "/article"):lower()] or 0)
+  P.open(dir .. "/report")
+  log("project_opened", vim.fs.normalize(vim.fn.getcwd()):lower() == (dir .. "/report"):lower()
+    and vim.fs.basename(vim.api.nvim_buf_get_name(0)) == "main.tex")
+  log("browse_items", items_of(P.browse(dir)))
+  log("browse_drive_items", items_of(P.browse("C:/")))
+  S.set("projects_dir", old_dir)
+  S.file = old_file
+  vim.cmd.cd(vim.fn.fnameescape(dir))
   vim.wait(500)
   vim.notify = notify
   log("picker_errors", table.concat(errors, " || "))
